@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.vite/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local PostgreSQL data & backups
+.pgdata/
+.backup/
+*.dump
+*.sql.gz
+*.bak*
+
+# Runtime logs, exports & uploads
+logs/
+exports/
+uploads/
+apps/api/uploads/
+*.log
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.trae/
+.trae-html-share-packages/
+
+# 内部资料与本机服务目录（仅本地留档，不入库）
+/.audit/
+/ai-ops/
+/delivery-assets/
+/docs/
+/services/
+/leyova-launch-acceptance-report/
+/soft-copyright/
+/01-内容矩阵与首月排期.md
+/FDE-功能交付优先级清单.md
+/apps/api/q-tmp.cjs
+/apps/web/package-lock.json
