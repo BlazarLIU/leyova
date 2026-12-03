@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong>全渠道电商经营决策中枢</strong><br>
-  让品牌自播与多平台经营，回到真实利润
+  <strong>多渠道电商经营决策中枢</strong><br>
+  让直播与多平台经营，回到真实利润
 </p>
 
 <p align="center">
