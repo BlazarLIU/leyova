@@ -1,0 +1,38 @@
+# 依赖与构建产物
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+*.tsbuildinfo
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# 运行时数据与外部服务
+/.pgdata/
+/logs/
+*.log
+/.backup/
+/exports/
+/database/backups/
+/apps/api/uploads/
+/services/
+*.dump
+*.sql.gz
+*.bundle
+*.bak*
+
+# AI 工具与内部资料
+/.trae/
+/.trae-html-share-packages/
+/.audit/
+/docs/
+/delivery-assets/
+/leyova-launch-acceptance-report/
+/.vscode/
