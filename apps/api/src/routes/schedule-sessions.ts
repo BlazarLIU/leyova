@@ -4,6 +4,17 @@ import { sendOk, sendError } from '../lib/http.js'
 import { requireAuth, requireRole } from '../lib/guard.js'
 import { writeAuditLog } from '../lib/audit.js'
 import { effectivePlatforms } from '../lib/platform-scope.js'
+import {
+  anchorControllerPairKey,
+  buildControllerInsights,
+  controllerOverallKey,
+  controllerSlotKey,
+  normalizeControllerName,
+  selectControllerForSlot,
+  type ControllerCandidate,
+  type ControllerStats,
+  type PairStats,
+} from '../services/schedule-controller-insights.js'
 
 // 与 schedule.ts 保持一致：中控（controller）对排班只读
 const SCHEDULE_WRITE_ROLES = [
@@ -216,20 +227,33 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
         ])
         const createdSession = rows[0]
 
-        // 写入中控人员分配
-        if (createdSession && (controllerId || controllerName)) {
-          let cName = controllerName
-          if (!cName && controllerId) {
-            const uRes = await client.query('SELECT real_name FROM public.users WHERE id = $1', [controllerId])
-            if (uRes.rows.length > 0) cName = uRes.rows[0].real_name
+        // 同步写入主播/中控人员分配到 session_staff_assignments，保证排班日历完整显示
+        if (createdSession) {
+          if (anchorId) {
+            const aRes = await client.query('SELECT name FROM public.anchors WHERE id = $1', [anchorId])
+            if (aRes.rows.length > 0) {
+              await client.query(
+                `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name)
+                 VALUES ($1, 'anchor', $2, $3)
+                 ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+                [createdSession.id, anchorId, aRes.rows[0].name],
+              )
+            }
           }
-          if (cName) {
-            await client.query(
-              `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name)
-               VALUES ($1, 'controller', $2, $3)
-               ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
-              [createdSession.id, controllerId || null, cName],
-            )
+          if (controllerId || controllerName) {
+            let cName = controllerName
+            if (!cName && controllerId) {
+              const uRes = await client.query('SELECT real_name FROM public.users WHERE id = $1', [controllerId])
+              if (uRes.rows.length > 0) cName = uRes.rows[0].real_name
+            }
+            if (cName) {
+              await client.query(
+                `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name)
+                 VALUES ($1, 'controller', $2, $3)
+                 ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+                [createdSession.id, controllerId || null, cName],
+              )
+            }
           }
         }
 
@@ -320,6 +344,20 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
         const sql = `UPDATE public.live_sessions SET ${updates.join(', ')} WHERE id = $1 RETURNING *`
         const res = await client.query(sql, params)
         if (res.rows.length > 0) {
+          if (anchorId !== undefined) {
+            await client.query(`DELETE FROM public.session_staff_assignments WHERE session_id = $1 AND role_code = 'anchor'`, [sessionId])
+            if (anchorId) {
+              const aRes = await client.query('SELECT name FROM public.anchors WHERE id = $1', [anchorId])
+              if (aRes.rows.length > 0) {
+                await client.query(
+                  `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name)
+                   VALUES ($1, 'anchor', $2, $3)
+                   ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+                  [sessionId, anchorId, aRes.rows[0].name],
+                )
+              }
+            }
+          }
           if (controllerId !== undefined || controllerName !== undefined) {
             await client.query(`DELETE FROM public.session_staff_assignments WHERE session_id = $1 AND role_code = 'controller'`, [sessionId])
             let cName = controllerName
@@ -434,20 +472,58 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
       }
 
       const createdSessions = await withRlsContext(request, async (client, scope) => {
-        const roomRes = await client.query('SELECT platform_code FROM public.live_rooms WHERE id = $1', [roomId])
+        const roomRes = await client.query('SELECT name, platform_code FROM public.live_rooms WHERE id = $1', [roomId])
         const roomPlatform = roomRes.rows[0]?.platform_code || 'douyin'
+        const roomName = roomRes.rows[0]?.name || `直播间#${roomId}`
         if (effectivePlatforms(roomPlatform, scope.allowedPlatforms)?.length === 0) {
           return { forbidden: true as const }
         }
         const list: any[] = []
-        // M11：一键应用必须做冲突检测——同主播同日时段已有排班（含本批次重复）时跳过并如实回报，
+        // M11：一键应用必须做冲突检测——同主播/中控同日时段已有排班（含本批次重复）时跳过并如实回报，
         // 避免重复点击/重复应用产生重叠排班
-        const conflicts: Array<{ slotKey?: string; anchorId: number; date: string; startTime: string; endTime: string; reason: string }> = []
+        const conflicts: Array<{
+          slotKey?: string
+          anchorId: number
+          controllerName?: string
+          date: string
+          startTime: string
+          endTime: string
+          reason: string
+        }> = []
         const seenInBatch = new Set<string>()
+        const seenControllerKeys = new Set<string>()
+        let controllerAssignedCount = 0
+
+        const existingControllerRes = await client.query(`
+          SELECT ls.id, ls.title, ls.start_time::text AS start_time, ls.end_time::text AS end_time,
+                 trim(sa.staff_name) AS controller_name
+            FROM public.live_sessions ls
+            JOIN public.session_staff_assignments sa
+              ON sa.session_id = ls.id AND sa.role_code = 'controller'
+           WHERE ls.date = $1::date AND ls.status <> 'cancelled'
+             AND trim(COALESCE(sa.staff_name, '')) <> ''
+          UNION
+          SELECT ls.id, ls.title, ls.start_time::text, ls.end_time::text,
+                 trim(COALESCE(u.real_name, op.name, '')) AS controller_name
+            FROM public.live_sessions ls
+            LEFT JOIN public.users u ON u.id = ls.operator_id
+            LEFT JOIN public.operators op ON op.id = ls.operator_id
+           WHERE ls.date = $1::date AND ls.status <> 'cancelled'
+             AND ls.operator_id IS NOT NULL
+             AND trim(COALESCE(u.real_name, op.name, '')) <> ''
+        `, [targetDate])
+        const existingControllers = existingControllerRes.rows
+
         for (const item of scheduleItems) {
-          const slotTimes = timeSlotMap[item.slotKey] || { start: '19:00:00', end: '23:00:00' }
+          const slotTimes = timeSlotMap[item.slotKey] || { start: '19:00:00', end: '23:30:00' }
           const leadAnchorId = item.leadAnchor?.id
           if (!leadAnchorId) continue
+
+          const controllerObj = item.controller && typeof item.controller === 'object' ? item.controller : null
+          const controllerName = normalizeControllerName(controllerObj?.name ?? item.controllerName ?? '')
+          const rawControllerId = controllerObj?.id ?? item.controllerId
+          const controllerId =
+            rawControllerId != null && Number.isFinite(Number(rawControllerId)) ? Number(rawControllerId) : null
 
           const batchKey = `${leadAnchorId}@${slotTimes.start}-${slotTimes.end}`
           if (seenInBatch.has(batchKey)) {
@@ -475,12 +551,46 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
             conflicts.push({
               slotKey: item.slotKey,
               anchorId: leadAnchorId,
+              controllerName: controllerName || undefined,
               date: targetDate,
               startTime: String(ex.start_time),
               endTime: String(ex.end_time),
               reason: `该主播当日已排《${ex.title}》（${ex.start_time}~${ex.end_time}），时段冲突已跳过`,
             })
             continue
+          }
+
+          if (controllerName) {
+            const controllerBatchKey = `${controllerName}@${slotTimes.start}-${slotTimes.end}`
+            if (seenControllerKeys.has(controllerBatchKey)) {
+              conflicts.push({
+                slotKey: item.slotKey,
+                anchorId: leadAnchorId,
+                controllerName,
+                date: targetDate,
+                startTime: slotTimes.start,
+                endTime: slotTimes.end,
+                reason: `同一批次内中控 ${controllerName} 时段重复，已跳过`,
+              })
+              continue
+            }
+            const exCtrl = existingControllers.find((row: any) =>
+              normalizeControllerName(row.controller_name) === controllerName &&
+              timeRangesOverlap(String(row.start_time), String(row.end_time), slotTimes.start, slotTimes.end),
+            )
+            if (exCtrl) {
+              conflicts.push({
+                slotKey: item.slotKey,
+                anchorId: leadAnchorId,
+                controllerName,
+                date: targetDate,
+                startTime: String(exCtrl.start_time),
+                endTime: String(exCtrl.end_time),
+                reason: `中控 ${controllerName} 当日已排《${exCtrl.title}》（${exCtrl.start_time}~${exCtrl.end_time}），时段冲突已跳过`,
+              })
+              continue
+            }
+            seenControllerKeys.add(controllerBatchKey)
           }
           seenInBatch.add(batchKey)
 
@@ -510,26 +620,80 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
               durationMin,
             ],
           )
-          list.push(res.rows[0])
+          const created = res.rows[0]
+
+          // 将主讲主播与副播写入 session_staff_assignments，确保排班日历直观展示岗位与姓名
+          let leadAnchorName: string | null = null
+          const anchorIdsToLookup = [leadAnchorId, item.supportAnchor?.id].filter((v): v is number => Number.isFinite(Number(v)))
+          const aRows = anchorIdsToLookup.length > 0
+            ? (await client.query(`SELECT id, name FROM public.anchors WHERE id = ANY($1::int[])`, [anchorIdsToLookup])).rows
+            : []
+          const anchorNameById = new Map<number, string>(aRows.map((r: any) => [Number(r.id), String(r.name)]))
+          leadAnchorName = anchorNameById.get(Number(leadAnchorId)) || item.leadAnchor?.name || null
+          if (created && leadAnchorName) {
+            await client.query(
+              `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name, note)
+               VALUES ($1, 'anchor', $2, $3, 'AI排班主讲')
+               ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+              [created.id, leadAnchorId, leadAnchorName],
+            )
+          }
+          const supportAnchorId = item.supportAnchor?.id ? Number(item.supportAnchor.id) : null
+          const supportAnchorName = supportAnchorId ? (anchorNameById.get(supportAnchorId) || item.supportAnchor?.name) : null
+          if (created && supportAnchorName && supportAnchorName !== leadAnchorName) {
+            await client.query(
+              `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name, note)
+               VALUES ($1, 'anchor', $2, $3, 'AI排班副播')
+               ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+              [created.id, supportAnchorId, supportAnchorName],
+            )
+          }
+
+          if (created && controllerName) {
+            await client.query(
+              `INSERT INTO public.session_staff_assignments (session_id, role_code, staff_id, staff_name, note)
+               VALUES ($1, 'controller', $2, $3, 'AI排班中控')
+               ON CONFLICT (session_id, role_code, staff_name) DO NOTHING`,
+              [created.id, controllerId, controllerName],
+            )
+            controllerAssignedCount += 1
+          }
+
+          list.push({
+            ...created,
+            anchorName: leadAnchorName,
+            controllerName: controllerName || null,
+            roomName,
+            platformCode: roomPlatform,
+          })
         }
 
         await writeAuditLog(client, {
           actorUserId: (request as any).user?.id,
           action: 'schedule.apply_recommendation',
           resourceType: 'live_session',
-          afterData: { targetDate, createdCount: list.length, conflictCount: conflicts.length },
+          afterData: {
+            targetDate,
+            createdCount: list.length,
+            conflictCount: conflicts.length,
+            controllerAssignedCount,
+          },
           request,
         })
-        return { list, conflicts }
+        return { list, conflicts, controllerAssignedCount }
       })
 
       if (!createdSessions || !('list' in createdSessions)) return sendError(reply, 403, '无权访问该平台数据')
-      const { list, conflicts } = createdSessions as { list: any[]; conflicts: any[] }
+      const { list, conflicts, controllerAssignedCount } = createdSessions as {
+        list: any[]
+        conflicts: any[]
+        controllerAssignedCount: number
+      }
       return sendOk(
         reply,
-        { createdCount: list.length, sessions: list, conflicts },
+        { createdCount: list.length, controllerAssignedCount, sessions: list, conflicts },
         conflicts.length > 0
-          ? `已应用 ${list.length} 条排班；${conflicts.length} 条因主播时段冲突被跳过，请调整后重试`
+          ? `已应用 ${list.length} 条排班（含中控 ${controllerAssignedCount} 人）；${conflicts.length} 条因主播/中控时段冲突被跳过，请调整后重试`
           : 'AI排班建议已成功转化为正式排班计划！',
       )
     } catch (err: any) {
@@ -609,6 +773,8 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
 
   // ── GET /api/v1/schedule/recommendations ── AI 智能排班建议
   app.get('/api/v1/schedule/recommendations', { preHandler: [requireAuth] }, async (request, reply) => {
+    const { platform, date } = (request.query || {}) as { platform?: string; date?: string }
+    const targetDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null
     try {
       const anchorQuery = `
         SELECT
@@ -630,52 +796,297 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
         GROUP BY a.id, a.name, a.level, c.overall
         ORDER BY "historicalGmv" DESC
       `
-      const [anchorRes, slotRes] = await withRlsContext(request, async (client, scope) => {
-        const eff = effectivePlatforms(undefined, scope.allowedPlatforms)
+
+      // 中控维度：统一 live_sessions 与 live_registrations，按日期+直播间+主播+开始时间去重（优先 live_sessions）
+      const controllerFactsCte = `
+        WITH unified_sessions AS (
+          SELECT ls.id AS session_id, 'ls'::text AS session_source,
+                 ls.date::date AS session_date, ls.start_time, ls.room_id, ls.anchor_id,
+                 COALESCE(ls.platform_code, lr.platform_code) AS platform_code,
+                 ls.gmv, ls.orders, ls.duration_min, 1 AS src_rank
+          FROM public.live_sessions ls
+          LEFT JOIN public.live_rooms lr ON lr.id = ls.room_id
+          WHERE ls.status <> 'cancelled' AND ls.gmv > 0 AND ls.anchor_id IS NOT NULL
+          UNION ALL
+          SELECT lreg.id, 'lr'::text, lreg.biz_date, lreg.start_time, lreg.room_id, lreg.anchor_id,
+                 lroom.platform_code, lreg.gmv, COALESCE(lreg.orders, 0), COALESCE(lreg.duration_min, 0), 2 AS src_rank
+          FROM public.live_registrations lreg
+          LEFT JOIN public.live_rooms lroom ON lroom.id = lreg.room_id
+          WHERE lreg.status <> 'cancelled' AND COALESCE(lreg.gmv, 0) > 0 AND lreg.anchor_id IS NOT NULL
+        ),
+        dedup_sessions AS (
+          SELECT * FROM (
+            SELECT us.*, ROW_NUMBER() OVER (
+              PARTITION BY us.session_date, COALESCE(us.room_id, 0), us.anchor_id, COALESCE(us.start_time, '00:00'::time)
+              ORDER BY us.src_rank ASC, us.session_id ASC
+            ) AS rn
+            FROM unified_sessions us
+          ) t WHERE rn = 1
+        ),
+        controller_links AS (
+          SELECT 'ls'::text AS session_source, sa.session_id, trim(sa.staff_name) AS controller_name
+          FROM public.session_staff_assignments sa
+          JOIN public.live_sessions ls ON ls.id = sa.session_id
+          WHERE sa.role_code = 'controller' AND trim(COALESCE(sa.staff_name, '')) <> ''
+          UNION
+          SELECT 'ls'::text, ls.id, trim(COALESCE(u.real_name, op.name, '')) AS controller_name
+          FROM public.live_sessions ls
+          LEFT JOIN public.users u ON u.id = ls.operator_id
+          LEFT JOIN public.operators op ON op.id = ls.operator_id
+          WHERE ls.operator_id IS NOT NULL AND trim(COALESCE(u.real_name, op.name, '')) <> ''
+          UNION
+          SELECT 'lr'::text, lreg.id, trim(op.name) AS controller_name
+          FROM public.live_registrations lreg
+          JOIN public.operators op ON op.id = lreg.operator_id
+          WHERE lreg.operator_id IS NOT NULL AND trim(COALESCE(op.name, '')) <> ''
+        ),
+        controller_facts AS (
+          SELECT ds.session_id, ds.session_source, ds.session_date, ds.start_time, ds.anchor_id,
+                 ds.platform_code, ds.gmv, ds.orders, ds.duration_min,
+                 cl.controller_name,
+                 CASE
+                   WHEN ds.start_time >= '06:00:00' AND ds.start_time < '11:00:00' THEN 'morning'
+                   WHEN ds.start_time >= '11:00:00' AND ds.start_time < '15:00:00' THEN 'noon'
+                   WHEN ds.start_time >= '18:00:00' AND ds.start_time < '23:30:00' THEN 'prime'
+                   ELSE 'late_night'
+                 END AS slot_key
+          FROM dedup_sessions ds
+          JOIN controller_links cl
+            ON cl.session_source = ds.session_source AND cl.session_id = ds.session_id
+        )
+      `
+
+      const outcome = await withRlsContext(request, async (client, scope) => {
+        const eff = effectivePlatforms(platform, scope.allowedPlatforms)
         const anchorSql = anchorQuery.replace(
           'WHERE a.status = 1',
           `WHERE a.status = 1${eff !== null ? ' AND a.platform_code = ANY($1::text[])' : ''}`,
         )
         // pg 同一 client 并发 query 已弃用，改为顺序执行
-        return [
-          await client.query(anchorSql, eff !== null ? [eff] : []),
-          await client.query(`
-            SELECT
-              s.anchor_id,
-              CASE
-                WHEN s.start_time >= '06:00:00' AND s.start_time < '11:00:00' THEN 'morning'
-                WHEN s.start_time >= '11:00:00' AND s.start_time < '15:00:00' THEN 'noon'
-                WHEN s.start_time >= '18:00:00' AND s.start_time < '23:30:00' THEN 'prime'
-                ELSE 'late_night'
-              END AS slot_key,
-              COUNT(s.id)::int AS slot_sessions,
-              COALESCE(AVG(s.gmv), 0)::float AS slot_avg_gmv,
-              COALESCE(MAX(s.gmv), 0)::float AS slot_max_gmv,
-              COALESCE(AVG(s.online_peak), 0)::int AS slot_avg_peak
-            FROM public.live_sessions s
-            WHERE s.anchor_id IS NOT NULL AND s.gmv > 0
-              ${eff !== null ? 'AND s.platform_code = ANY($1::text[])' : ''}
-            GROUP BY s.anchor_id, slot_key
-          `, eff !== null ? [eff] : []),
-        ] as const
+        const anchorRes = await client.query(anchorSql, eff !== null ? [eff] : [])
+        const slotRes = await client.query(`
+          SELECT
+            s.anchor_id,
+            CASE
+              WHEN s.start_time >= '06:00:00' AND s.start_time < '11:00:00' THEN 'morning'
+              WHEN s.start_time >= '11:00:00' AND s.start_time < '15:00:00' THEN 'noon'
+              WHEN s.start_time >= '18:00:00' AND s.start_time < '23:30:00' THEN 'prime'
+              ELSE 'late_night'
+            END AS slot_key,
+            COUNT(s.id)::int AS slot_sessions,
+            COALESCE(AVG(s.gmv), 0)::float AS slot_avg_gmv,
+            COALESCE(MAX(s.gmv), 0)::float AS slot_max_gmv,
+            COALESCE(AVG(s.online_peak), 0)::int AS slot_avg_peak
+          FROM public.live_sessions s
+          WHERE s.anchor_id IS NOT NULL AND s.gmv > 0
+            ${eff !== null ? 'AND s.platform_code = ANY($1::text[])' : ''}
+          GROUP BY s.anchor_id, slot_key
+        `, eff !== null ? [eff] : [])
+
+        // 中控候选池：users(controller) > operators(在职) > 历史排班姓名
+        const ctrlUsersRes = await client.query(
+          `SELECT id, COALESCE(NULLIF(trim(real_name), ''), username) AS name
+             FROM public.users WHERE role = 'controller' ORDER BY id`,
+        )
+        const ctrlOperatorsRes = await client.query(
+          `SELECT id, name FROM public.operators WHERE status = 1 ORDER BY id`,
+        )
+        const ctrlHistoryRes = await client.query(
+          `SELECT DISTINCT trim(staff_name) AS name
+             FROM public.session_staff_assignments
+            WHERE role_code = 'controller' AND trim(COALESCE(staff_name, '')) <> ''
+            ORDER BY 1`,
+        )
+
+        const platformFilter = eff !== null ? 'AND cf.platform_code = ANY($1::text[])' : ''
+        const ctrlParams = eff !== null ? [eff] : []
+        const ctrlSlotRes = await client.query(`
+          ${controllerFactsCte}
+          SELECT cf.controller_name,
+                 cf.slot_key,
+                 COUNT(DISTINCT cf.session_source || ':' || cf.session_id)::int AS slot_sessions,
+                 COALESCE(AVG(cf.gmv), 0)::float AS slot_avg_gmv,
+                 COALESCE(AVG(cf.orders), 0)::float AS slot_avg_orders,
+                 COALESCE(SUM(cf.gmv) / NULLIF(SUM(cf.duration_min), 0) * 60, 0)::float AS slot_gmv_per_hour
+            FROM controller_facts cf
+           WHERE 1 = 1 ${platformFilter}
+           GROUP BY cf.controller_name, cf.slot_key
+        `, ctrlParams)
+        const ctrlOverallRes = await client.query(`
+          ${controllerFactsCte}
+          SELECT cf.controller_name,
+                 COUNT(DISTINCT cf.session_source || ':' || cf.session_id)::int AS sessions,
+                 COALESCE(AVG(cf.gmv), 0)::float AS avg_gmv,
+                 COALESCE(AVG(cf.orders), 0)::float AS avg_orders,
+                 COALESCE(SUM(cf.gmv) / NULLIF(SUM(cf.duration_min), 0) * 60, 0)::float AS gmv_per_hour
+            FROM controller_facts cf
+           WHERE 1 = 1 ${platformFilter}
+           GROUP BY cf.controller_name
+        `, ctrlParams)
+        const ctrlPairRes = await client.query(`
+          ${controllerFactsCte}
+          SELECT cf.anchor_id,
+                 COALESCE(a.name, '未知主播') AS anchor_name,
+                 cf.controller_name,
+                 COUNT(DISTINCT cf.session_source || ':' || cf.session_id)::int AS sessions,
+                 COALESCE(AVG(cf.gmv), 0)::float AS avg_gmv,
+                 COALESCE(AVG(cf.orders), 0)::float AS avg_orders,
+                 COALESCE(SUM(cf.gmv) / NULLIF(SUM(cf.duration_min), 0) * 60, 0)::float AS gmv_per_hour
+            FROM controller_facts cf
+            LEFT JOIN public.anchors a ON a.id = cf.anchor_id
+           WHERE 1 = 1 ${platformFilter}
+           GROUP BY cf.anchor_id, a.name, cf.controller_name
+        `, ctrlParams)
+        const ctrlSessionCountRes = await client.query(`
+          ${controllerFactsCte}
+          SELECT COUNT(*)::int AS cnt
+            FROM (
+              SELECT DISTINCT cf.session_source, cf.session_id
+                FROM controller_facts cf
+               WHERE 1 = 1 ${platformFilter}
+            ) t
+        `, ctrlParams)
+
+        // 目标日期已有中控排班（用于推荐时优先避开冲突）
+        const existingCtrlRes = targetDate
+          ? await client.query(`
+              SELECT ls.id, ls.title, ls.start_time::text AS start_time, ls.end_time::text AS end_time,
+                     trim(sa.staff_name) AS controller_name
+                FROM public.live_sessions ls
+                JOIN public.session_staff_assignments sa
+                  ON sa.session_id = ls.id AND sa.role_code = 'controller'
+               WHERE ls.date = $1::date AND ls.status <> 'cancelled'
+                 AND trim(COALESCE(sa.staff_name, '')) <> ''
+              UNION
+              SELECT ls.id, ls.title, ls.start_time::text, ls.end_time::text,
+                     trim(COALESCE(u.real_name, op.name, '')) AS controller_name
+                FROM public.live_sessions ls
+                LEFT JOIN public.users u ON u.id = ls.operator_id
+                LEFT JOIN public.operators op ON op.id = ls.operator_id
+               WHERE ls.date = $1::date AND ls.status <> 'cancelled'
+                 AND ls.operator_id IS NOT NULL
+                 AND trim(COALESCE(u.real_name, op.name, '')) <> ''
+            `, [targetDate])
+          : { rows: [] as any[] }
+
+        return {
+          anchorRes,
+          slotRes,
+          eff,
+          ctrlUsersRes,
+          ctrlOperatorsRes,
+          ctrlHistoryRes,
+          ctrlSlotRes,
+          ctrlOverallRes,
+          ctrlPairRes,
+          ctrlSessionCountRes,
+          existingCtrlRes,
+        }
       })
 
-      const anchors = anchorRes.rows
+      const anchors = outcome.anchorRes.rows
+      const candidates: ControllerCandidate[] = []
+      const seenNames = new Set<string>()
+      const pushCandidate = (id: number | null, rawName: any, source: ControllerCandidate['source']) => {
+        const name = normalizeControllerName(String(rawName || ''))
+        if (!name || seenNames.has(name)) return
+        seenNames.add(name)
+        candidates.push({ id, name, source })
+      }
+      for (const row of outcome.ctrlUsersRes.rows) pushCandidate(Number(row.id), row.name, 'users')
+      for (const row of outcome.ctrlOperatorsRes.rows) pushCandidate(Number(row.id), row.name, 'operators')
+      for (const row of outcome.ctrlHistoryRes.rows) pushCandidate(null, row.name, 'history')
+
+      const controllerSlotStats = new Map<string, ControllerStats>()
+      for (const row of outcome.ctrlSlotRes.rows) {
+        const name = normalizeControllerName(row.controller_name)
+        if (!name) continue
+        controllerSlotStats.set(controllerSlotKey(name, row.slot_key), {
+          controllerName: name,
+          sessions: Number(row.slot_sessions) || 0,
+          avgGmv: Number(row.slot_avg_gmv) || 0,
+          avgOrders: Number(row.slot_avg_orders) || 0,
+          gmvPerHour: Number(row.slot_gmv_per_hour) || 0,
+        })
+      }
+      const controllerOverallStats = new Map<string, ControllerStats>()
+      for (const row of outcome.ctrlOverallRes.rows) {
+        const name = normalizeControllerName(row.controller_name)
+        if (!name) continue
+        controllerOverallStats.set(controllerOverallKey(name), {
+          controllerName: name,
+          sessions: Number(row.sessions) || 0,
+          avgGmv: Number(row.avg_gmv) || 0,
+          avgOrders: Number(row.avg_orders) || 0,
+          gmvPerHour: Number(row.gmv_per_hour) || 0,
+        })
+      }
+      const pairStats = new Map<string, PairStats>()
+      const pairList: PairStats[] = []
+      for (const row of outcome.ctrlPairRes.rows) {
+        const controllerName = normalizeControllerName(row.controller_name)
+        if (!controllerName) continue
+        const pair: PairStats = {
+          anchorId: Number(row.anchor_id),
+          anchorName: String(row.anchor_name || '未知主播'),
+          controllerName,
+          sessions: Number(row.sessions) || 0,
+          avgGmv: Number(row.avg_gmv) || 0,
+          avgOrders: Number(row.avg_orders) || 0,
+          gmvPerHour: Number(row.gmv_per_hour) || 0,
+        }
+        pairStats.set(anchorControllerPairKey(pair.anchorId, controllerName), pair)
+        pairList.push(pair)
+      }
+      const anchorBaselineMap = new Map<number, number>()
+      for (const a of anchors) {
+        anchorBaselineMap.set(Number(a.id), Number(a.avgSessionGmv) || 0)
+      }
+      const controllerInsights = buildControllerInsights({
+        candidates,
+        controllerOverallStats,
+        pairStats: pairList,
+        anchorBaselineMap,
+        controllerSessionCount: Number(outcome.ctrlSessionCountRes.rows[0]?.cnt || 0),
+        hasSlotData: outcome.ctrlSlotRes.rows.length > 0,
+      })
+
       if (anchors.length === 0) {
         return sendOk(reply, {
           schedule: [],
           strategy: '暂无活跃主播数据，请先录入主播档案',
+          controllerInsights,
         })
       }
 
       const slotStatsMap = new Map<string, { sessions: number; avgGmv: number; maxGmv: number; avgPeak: number }>()
-      for (const row of slotRes.rows) {
+      for (const row of outcome.slotRes.rows) {
         slotStatsMap.set(`${row.anchor_id}:${row.slot_key}`, {
           sessions: row.slot_sessions,
           avgGmv: Number(row.slot_avg_gmv),
           maxGmv: Number(row.slot_max_gmv),
           avgPeak: Number(row.slot_avg_peak),
         })
+      }
+
+      const slotTimes: Record<string, { start: string; end: string }> = {
+        morning: { start: '07:00:00', end: '10:30:00' },
+        noon: { start: '11:30:00', end: '14:30:00' },
+        prime: { start: '19:00:00', end: '23:30:00' },
+        late_night: { start: '23:30:00', end: '02:00:00' },
+      }
+      const conflictBySlot = new Map<string, Set<string>>()
+      for (const slotKey of Object.keys(slotTimes)) {
+        const set = new Set<string>()
+        const times = slotTimes[slotKey]
+        for (const row of outcome.existingCtrlRes.rows) {
+          const name = normalizeControllerName(row.controller_name)
+          if (!name) continue
+          if (timeRangesOverlap(String(row.start_time || ''), String(row.end_time || ''), times.start, times.end)) {
+            set.add(name)
+          }
+        }
+        conflictBySlot.set(slotKey, set)
       }
 
       const slots = [
@@ -706,6 +1117,7 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
       ]
 
       const assignedLeadIds = new Set<number>()
+      const assignedControllerNames = new Set<string>()
 
       const schedule = slots.map((slot) => {
         // 计算全员在此 slot 下的实测聚合产出与综合评分
@@ -751,9 +1163,28 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
           dataSource: leadChoice.hasHistory ? 'historical_session_aggregate' : 'overall_capability_weighted',
         }
 
-        const aiReason = leadChoice.hasHistory
+        const anchorReason = leadChoice.hasHistory
           ? `基于历史 ${stat.sessions} 场「${slot.slotName}」真实开播数据，${lead.name}在同时段平均 GMV 达 ¥${Math.round(stat.avgGmv).toLocaleString()}（排名第 ${rankInSlot}），综合能力分 ${lead.capabilityScore}，为该时段最优首发主播`
           : `根据综合能力模型（${lead.capabilityScore}分）与历史场均 GMV ¥${Math.round(lead.avgSessionGmv).toLocaleString()}，${lead.name}与「${slot.slotName}」风格画像（${slot.requiredTrait}）契合度最高`
+
+        const controllerSelection = selectControllerForSlot({
+          candidates,
+          anchorId: Number(lead.id),
+          anchorBaselineGmv: expectedGmv,
+          expectedGmv,
+          slotKey: slot.slotKey,
+          controllerSlotStats,
+          controllerOverallStats,
+          pairStats,
+          assignedControllerNames,
+          conflictControllerNames: conflictBySlot.get(slot.slotKey) || new Set<string>(),
+        })
+        if (controllerSelection.controller) {
+          assignedControllerNames.add(controllerSelection.controller.name)
+        }
+        const controllerReason = controllerSelection.controller
+          ? `中控推荐：${controllerSelection.controller.name}（协同匹配度 ${controllerSelection.controller.score}，${controllerSelection.controller.reason}）`
+          : '当前无可用中控档案，未生成中控建议'
 
         return {
           slotKey: slot.slotKey,
@@ -770,18 +1201,23 @@ export async function scheduleSessionsRoutes(app: FastifyInstance) {
             name: support.name,
             score: support.capabilityScore,
           },
+          controller: controllerSelection.controller,
+          controllerAlternatives: controllerSelection.alternatives,
+          controllerImpactPct: controllerSelection.controllerImpactPct,
+          expectedGmvAdjusted: controllerSelection.expectedGmvAdjusted,
           expectedGmv,
           evidence,
-          aiReason,
+          aiReason: `${anchorReason}；${controllerReason}`,
         }
       })
 
       return sendOk(reply, {
-        platform: 'douyin',
+        platform: platform || outcome.eff?.[0] || 'douyin',
         shopId: 1,
         generatedAt: new Date().toISOString(),
-        strategy: 'AI 根据主播历史时段带货峰值、真实场均 GMV 与综合能力评级推导出最优排班矩阵',
+        strategy: 'AI 根据主播历史时段带货峰值、真实场均 GMV、综合能力评级，并结合中控人效与主播×中控历史协同表现，推导出时段×货盘×主播×中控四维排班矩阵',
         schedule,
+        controllerInsights,
       })
     } catch (err: any) {
       request.log.error(err, 'Failed to generate schedule recommendations')

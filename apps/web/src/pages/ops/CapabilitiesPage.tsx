@@ -5,6 +5,7 @@ import { api } from '@/services/api'
 import { usePlatform } from '@/hooks/usePlatform'
 import { AlertCircle, MessageSquare, Users, ShoppingCart, Award, Star, ArrowRight } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { RadarChart, ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/utils/cn'
 import { getDefaultRouteForPlatform } from '@/utils/platformRoute'
@@ -140,13 +141,13 @@ export function CapabilitiesPage() {
   const hasData = dimensions.length > 0 || anchorRankings.length > 0
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">能力看板</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">主播能力评估</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">能力看板</h1>
+            <p className="text-(--text-muted) text-sm mt-1">主播能力评估</p>
           </div>
         </div>
       </motion.div>
@@ -163,10 +164,10 @@ export function CapabilitiesPage() {
                 <div className="w-12 h-12 rounded-full bg-orbit-warning/10 text-status-warning flex items-center justify-center mb-4">
                   <AlertCircle className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-semibold text-[var(--text-secondary)]">
+                <h3 className="text-base font-semibold text-(--text-secondary)">
                   当前平台（{currentPlatform?.platform_name || '当前渠道'}）不支持主播能力评估
                 </h3>
-                <p className="text-[var(--text-muted)] text-sm mt-1 max-w-md">
+                <p className="text-(--text-muted) text-sm mt-1 max-w-md">
                   当前平台为货架电商业态，不涉及直播间与主播业务。主播能力评估仅适用于直播电商平台（如抖音、快手）。
                 </p>
                 <div className="flex items-center gap-3 mt-6">
@@ -179,7 +180,7 @@ export function CapabilitiesPage() {
                   </button>
                   <button
                     onClick={() => setPlatformCode('douyin')}
-                    className="px-4 py-2 rounded-lg bg-[var(--hover-bg3)] border border-orbit-border text-[var(--text-secondary)] text-xs font-medium hover:bg-[var(--hover-bg)] transition"
+                    className="px-4 py-2 rounded-lg bg-(--hover-bg3) border border-orbit-border text-(--text-secondary) text-xs font-medium hover:bg-(--hover-bg) transition"
                   >
                     切换至抖音电商
                   </button>
@@ -197,15 +198,45 @@ export function CapabilitiesPage() {
           <Card>
             <CardBody>
               <div className="flex flex-col items-center justify-center py-16">
-                <AlertCircle className="w-12 h-12 text-[var(--text-muted)] mb-4" />
-                <p className="text-[var(--text-muted)] text-sm">暂无能力评估数据</p>
-                <p className="text-[var(--text-muted)] text-xs mt-2">请上传主播分析数据后查看</p>
+                <AlertCircle className="w-12 h-12 text-(--text-muted) mb-4" />
+                <p className="text-(--text-muted) text-sm">暂无能力评估数据</p>
+                <p className="text-(--text-muted) text-xs mt-2">请上传主播分析数据后查看</p>
               </div>
             </CardBody>
           </Card>
         </motion.div>
       ) : (
         <>
+      {(dimensions.length > 0 || anchorRankings.length > 0) && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          {dimensions.length > 0 && (
+            <RadarChart
+              title="团队能力维度雷达"
+              subtitle="表达能力 / 互动能力 / 转化能力 / 专业度"
+              data={dimensions.map((d) => ({ dimension: d.label, score: d.score }))}
+              angleKey="dimension"
+              series={[{ key: 'score', label: '团队平均分' }]}
+              domain={[0, 100]}
+              height={300}
+              caliber={[{ label: '口径', value: '主播能力四维平均分（0-100）' }]}
+            />
+          )}
+          {anchorRankings.length > 0 && (
+            <ComparisonBars
+              title="主播综合能力 Top 10"
+              subtitle="按综合得分排序"
+              data={[...anchorRankings]
+                .sort((a, b) => b.overall - a.overall)
+                .slice(0, 10)
+                .map((r) => ({ name: r.name, overall: r.overall }))}
+              categoryKey="name"
+              series={[{ key: 'overall', label: '综合得分' }]}
+              height={300}
+              caliber={[{ label: '口径', value: '主播能力综合评分' }]}
+            />
+          )}
+        </div>
+      )}
       {/* Dimension cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {dimensions.map((dim, i) => {
@@ -222,15 +253,15 @@ export function CapabilitiesPage() {
               <Card className="hover:border-orbit-border2 transition-colors">
                 <CardBody>
                   <div className="flex items-center justify-between mb-4">
-                    <div className={cn('p-2 rounded-lg bg-[var(--hover-bg3)]', colors.text)}>
+                    <div className={cn('p-2 rounded-lg bg-(--hover-bg3)', colors.text)}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <Badge variant={rating.variant}>{rating.label}</Badge>
                   </div>
-                  <p className="text-xs text-[var(--text-muted)] font-medium mb-1">{dim.label}</p>
+                  <p className="text-xs text-(--text-muted) font-medium mb-1">{dim.label}</p>
                   <div className="flex items-baseline gap-1 mb-3">
-                    <span className="text-3xl font-bold text-[var(--text-primary)]">{dim.score}</span>
-                    <span className="text-xs text-[var(--text-muted)]">/ 100</span>
+                    <span className="text-3xl font-bold text-(--text-primary)">{dim.score}</span>
+                    <span className="text-xs text-(--text-muted)">/ 100</span>
                   </div>
                   {/* Progress bar */}
                   <div className="h-2 bg-orbit-surface2 rounded-full overflow-hidden">
@@ -266,7 +297,7 @@ export function CapabilitiesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-orbit-border text-[var(--text-muted)] text-xs">
+                  <tr className="border-b border-orbit-border text-(--text-muted) text-xs">
                     <th className="text-center px-5 py-3 font-medium w-12">排名</th>
                     <th className="text-left px-5 py-3 font-medium">主播名</th>
                     <th className="text-center px-5 py-3 font-medium">综合分</th>
@@ -281,7 +312,7 @@ export function CapabilitiesPage() {
                     <tr
                       key={anchor.rank ?? i}
                       className={cn(
-                        'border-b border-orbit-border transition-colors hover:bg-white/[0.02]',
+                        'border-b border-orbit-border transition-colors hover:bg-(--hover-bg3)',
                         i === anchorRankings.length - 1 && 'border-b-0'
                       )}
                     >
@@ -289,22 +320,22 @@ export function CapabilitiesPage() {
                         <div className={cn(
                           'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mx-auto',
                           anchor.rank <= 3
-                            ? 'bg-orbit-primary/15 text-orbit-primary-light'
-                            : 'bg-orbit-surface2 text-[var(--text-muted)]'
+                            ? 'bg-orbit-primary/15 text-status-brand'
+                            : 'bg-orbit-surface2 text-(--text-muted)'
                         )}>
                           {anchor.rank}
                         </div>
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-br from-orbit-primary to-orbit-success flex items-center justify-center text-white text-[10px] font-bold">
+                          <div className="w-7 h-7 rounded-full bg-linear-to-br from-orbit-primary to-orbit-success flex items-center justify-center text-white text-[10px] font-bold">
                             {(anchor.name || '主').slice(0, 1)}
                           </div>
-                          <span className="text-sm font-medium text-[var(--text-secondary)]">{anchor.name || '未知主播'}</span>
+                          <span className="text-sm font-medium text-(--text-secondary)">{anchor.name || '未知主播'}</span>
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-center">
-                        <span className="text-sm font-bold text-[var(--text-primary)]">{anchor.overall}</span>
+                        <span className="text-sm font-bold text-(--text-primary)">{anchor.overall}</span>
                       </td>
                       <td className="px-5 py-3.5 text-center">
                         <ScoreBar value={anchor.expression} />

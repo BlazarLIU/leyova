@@ -227,19 +227,19 @@ export function ChannelAnalysisPage() {
 
   /* ── render helpers ── */
   const renderSortIcon = (key: SortKey) => {
-    if (sortMetric !== key) return <ArrowUpDown className="w-3 h-3 text-[var(--text-primary)] ml-1" />
+    if (sortMetric !== key) return <ArrowUpDown className="w-3 h-3 text-(--text-primary) ml-1" />
     return sortOrder === 'desc'
-      ? <ChevronDown className="w-3 h-3 text-orbit-accent ml-1" />
-      : <ChevronUp className="w-3 h-3 text-orbit-accent ml-1" />
+      ? <ChevronDown className="w-3 h-3 text-status-ai ml-1" />
+      : <ChevronUp className="w-3 h-3 text-status-ai ml-1" />
   }
 
   /* ── empty state ── */
   if (loading) {
     return (
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
         <div className="flex items-center justify-center h-64">
           <div className="w-6 h-6 border-2 border-orbit-primary border-t-transparent rounded-full animate-spin" />
-          <span className="ml-3 text-[var(--text-muted)] text-sm">加载中...</span>
+          <span className="ml-3 text-(--text-muted) text-sm">加载中...</span>
         </div>
       </div>
     )
@@ -251,7 +251,7 @@ export function ChannelAnalysisPage() {
 
   /* ── render ── */
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* ======== Page header ======== */}
       <PageHeader title="渠道流量分析" subtitle="各渠道流量来源与效果对比" />
 
@@ -266,7 +266,7 @@ export function ChannelAnalysisPage() {
             title="筛选条件"
             subtitle="渠道、日期范围、排序指标"
             actions={
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-xs text-(--text-muted)">
                 <Activity className="w-3.5 h-3.5" />
                 <span>共 {processedData.length} 个渠道</span>
               </div>
@@ -276,26 +276,26 @@ export function ChannelAnalysisPage() {
             <div className="flex flex-wrap items-end gap-4">
               {/* 日期 */}
               <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-xs text-[var(--text-muted)] font-medium flex items-center gap-1">
+                <label className="text-xs text-(--text-muted) font-medium flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5" /> 日期
                 </label>
                 <input
                   type="date"
                   value={dateRange}
                   onChange={e => setDateRange(e.target.value)}
-                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors"
+                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors"
                 />
               </div>
 
               {/* 渠道类型 */}
               <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-xs text-[var(--text-muted)] font-medium flex items-center gap-1">
+                <label className="text-xs text-(--text-muted) font-medium flex items-center gap-1">
                   <Filter className="w-3.5 h-3.5" /> 渠道类型
                 </label>
                 <select
                   value={channelCategory}
                   onChange={e => setChannelCategory(e.target.value)}
-                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
+                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
                   style={{ backgroundImage: 'none' }}
                 >
                   {CHANNEL_CATEGORIES.map(c => (
@@ -306,14 +306,14 @@ export function ChannelAnalysisPage() {
 
               {/* 排序指标 */}
               <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-xs text-[var(--text-muted)] font-medium flex items-center gap-1">
+                <label className="text-xs text-(--text-muted) font-medium flex items-center gap-1">
                   <ArrowUpDown className="w-3.5 h-3.5" /> 排序指标
                 </label>
                 <div className="flex gap-1">
                   <select
                     value={sortMetric}
                     onChange={e => setSortMetric(e.target.value as SortKey)}
-                    className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
+                    className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
                     style={{ backgroundImage: 'none' }}
                   >
                     <option value="gmv">GMV</option>
@@ -323,7 +323,7 @@ export function ChannelAnalysisPage() {
                   </select>
                   <button
                     onClick={() => setSortOrder(o => o === 'desc' ? 'asc' : 'desc')}
-                    className="h-9 w-9 flex items-center justify-center rounded-lg border border-orbit-border bg-orbit-surface2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                    className="h-9 w-9 flex items-center justify-center rounded-lg border border-orbit-border bg-orbit-surface2 text-(--text-muted) hover:text-(--text-primary) transition-colors"
                     title={sortOrder === 'desc' ? '降序' : '升序'}
                   >
                     {sortOrder === 'desc' ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
@@ -333,13 +333,13 @@ export function ChannelAnalysisPage() {
 
               {/* 对比周期 */}
               <div className="flex flex-col gap-1.5 min-w-0">
-                <label className="text-xs text-[var(--text-muted)] font-medium flex items-center gap-1">
+                <label className="text-xs text-(--text-muted) font-medium flex items-center gap-1">
                   <TrendingUp className="w-3.5 h-3.5" /> 对比周期
                 </label>
                 <select
                   value={comparePeriod}
                   onChange={e => setComparePeriod(e.target.value)}
-                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
+                  className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 pr-8 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 transition-colors appearance-none cursor-pointer"
                   style={{ backgroundImage: 'none' }}
                 >
                   {COMPARE_PERIODS.map(c => (
@@ -376,11 +376,11 @@ export function ChannelAnalysisPage() {
             <div className="flex items-center gap-3 text-xs">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-orbit-primary/60" />
-                <span className="text-[var(--text-muted)]">曝光</span>
+                <span className="text-(--text-muted)">曝光</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-orbit-success/60" />
-                <span className="text-[var(--text-muted)]">观看</span>
+                <span className="text-(--text-muted)">观看</span>
               </span>
             </div>
           }
@@ -409,7 +409,7 @@ export function ChannelAnalysisPage() {
           colors={[...CHANNEL_COLORS]}
           height={380}
           actions={
-            <div className="text-xs text-[var(--text-muted)] flex items-center gap-2">
+            <div className="text-xs text-(--text-muted) flex items-center gap-2">
               <span>中位线 GPM: {formatCurrency(medianGPM)}</span>
               <span>|</span>
               <span>中位线 曝光-观看率: {formatPercent(medianEVR)}</span>
@@ -417,11 +417,11 @@ export function ChannelAnalysisPage() {
           }
           scatterTooltip={(d) => (
             <div className="bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 shadow-lg text-xs space-y-1 max-w-48">
-              <p className="text-[var(--text-secondary)] font-medium mb-1">{d.channel}</p>
-              <p className="text-[var(--text-muted)]">GPM: <span className="text-[var(--text-secondary)]">{formatCurrency(d.gpm)}</span></p>
-              <p className="text-[var(--text-muted)]">曝光-观看率: <span className="text-[var(--text-secondary)]">{formatPercent(d.exposure_view_rate)}</span></p>
-              <p className="text-[var(--text-muted)]">GMV: <span className="text-[var(--text-secondary)]">{formatCurrency(d.gmv)}</span></p>
-              <p className="text-[var(--text-muted)]">ROI: <span className="text-[var(--text-secondary)]">{roiFromData(d as ChannelData).toFixed(2)}</span></p>
+              <p className="text-(--text-secondary) font-medium mb-1">{d.channel}</p>
+              <p className="text-(--text-muted)">GPM: <span className="text-(--text-secondary)">{formatCurrency(d.gpm)}</span></p>
+              <p className="text-(--text-muted)">曝光-观看率: <span className="text-(--text-secondary)">{formatPercent(d.exposure_view_rate)}</span></p>
+              <p className="text-(--text-muted)">GMV: <span className="text-(--text-secondary)">{formatCurrency(d.gmv)}</span></p>
+              <p className="text-(--text-muted)">ROI: <span className="text-(--text-secondary)">{roiFromData(d as ChannelData).toFixed(2)}</span></p>
             </div>
           )}
         />
@@ -438,7 +438,7 @@ export function ChannelAnalysisPage() {
             title="渠道明细"
             subtitle="点击行查看渠道详情"
             actions={
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-xs text-(--text-muted)">
                 <Search className="w-3.5 h-3.5" />
                 <span>{processedData.length} 个渠道</span>
               </div>
@@ -447,7 +447,7 @@ export function ChannelAnalysisPage() {
           <CardBody className="px-0 pb-0">
             {processedData.length === 0 ? (
               <div className="h-32 flex items-center justify-center border border-dashed border-orbit-border rounded-lg mx-5 mb-4">
-                <p className="text-[var(--text-muted)] text-sm">暂无数据</p>
+                <p className="text-(--text-muted) text-sm">暂无数据</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -460,7 +460,7 @@ export function ChannelAnalysisPage() {
                         <th
                           key={group.key}
                           colSpan={group.columns.length}
-                          className="text-left text-xs font-semibold text-[var(--text-muted)] bg-orbit-surface2/20 px-3 py-2 border-r border-orbit-border last:border-r-0 whitespace-nowrap"
+                          className="text-left text-xs font-semibold text-(--text-muted) bg-orbit-surface2/20 px-3 py-2 border-r border-orbit-border last:border-r-0 whitespace-nowrap"
                         >
                           {group.label}
                         </th>
@@ -473,8 +473,8 @@ export function ChannelAnalysisPage() {
                           <th
                             key={col.key}
                             className={cn(
-                              'text-[var(--text-muted)] font-medium px-3 py-2.5 whitespace-nowrap',
-                              'hover:text-[var(--text-primary)] cursor-pointer select-none transition-colors',
+                              'text-(--text-muted) font-medium px-3 py-2.5 whitespace-nowrap',
+                              'hover:text-(--text-primary) cursor-pointer select-none transition-colors',
                               col.align === 'left' ? 'text-left' : col.align === 'center' ? 'text-center' : 'text-right',
                               ci === 0 && 'pl-6',
                               col.width,
@@ -507,7 +507,7 @@ export function ChannelAnalysisPage() {
                         onClick={() => setSelectedChannel(row)}
                         className={cn(
                           'group cursor-pointer transition-colors',
-                          'hover:bg-white/[0.03] border-b border-orbit-border/40',
+                          'hover:bg-(--hover-bg3) border-b border-orbit-border/40',
                           ri === processedData.length - 1 && 'border-b-0',
                         )}
                       >
@@ -525,15 +525,15 @@ export function ChannelAnalysisPage() {
                                   'px-3 py-3 whitespace-nowrap text-sm',
                                   col.align === 'left' ? 'text-left' : col.align === 'center' ? 'text-center' : 'text-right',
                                   col.key === 'channel'
-                                    ? 'text-[var(--text-secondary)] font-medium pl-6'
-                                    : 'text-[var(--text-secondary)]',
+                                    ? 'text-(--text-secondary) font-medium pl-6'
+                                    : 'text-(--text-secondary)',
                                   gi === 0 && ci === 0 && 'text-left',
                                 )}
                               >
                                 {col.key === 'channel' ? (
                                   <span className="flex items-center gap-2">
                                     <span
-                                      className="w-2 h-2 rounded-full flex-shrink-0"
+                                      className="w-2 h-2 rounded-full shrink-0"
                                       style={{ backgroundColor: CHANNEL_COLORS[ri % CHANNEL_COLORS.length] }}
                                     />
                                     {displayVal}
@@ -581,20 +581,20 @@ export function ChannelAnalysisPage() {
               <div className="sticky top-0 bg-orbit-surface/95 backdrop-blur-sm border-b border-orbit-border px-6 py-4 flex items-center justify-between z-10">
                 <div className="flex items-center gap-3">
                   <span
-                    className="w-3 h-3 rounded-full flex-shrink-0"
+                    className="w-3 h-3 rounded-full shrink-0"
                     style={{
                       backgroundColor:
                         CHANNEL_COLORS[processedData.findIndex(d => d.channel === selectedChannel.channel) % CHANNEL_COLORS.length],
                     }}
                   />
                   <div>
-                    <h2 className="text-base font-semibold text-[var(--text-primary)]">{selectedChannel.channel}</h2>
-                    <p className="text-xs text-[var(--text-muted)]">{getChannelCategory(selectedChannel.channel)}</p>
+                    <h2 className="text-base font-semibold text-(--text-primary)">{selectedChannel.channel}</h2>
+                    <p className="text-xs text-(--text-muted)">{getChannelCategory(selectedChannel.channel)}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedChannel(null)}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)] transition-colors"
+                  className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-bg) transition-colors"
                 >
                   <X className="w-4.5 h-4.5" />
                 </button>
@@ -603,7 +603,7 @@ export function ChannelAnalysisPage() {
               <div className="p-6 space-y-6">
                 {/* core KPIs */}
                 <div>
-                  <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">核心指标</h3>
+                  <h3 className="text-xs font-semibold text-(--text-muted) uppercase tracking-wider mb-3">核心指标</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       { label: '曝光', value: formatNumber(selectedChannel.impressions), icon: Eye, color: 'text-orbit-primary' },
@@ -619,10 +619,10 @@ export function ChannelAnalysisPage() {
                         key={kpi.label}
                         className="flex items-center gap-3 rounded-lg border border-orbit-border bg-orbit-surface2/50 px-4 py-3"
                       >
-                        <kpi.icon className={cn('w-4 h-4 flex-shrink-0', kpi.color)} />
+                        <kpi.icon className={cn('w-4 h-4 shrink-0', kpi.color)} />
                         <div className="min-w-0">
-                          <p className="text-[11px] text-[var(--text-muted)]">{kpi.label}</p>
-                          <p className="text-sm font-semibold text-[var(--text-secondary)] truncate">{kpi.value}</p>
+                          <p className="text-[11px] text-(--text-muted)">{kpi.label}</p>
+                          <p className="text-sm font-semibold text-(--text-secondary) truncate">{kpi.value}</p>
                         </div>
                       </div>
                     ))}
@@ -631,7 +631,7 @@ export function ChannelAnalysisPage() {
 
                 {/* conversion funnel mini chart */}
                 <div>
-                  <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">转化漏斗</h3>
+                  <h3 className="text-xs font-semibold text-(--text-muted) uppercase tracking-wider mb-3">转化漏斗</h3>
                   <div className="rounded-lg border border-orbit-border bg-orbit-surface2/30 p-4 space-y-3">
                     {funnelStages.map((stage, si) => {
                       const val = selectedChannel[stage.key as keyof ChannelData] as number
@@ -645,16 +645,16 @@ export function ChannelAnalysisPage() {
                       return (
                         <div key={stage.key} className="space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[var(--text-muted)] w-16">{stage.label}</span>
-                            <span className="text-[var(--text-secondary)] font-medium">{formatNumber(val)}</span>
-                            <span className="text-[var(--text-muted)] w-20 text-right">
+                            <span className="text-(--text-muted) w-16">{stage.label}</span>
+                            <span className="text-(--text-secondary) font-medium">{formatNumber(val)}</span>
+                            <span className="text-(--text-muted) w-20 text-right">
                               {si === 0 ? '100%' : conversion.toFixed(1) + '%'}
                             </span>
                           </div>
                           <div className="w-full h-2 rounded-full bg-orbit-surface3 overflow-hidden">
                             <div
                               className={cn(
-                                'h-full rounded-full bg-gradient-to-r transition-all duration-500',
+                                'h-full rounded-full bg-linear-to-r transition-all duration-500',
                                 stage.color,
                               )}
                               style={{ width: `${Math.max(0.5, pct)}%` }}
@@ -668,17 +668,17 @@ export function ChannelAnalysisPage() {
 
                 {/* period comparison placeholder */}
                 <div>
-                  <h3 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">
+                  <h3 className="text-xs font-semibold text-(--text-muted) uppercase tracking-wider mb-3">
                     周期对比
                     <Badge variant="neutral" className="ml-2 text-[10px]">{comparePeriod}</Badge>
                   </h3>
                   {comparePeriod === '无对比' ? (
                     <div className="h-20 flex items-center justify-center border border-dashed border-orbit-border rounded-lg">
-                      <p className="text-[var(--text-primary)] text-xs">请选择对比周期</p>
+                      <p className="text-(--text-primary) text-xs">请选择对比周期</p>
                     </div>
                   ) : (
                     <div className="rounded-lg border border-orbit-border bg-orbit-surface2/30 p-4">
-                      <p className="text-xs text-[var(--text-muted)] text-center">周期对比数据将在后续版本中提供</p>
+                      <p className="text-xs text-(--text-muted) text-center">周期对比数据将在后续版本中提供</p>
                     </div>
                   )}
                 </div>

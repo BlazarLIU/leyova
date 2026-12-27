@@ -4,6 +4,7 @@ import { api } from '@/services/api'
 import { MessageCircle, TrendingUp, Film, Radio, ShieldAlert, ShieldCheck, AlertTriangle } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { RadarChart } from '@/components/charts'
 import { cn } from '@/utils/cn'
 
 const fadeIn = {
@@ -60,13 +61,13 @@ export function RoomHealthPage() {
   }, [])
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">直播间健康度</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">直播间健康评估</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">直播间健康度</h1>
+            <p className="text-(--text-muted) text-sm mt-1">直播间健康评估</p>
           </div>
           <Badge variant="info" dot>实时监测中</Badge>
         </div>
@@ -86,8 +87,8 @@ export function RoomHealthPage() {
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs text-[var(--text-muted)] font-medium">健康直播间</p>
-                <p className="text-lg font-bold text-[var(--text-primary)]">
+                <p className="text-xs text-(--text-muted) font-medium">健康直播间</p>
+                <p className="text-lg font-bold text-(--text-primary)">
                   {rooms.filter((r) => r.status === 'healthy').length} 个
                 </p>
               </div>
@@ -101,8 +102,8 @@ export function RoomHealthPage() {
                 <AlertTriangle className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs text-[var(--text-muted)] font-medium">亚健康直播间</p>
-                <p className="text-lg font-bold text-[var(--text-primary)]">
+                <p className="text-xs text-(--text-muted) font-medium">亚健康直播间</p>
+                <p className="text-lg font-bold text-(--text-primary)">
                   {rooms.filter((r) => r.status === 'warning').length} 个
                 </p>
               </div>
@@ -116,8 +117,8 @@ export function RoomHealthPage() {
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs text-[var(--text-muted)] font-medium">危险直播间</p>
-                <p className="text-lg font-bold text-[var(--text-primary)]">
+                <p className="text-xs text-(--text-muted) font-medium">危险直播间</p>
+                <p className="text-lg font-bold text-(--text-primary)">
                   {rooms.filter((r) => r.status === 'danger').length} 个
                 </p>
               </div>
@@ -125,6 +126,25 @@ export function RoomHealthPage() {
           </CardBody>
         </Card>
       </motion.div>
+
+      {/* 多维健康雷达 */}
+      {rooms.length > 0 && (
+        <RadarChart
+          title="直播间健康维度雷达"
+          subtitle="互动 / 转化 / 内容 / 流量 四维评分对比（最多展示 5 个直播间）"
+          data={[
+            { dimension: '互动', ...Object.fromEntries(rooms.map((r) => [r.name, r.interactionScore])) },
+            { dimension: '转化', ...Object.fromEntries(rooms.map((r) => [r.name, r.conversionScore])) },
+            { dimension: '内容', ...Object.fromEntries(rooms.map((r) => [r.name, r.contentScore])) },
+            { dimension: '流量', ...Object.fromEntries(rooms.map((r) => [r.name, r.trafficScore])) },
+          ]}
+          angleKey="dimension"
+          series={rooms.slice(0, 5).map((r) => ({ key: r.name, label: r.name }))}
+          domain={[0, 100]}
+          height={320}
+          caliber={[{ label: '口径', value: '四维评分 0-100' }]}
+        />
+      )}
 
       {/* Room cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -155,7 +175,7 @@ export function RoomHealthPage() {
                         <Radio className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-[var(--text-secondary)]">{room.name}</h3>
+                        <h3 className="text-sm font-semibold text-(--text-secondary)">{room.name}</h3>
                         <Badge variant={status.variant} dot>{status.label}</Badge>
                       </div>
                     </div>
@@ -193,7 +213,7 @@ export function RoomHealthPage() {
                         {room.healthScore}
                       </span>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)]">健康分</p>
+                    <p className="text-xs text-(--text-muted)">健康分</p>
                   </div>
 
                   {/* Dimension scores */}
@@ -202,12 +222,12 @@ export function RoomHealthPage() {
                       const score = room[dim.key]
                       return (
                         <div key={dim.key} className="flex items-center gap-2.5">
-                          <div className={cn('p-1 rounded-lg flex-shrink-0', dim.color)}>
+                          <div className={cn('p-1 rounded-lg shrink-0', dim.color)}>
                             <dim.icon className="w-3 h-3" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-0.5">
-                              <span className="text-[10px] text-[var(--text-muted)]">{dim.label}</span>
+                              <span className="text-[10px] text-(--text-muted)">{dim.label}</span>
                               <span className={cn('text-[10px] font-medium', getHealthTextColor(score))}>
                                 {score}
                               </span>

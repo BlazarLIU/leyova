@@ -179,29 +179,29 @@ export function AiOpsDecisionStudioPage() {
   const wbFields = WB_FIELDS[scene]
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-orbit-bg p-6 text-[var(--text-primary)] lg:p-8">
-      <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-orbit-bg p-6 text-(--text-primary) lg:p-8">
+      <div className="mx-auto max-w-350 space-y-6">
         {/* 标题 */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-5 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-orbit-border pb-5 md:flex-row md:items-end">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-orbit-accent-deep/40 bg-orbit-accent/35 px-2 py-0.5 text-[10.5px] font-bold tracking-[0.04em] text-orbit-ink dark:bg-orbit-accent/15 dark:text-orbit-accent">
                 <Sparkles className="h-3 w-3" />
                 Decision Studio · 开播作战决策台
               </span>
-              <span className="font-mono text-[11px] text-[var(--text-subtle)]">
+              <span className="font-mono text-[11px] text-(--text-subtle)">
                 目标与约束 → 方案沙盘 → 人工选定与审批
               </span>
             </div>
             <h1 className="text-[26px] font-extrabold leading-none tracking-[-0.04em]">把决策真正做出来</h1>
-            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-(--text-muted)">
               五类生成器产出 2~4 个可比方案（必须含「不做」），数值全部来自真实证据；
               系统只给推荐，最终选定与理由由人填写。
             </p>
           </div>
           <Link
             to="/ai-ops/governance/cases"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-orbit-surface2"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border px-3 py-2 text-xs font-semibold text-(--text-secondary) transition-colors hover:bg-orbit-surface2"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
             查看全部决策案
@@ -210,11 +210,11 @@ export function AiOpsDecisionStudioPage() {
         </div>
 
         {/* Step 1 / 场景与上下文 */}
-        <section className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-5">
+        <section className="rounded-2xl border border-orbit-border bg-orbit-surface p-5">
           <div className="mb-4 flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow">1</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink">1</span>
             <h2 className="text-sm font-bold">目标与约束</h2>
-            <span className="text-[11.5px] text-[var(--text-muted)]">{activeScene.hint}</span>
+            <span className="text-[11.5px] text-(--text-muted)">{activeScene.hint}</span>
           </div>
 
           <div className="mb-4 flex flex-wrap gap-2">
@@ -229,8 +229,8 @@ export function AiOpsDecisionStudioPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
                     active
-                      ? 'border-orbit-ink bg-orbit-ink text-orbit-snow'
-                      : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2',
+                      ? 'border-orbit-ink bg-orbit-ink text-orbit-snow dark:border-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink'
+                      : 'border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2',
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -241,14 +241,14 @@ export function AiOpsDecisionStudioPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="space-y-2 rounded-xl border border-[var(--border)] bg-orbit-surface2/40 p-4">
-              <label className="block text-[11px] font-semibold text-[var(--text-muted)]">场次 ID（可选）</label>
+            <div className="space-y-2 rounded-xl border border-orbit-border bg-orbit-surface2/40 p-4">
+              <label className="block text-[11px] font-semibold text-(--text-muted)">场次 ID（可选）</label>
               <div className="flex gap-2">
                 <input
                   value={sessionId}
                   onChange={(e) => setSessionId(e.target.value.replace(/[^\d]/g, ''))}
                   placeholder="输入场次 ID 读取真实目标与成交"
-                  className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
+                  className="min-w-0 flex-1 rounded-lg border border-orbit-border bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
                 />
                 <button
                   type="button"
@@ -256,19 +256,19 @@ export function AiOpsDecisionStudioPage() {
                     const sid = Number(sessionId)
                     void loadContext(scene, Number.isInteger(sid) && sid > 0 ? sid : undefined)
                   }}
-                  className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-orbit-surface2"
+                  className="rounded-lg border border-orbit-border px-3 py-1.5 text-xs font-semibold hover:bg-orbit-surface2"
                 >
                   读取
                 </button>
               </div>
               {scene === 'ads' && (
                 <div className="pt-1">
-                  <label className="block text-[11px] font-semibold text-[var(--text-muted)]">预算上限（元）</label>
+                  <label className="block text-[11px] font-semibold text-(--text-muted)">预算上限（元）</label>
                   <input
                     value={budgetCap}
                     onChange={(e) => setBudgetCap(e.target.value.replace(/[^\d.]/g, ''))}
                     placeholder="用于投放成本门禁"
-                    className="mt-1 w-full rounded-lg border border-[var(--border)] bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
+                    className="mt-1 w-full rounded-lg border border-orbit-border bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
                   />
                 </div>
               )}
@@ -289,7 +289,7 @@ export function AiOpsDecisionStudioPage() {
               {context!.context.evidence!.map((e) => (
                 <span
                   key={e.metricCode}
-                  className="rounded-md border border-[var(--border)] bg-orbit-surface2 px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)]"
+                  className="rounded-md border border-orbit-border bg-orbit-surface2 px-2 py-1 font-mono text-[10.5px] text-(--text-muted)"
                 >
                   {e.metricName || e.metricCode}: {e.value ?? '缺失'}
                   {e.unit ? ` ${e.unit}` : ''}
@@ -305,8 +305,8 @@ export function AiOpsDecisionStudioPage() {
           )}
 
           {wbFields.length > 0 && (
-            <div className="mt-4 rounded-xl border border-[var(--border)] p-4">
-              <p className="mb-2 text-[11px] font-semibold text-[var(--text-muted)]">
+            <div className="mt-4 rounded-xl border border-orbit-border p-4">
+              <p className="mb-2 text-[11px] font-semibold text-(--text-muted)">
                 回写目标（审批通过后幂等写入，缺失则跳过并留痕）
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -316,7 +316,7 @@ export function AiOpsDecisionStudioPage() {
                     value={writeback[f.key] || ''}
                     onChange={(e) => setWriteback((prev) => ({ ...prev, [f.key]: e.target.value }))}
                     placeholder={`${f.label} · ${f.placeholder}`}
-                    className="rounded-lg border border-[var(--border)] bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
+                    className="rounded-lg border border-orbit-border bg-orbit-bg px-3 py-1.5 text-xs outline-none focus:border-orbit-accent-deep"
                   />
                 ))}
               </div>
@@ -324,14 +324,14 @@ export function AiOpsDecisionStudioPage() {
           )}
 
           <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="text-[11px] text-[var(--text-subtle)]">
+            <p className="text-[11px] text-(--text-subtle)">
               {loading ? '正在读取经营证据…' : '证据缺失时仍可生成方案，但数值与推荐分会标记为不可评估。'}
             </p>
             <button
               type="button"
               onClick={handleGenerate}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40 dark:bg-orbit-snow dark:text-orbit-ink"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               生成可比方案
@@ -343,16 +343,16 @@ export function AiOpsDecisionStudioPage() {
         {generation && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow">2</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink">2</span>
               <h2 className="text-sm font-bold">多方案比选沙盘</h2>
-              <span className="text-[11.5px] text-[var(--text-muted)]">
+              <span className="text-[11.5px] text-(--text-muted)">
                 数据门禁：{generation.gate}
                 {generation.gateExempt ? '（该场景豁免经营成本门禁）' : ''}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-orbit-surface p-4">
-              <p className="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">{generation.problemStatement}</p>
+            <div className="rounded-xl border border-orbit-border bg-orbit-surface p-4">
+              <p className="text-[12.5px] leading-relaxed text-(--text-secondary)">{generation.problemStatement}</p>
             </div>
 
             <DecisionMatrix
@@ -372,24 +372,24 @@ export function AiOpsDecisionStudioPage() {
                     'rounded-xl border p-4 text-left transition-colors',
                     selectedKey === o.key
                       ? 'border-orbit-success/50 bg-orbit-success/10'
-                      : 'border-[var(--border)] bg-orbit-surface hover:bg-orbit-surface2/60',
+                      : 'border-orbit-border bg-orbit-surface hover:bg-orbit-surface2/60',
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-bold">{o.label}</span>
-                    <span className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+                    <span className="rounded border border-orbit-border px-1.5 py-0.5 text-[10px] font-bold text-(--text-muted)">
                       {o.riskLevel}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
+                  <p className="mt-1.5 text-[11.5px] text-(--text-muted)">
                     <span className="font-semibold text-status-success">优点：</span>
                     {o.pros}
                   </p>
-                  <p className="text-[11.5px] text-[var(--text-muted)]">
+                  <p className="text-[11.5px] text-(--text-muted)">
                     <span className="font-semibold text-status-danger">代价：</span>
                     {o.cons}
                   </p>
-                  <p className="mt-1 font-mono text-[10.5px] text-[var(--text-subtle)]">{o.expectedImpact.basis}</p>
+                  <p className="mt-1 font-mono text-[10.5px] text-(--text-subtle)">{o.expectedImpact.basis}</p>
                 </button>
               ))}
             </div>
@@ -398,9 +398,9 @@ export function AiOpsDecisionStudioPage() {
 
         {/* Step 3 / 选定与提交 */}
         {generation && (
-          <section className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-5">
+          <section className="rounded-2xl border border-orbit-border bg-orbit-surface p-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow">3</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orbit-ink text-[11px] font-bold text-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink">3</span>
               <h2 className="text-sm font-bold">选定理由与提交审批</h2>
             </div>
 
@@ -410,14 +410,14 @@ export function AiOpsDecisionStudioPage() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 text-status-ai" />
                   <div>
                     <p className="text-xs font-bold text-status-ai">决策案 {submitted.caseNo} 已提交审批</p>
-                    <p className="text-[11.5px] text-[var(--text-muted)]">
+                    <p className="text-[11.5px] text-(--text-muted)">
                       当前状态 {submitted.status}，审批通过后将按选定方案幂等回写排班 / 排品 / 提词卡。
                     </p>
                   </div>
                 </div>
                 <Link
                   to="/ai-ops/governance/cases"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11.5px] font-semibold hover:bg-orbit-surface2"
+                  className="inline-flex items-center gap-1 rounded-lg border border-orbit-border px-3 py-1.5 text-[11.5px] font-semibold hover:bg-orbit-surface2"
                 >
                   前往审批
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -425,9 +425,9 @@ export function AiOpsDecisionStudioPage() {
               </div>
             ) : (
               <>
-                <p className="mb-2 text-[11.5px] text-[var(--text-muted)]">
+                <p className="mb-2 text-[11.5px] text-(--text-muted)">
                   已选方案：
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="font-semibold text-(--text-primary)">
                     {generation.options.find((o) => o.key === selectedKey)?.label || '尚未选定'}
                   </span>
                 </p>
@@ -436,17 +436,17 @@ export function AiOpsDecisionStudioPage() {
                   onChange={(e) => setReason(e.target.value)}
                   rows={3}
                   placeholder="请填写选择理由（不少于 20 字），系统会将其写入决策案与审计日志"
-                  className="w-full rounded-xl border border-[var(--border)] bg-orbit-bg px-3 py-2 text-xs leading-relaxed outline-none focus:border-orbit-accent-deep"
+                  className="w-full rounded-xl border border-orbit-border bg-orbit-bg px-3 py-2 text-xs leading-relaxed outline-none focus:border-orbit-accent-deep"
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <span className={cn('text-[11px]', reason.trim().length >= 20 ? 'text-status-success' : 'text-[var(--text-subtle)]')}>
+                  <span className={cn('text-[11px]', reason.trim().length >= 20 ? 'text-status-success' : 'text-(--text-subtle)')}>
                     {reason.trim().length}/20 字起
                   </span>
                   <button
                     type="button"
                     onClick={handleSubmit}
                     disabled={busy || !selectedKey || reason.trim().length < 20}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40 dark:bg-orbit-snow dark:text-orbit-ink"
                   >
                     {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ClipboardCheck className="h-3.5 w-3.5" />}
                     选定并提交审批
@@ -463,9 +463,9 @@ export function AiOpsDecisionStudioPage() {
 
 function Metric({ label, value, tone }: { label: string; value: string; tone?: 'danger' }) {
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-orbit-surface2/40 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">{label}</p>
-      <p className={cn('metric-num mt-0.5 font-mono text-[15px] font-bold', tone === 'danger' ? 'text-status-danger' : 'text-[var(--text-primary)]')}>
+    <div className="rounded-lg border border-orbit-border bg-orbit-surface2/40 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wider text-(--text-subtle)">{label}</p>
+      <p className={cn('metric-num mt-0.5 font-mono text-[15px] font-bold', tone === 'danger' ? 'text-status-danger' : 'text-(--text-primary)')}>
         {value}
       </p>
     </div>

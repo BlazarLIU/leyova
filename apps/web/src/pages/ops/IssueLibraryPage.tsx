@@ -4,6 +4,7 @@ import { api } from '@/services/api'
 import { motion } from 'framer-motion'
 import { HelpCircle, AlertTriangle, ShoppingBag, Truck, RefreshCw, MessageCircle, Activity, Users, Radio, X, Eye } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -124,9 +125,9 @@ export function IssueLibraryPage() {
         accessorKey: 'title',
         header: '问题',
         cell: ({ row }) => (
-          <div className="min-w-[200px] max-w-[380px]">
-            <p className="text-[13px] font-semibold text-[var(--text-primary)]">{row.original.title}</p>
-            <p className="mt-0.5 line-clamp-1 text-[11.5px] text-[var(--text-muted)]">{row.original.solution}</p>
+          <div className="min-w-50 max-w-95">
+            <p className="text-[13px] font-semibold text-(--text-primary)">{row.original.title}</p>
+            <p className="mt-0.5 line-clamp-1 text-[11.5px] text-(--text-muted)">{row.original.solution}</p>
           </div>
         ),
       },
@@ -134,7 +135,7 @@ export function IssueLibraryPage() {
         accessorKey: 'solution',
         header: '应对方案',
         cell: ({ row }) => (
-          <p className="line-clamp-2 min-w-[180px] max-w-[360px] text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+          <p className="line-clamp-2 min-w-45 max-w-90 text-[11.5px] leading-relaxed text-(--text-muted)">
             {row.original.detailedSolution || row.original.solution}
           </p>
         ),
@@ -144,7 +145,7 @@ export function IssueLibraryPage() {
         header: '发生次数',
         meta: { align: 'right' },
         cell: ({ getValue }) => (
-          <span className="font-mono text-[12px] font-semibold text-[var(--text-secondary)]">{Number(getValue()) || 0}</span>
+          <span className="font-mono text-xs font-semibold text-(--text-secondary)">{Number(getValue()) || 0}</span>
         ),
       },
       {
@@ -164,7 +165,7 @@ export function IssueLibraryPage() {
   )
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       <PageHeader title="问题库" subtitle="常见问题应对与自动数据异常检测" />
 
       {/* 转换结果提示 */}
@@ -179,6 +180,33 @@ export function IssueLibraryPage() {
       )}
 
       {/* Auto-detected issue tags */}
+      {issues.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="问题分类分布"
+            variant="stacked"
+            unit="条"
+            data={['商品问题', '物流问题', '售后问题', '话术问题'].map((cat) => ({
+              name: cat,
+              value: issues.filter((i) => i.category === cat).length,
+            }))}
+            caliber={[{ label: '口径', value: '问题库条目按类别统计' }]}
+          />
+          <ComparisonBars
+            title="高频问题 Top 10"
+            subtitle="按累计出现次数排序"
+            data={[...issues]
+              .sort((a, b) => b.occurrenceCount - a.occurrenceCount)
+              .slice(0, 10)
+              .map((i) => ({ name: i.title, occurrenceCount: i.occurrenceCount }))}
+            categoryKey="name"
+            series={[{ key: 'occurrenceCount', label: '出现次数' }]}
+            height={240}
+            caliber={[{ label: '口径', value: '问题库累计出现次数' }]}
+          />
+        </div>
+      )}
+
       {autoTags.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -189,8 +217,8 @@ export function IssueLibraryPage() {
             <CardBody>
               <div className="flex items-center gap-2 mb-4">
                 <Activity className="w-4 h-4 text-status-warning" />
-                <h2 className="text-sm font-semibold text-[var(--text-secondary)]">自动检测数据异常</h2>
-                <span className="text-[10px] text-[var(--text-muted)] bg-orbit-surface2 px-1.5 py-0.5 rounded-full border border-orbit-border">
+                <h2 className="text-sm font-semibold text-(--text-secondary)">自动检测数据异常</h2>
+                <span className="text-[10px] text-(--text-muted) bg-orbit-surface2 px-1.5 py-0.5 rounded-full border border-orbit-border">
                   {autoTags.length} 项
                 </span>
               </div>
@@ -222,24 +250,24 @@ export function IssueLibraryPage() {
                           <span className="text-[10px] font-medium">{sev.label}</span>
                         </div>
                       </div>
-                      <p className="text-sm font-medium text-[var(--text-secondary)] mb-2">{tag.title}</p>
+                      <p className="text-sm font-medium text-(--text-secondary) mb-2">{tag.title}</p>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[var(--text-muted)]">
-                          {tag.metric}: <span className="text-[var(--text-secondary)] font-medium">{tag.value}</span>
+                        <span className="text-(--text-muted)">
+                          {tag.metric}: <span className="text-(--text-secondary) font-medium">{tag.value}</span>
                         </span>
-                        <span className="text-[var(--text-primary)]">
+                        <span className="text-(--text-primary)">
                           阈值: {tag.threshold}
                         </span>
                       </div>
                       {tag.date && (
-                        <p className="text-[10px] text-[var(--text-primary)] mt-2">
+                        <p className="text-[10px] text-(--text-primary) mt-2">
                           最近检测: {tag.date}
                         </p>
                       )}
                       <button
                         onClick={() => convertTagToIssue(tag)}
                         disabled={converting === tag.id}
-                        className="mt-2.5 w-full px-2 py-1.5 rounded text-[11px] font-medium bg-orbit-primary/15 text-orbit-primary-light border border-orbit-primary/30 hover:bg-orbit-primary/25 disabled:opacity-50 transition-colors"
+                        className="mt-2.5 w-full px-2 py-1.5 rounded text-[11px] font-medium bg-orbit-primary/15 text-status-brand border border-orbit-primary/30 hover:bg-orbit-primary/25 disabled:opacity-50 transition-colors"
                       >
                         {converting === tag.id ? '转换中…' : '转为问题条目'}
                       </button>
@@ -280,15 +308,15 @@ export function IssueLibraryPage() {
               <div className="min-w-0">
                 <div className="mb-1.5 flex items-center gap-2">
                   <Badge variant="neutral">{selectedIssue.category}</Badge>
-                  <span className="text-[11px] text-[var(--text-muted)]">
+                  <span className="text-[11px] text-(--text-muted)">
                     发生 {selectedIssue.occurrenceCount} 次
                   </span>
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">{selectedIssue.title}</h3>
+                <h3 className="text-sm font-semibold text-(--text-primary)">{selectedIssue.title}</h3>
               </div>
               <button
                 onClick={() => setSelectedIssue(null)}
-                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
+                className="rounded-lg p-1.5 text-(--text-muted) transition-colors hover:bg-(--hover-bg) hover:text-(--text-primary)"
                 aria-label="关闭"
               >
                 <X className="h-4 w-4" />
@@ -296,13 +324,13 @@ export function IssueLibraryPage() {
             </div>
             <div className="space-y-4 overflow-y-auto p-5">
               <div>
-                <p className="mb-1.5 text-[11px] font-medium text-[var(--text-muted)]">应对方案</p>
-                <p className="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">{selectedIssue.solution}</p>
+                <p className="mb-1.5 text-[11px] font-medium text-(--text-muted)">应对方案</p>
+                <p className="text-[12.5px] leading-relaxed text-(--text-secondary)">{selectedIssue.solution}</p>
               </div>
               {selectedIssue.detailedSolution && (
                 <div className="rounded-xl border border-orbit-primary/10 bg-orbit-primary/5 p-3.5">
-                  <p className="mb-1.5 text-[11px] font-medium text-orbit-primary-light">详细应对步骤</p>
-                  <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-[var(--text-muted)]">
+                  <p className="mb-1.5 text-[11px] font-medium text-status-brand">详细应对步骤</p>
+                  <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-(--text-muted)">
                     {selectedIssue.detailedSolution}
                   </p>
                 </div>

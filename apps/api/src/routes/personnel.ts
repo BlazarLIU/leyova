@@ -27,14 +27,38 @@ export async function personnelRoutes(app: FastifyInstance) {
   // ── POST /api/v1/personnel/anchors ──
   app.post('/api/v1/personnel/anchors', { preHandler: [requireRole(['super_admin', 'hrbp', 'ops_director'])] }, async (request, reply) => {
     try {
-      const body = request.body as { name?: string; level?: string; status?: number }
-      const { rows } = await withRlsContext(request, (client) => client.query(
-        `INSERT INTO anchors (name, level, status)
-         VALUES ($1, $2, $3) RETURNING id, name, level, status, created_at`,
-        [body.name || '新主播', body.level || 'B', body.status ?? 1]
-      ))
-      if (rows.length === 0) return sendOk(reply, { error: '创建失败' })
-      return sendOk(reply, rows[0])
+      const body = request.body as {
+        name?: string; level?: string; status?: number
+        platform?: string; platformCode?: string
+        email?: string; phone?: string; followers?: number; tags?: string[]
+      }
+      const platformCode = body.platformCode || (body.platform === '快手' ? 'kuaishou' : body.platform === '视频号' ? 'wechat' : 'douyin')
+      const platformLabel = body.platform || (platformCode === 'kuaishou' ? '快手' : platformCode === 'wechat' ? '视频号' : '抖音')
+      const created = await withRlsContext(request, async (client) => {
+        const { rows } = await client.query(
+          `INSERT INTO anchors (name, level, status, platform, platform_code)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id, name, level, status, platform, platform_code, created_at`,
+          [body.name?.trim() || '新主播', body.level || 'B级', body.status ?? 1, platformLabel, platformCode]
+        )
+        const anchor = rows[0]
+        if (anchor && (body.email !== undefined || body.phone !== undefined || body.followers !== undefined || body.tags !== undefined)) {
+          await client.query(
+            `INSERT INTO anchor_profiles (id, level, followers, email, phone, tags)
+             VALUES ($1, $2, $3, $4, $5, $6)
+             ON CONFLICT (id) DO UPDATE SET
+               level = EXCLUDED.level,
+               followers = EXCLUDED.followers,
+               email = EXCLUDED.email,
+               phone = EXCLUDED.phone,
+               tags = EXCLUDED.tags,
+               updated_at = NOW()`,
+            [anchor.id, anchor.level || 'B级', Number(body.followers || 0), body.email || '', body.phone || '', body.tags || []]
+          )
+        }
+        return anchor
+      })
+      if (!created) return sendOk(reply, { error: '创建失败' })
+      return sendOk(reply, created)
     } catch (err) {
       request.log.warn({ err }, 'personnel/anchors create failed')
       return sendOk(reply, { error: '创建失败' })
@@ -91,11 +115,31 @@ export async function personnelRoutes(app: FastifyInstance) {
   app.put('/api/v1/personnel/anchors/:id', { preHandler: [requireRole(['super_admin', 'hrbp', 'ops_director'])] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string }
-      const body = request.body as { name?: string; level?: string; status?: number }
-      await withRlsContext(request, (client) => client.query(
-        `UPDATE anchors SET name = COALESCE($1, name), level = COALESCE($2, level), status = COALESCE($3, status) WHERE id = $4`,
-        [body.name, body.level, body.status ?? null, parseInt(id)]
-      ))
+      const anchorId = parseInt(id, 10)
+      const body = request.body as {
+        name?: string; level?: string; status?: number
+        email?: string; phone?: string; followers?: number; tags?: string[]
+      }
+      await withRlsContext(request, async (client) => {
+        await client.query(
+          `UPDATE anchors SET name = COALESCE($1, name), level = COALESCE($2, level), status = COALESCE($3, status), updated_at = NOW() WHERE id = $4`,
+          [body.name ?? null, body.level ?? null, body.status ?? null, anchorId]
+        )
+        if (body.level !== undefined || body.email !== undefined || body.phone !== undefined || body.followers !== undefined || body.tags !== undefined) {
+          await client.query(
+            `INSERT INTO anchor_profiles (id, level, followers, email, phone, tags)
+             VALUES ($1, COALESCE($2, 'B级'), COALESCE($3, 0), COALESCE($4, ''), COALESCE($5, ''), COALESCE($6, '{}'::text[]))
+             ON CONFLICT (id) DO UPDATE SET
+               level = COALESCE($2, anchor_profiles.level),
+               followers = COALESCE($3, anchor_profiles.followers),
+               email = COALESCE($4, anchor_profiles.email),
+               phone = COALESCE($5, anchor_profiles.phone),
+               tags = COALESCE($6, anchor_profiles.tags),
+               updated_at = NOW()`,
+            [anchorId, body.level ?? null, body.followers ?? null, body.email ?? null, body.phone ?? null, body.tags ?? null]
+          )
+        }
+      })
       return sendOk(reply, { updated: true })
     } catch (err) {
       request.log.warn({ err }, 'personnel/anchors update failed')

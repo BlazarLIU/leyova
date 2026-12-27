@@ -3,6 +3,7 @@ import { Shield, ToggleLeft, ToggleRight, Loader2, Lock } from 'lucide-react'
 import { api } from '@/services/api'
 import { useAuth } from '@/hooks/useAuth'
 import { Card } from '@/components/ui/Card'
+import { ShareChart } from '@/components/charts'
 
 interface ModuleRow {
   code: string
@@ -68,13 +69,38 @@ export function ModuleManagementPage() {
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-          <Shield className="w-5 h-5 text-orbit-primary-light" /> 模块热插拔
+        <h1 className="text-xl font-bold text-(--text-primary) flex items-center gap-2">
+          <Shield className="w-5 h-5 text-status-brand" /> 模块热插拔
         </h1>
-        <p className="text-sm text-[var(--text-muted)] mt-1">
+        <p className="text-sm text-(--text-muted) mt-1">
           超级管理员可开启 / 关闭非核心模块；核心模块受保护不可关闭。关闭后该模块对所有角色（含超管）从导航隐藏，接口访问返回 403。
         </p>
       </div>
+
+      {modules.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="模块启用状态"
+            variant="stacked"
+            unit="个"
+            data={[
+              { name: '已启用', value: modules.filter((m) => m.is_enabled).length },
+              { name: '已关闭', value: modules.filter((m) => !m.is_enabled).length },
+            ]}
+            caliber={[{ label: '口径', value: '按模块启用状态统计' }]}
+          />
+          <ShareChart
+            title="模块保护级别"
+            variant="stacked"
+            unit="个"
+            data={[
+              { name: '核心受保护', value: core.length },
+              { name: '可选可插拔', value: optional.length },
+            ]}
+            caliber={[{ label: '口径', value: '按模块 is_core 标记统计' }]}
+          />
+        </div>
+      )}
 
       {msg && (
         <div
@@ -95,7 +121,7 @@ export function ModuleManagementPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[var(--text-muted)] text-sm">
+        <div className="flex items-center gap-2 text-(--text-muted) text-sm">
           <Loader2 className="w-4 h-4 animate-spin" /> 加载中…
         </div>
       ) : (
@@ -123,16 +149,16 @@ function ModuleSection({
 }) {
   return (
     <Card className="p-4">
-      <h2 className="text-sm font-semibold text-[var(--text-secondary)] mb-3">
+      <h2 className="text-sm font-semibold text-(--text-secondary) mb-3">
         {title}（{rows.length}）
       </h2>
       <div className="space-y-1">
         {rows.map((m) => (
-          <div key={m.code} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-[var(--hover-bg)]">
+          <div key={m.code} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-(--hover-bg)">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm text-[var(--text-secondary)] truncate">{m.name}</span>
-                <code className="text-[11px] text-[var(--text-muted)]">{m.code}</code>
+                <span className="text-sm text-(--text-secondary) truncate">{m.name}</span>
+                <code className="text-[11px] text-(--text-muted)">{m.code}</code>
                 {m.is_core && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-orbit-warning/15 text-status-warning border border-orbit-warning/30">
                     核心
@@ -147,10 +173,10 @@ function ModuleSection({
               title={m.is_core ? '核心模块不可关闭' : m.is_enabled ? '点击关闭' : '点击开启'}
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
                 core || m.is_core
-                  ? 'text-[var(--text-primary)] cursor-not-allowed'
+                  ? 'text-(--text-primary) cursor-not-allowed'
                   : m.is_enabled
                     ? 'text-status-success hover:bg-orbit-success/10'
-                    : 'text-[var(--text-muted)] hover:bg-[var(--hover-bg)]'
+                    : 'text-(--text-muted) hover:bg-(--hover-bg)'
               }`}
             >
               {core || m.is_core ? (
@@ -164,7 +190,7 @@ function ModuleSection({
             </button>
           </div>
         ))}
-        {rows.length === 0 && <p className="text-xs text-[var(--text-muted)] px-3 py-2">暂无</p>}
+        {rows.length === 0 && <p className="text-xs text-(--text-muted) px-3 py-2">暂无</p>}
       </div>
     </Card>
   )

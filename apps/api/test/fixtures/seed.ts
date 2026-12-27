@@ -667,12 +667,15 @@ async function seed() {
     )
 
     // ── canonical_orders & canonical_order_items（门禁归因 + SKU 级订单聚合需要） ──
+    const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10)
+    await client.query(`DELETE FROM public.canonical_order_items WHERE source_order_id LIKE 'ORD-TEST-100%'`)
+    await client.query(`DELETE FROM public.canonical_orders WHERE source_order_id LIKE 'ORD-TEST-100%'`)
     const orderItems = [
-      { bizDate: '2026-11-20', orderNo: 'ORD-TEST-1001', skuId: 9002, skuCode: 'SKU9002', name: '引流爆款冲锋衣', qty: 20, paid: 3980.00, disc: 0 },
-      { bizDate: '2026-11-22', orderNo: 'ORD-TEST-1002', skuId: 9003, skuCode: 'SKU9003', name: '高利润鹅绒服', qty: 8, paid: 3192.00, disc: 100 },
-      { bizDate: '2026-11-23', orderNo: 'ORD-TEST-1003', skuId: 9004, skuCode: 'SKU9004', name: '福利款保暖内衣', qty: 50, paid: 3450.00, disc: 250 },
-      { bizDate: '2026-11-24', orderNo: 'ORD-TEST-1004', skuId: 9005, skuCode: 'SKU9005', name: '形象款羊绒围巾', qty: 12, paid: 3588.00, disc: 100 },
-      { bizDate: '2026-11-25', orderNo: 'ORD-TEST-1005', skuId: 9001, skuCode: 'SKU9001', name: '测试商品', qty: 15, paid: 1485.00, disc: 10 },
+      { bizDate: daysAgo(10), orderNo: 'ORD-TEST-1001', skuId: 9002, skuCode: 'SKU9002', name: '引流爆款冲锋衣', qty: 20, paid: 3980.00, disc: 0 },
+      { bizDate: daysAgo(8), orderNo: 'ORD-TEST-1002', skuId: 9003, skuCode: 'SKU9003', name: '高利润鹅绒服', qty: 8, paid: 3192.00, disc: 100 },
+      { bizDate: daysAgo(7), orderNo: 'ORD-TEST-1003', skuId: 9004, skuCode: 'SKU9004', name: '福利款保暖内衣', qty: 50, paid: 3450.00, disc: 250 },
+      { bizDate: daysAgo(6), orderNo: 'ORD-TEST-1004', skuId: 9005, skuCode: 'SKU9005', name: '形象款羊绒围巾', qty: 12, paid: 3588.00, disc: 100 },
+      { bizDate: daysAgo(5), orderNo: 'ORD-TEST-1005', skuId: 9001, skuCode: 'SKU9001', name: '测试商品', qty: 15, paid: 1485.00, disc: 10 },
     ]
     for (const item of orderItems) {
       await client.query(

@@ -55,13 +55,13 @@ export function AiOpsFinancePnlPage() {
   if (!data) {
     return (
       <div className="flex-1 flex items-center justify-center p-12 bg-orbit-bg min-h-screen">
-        <div className="max-w-md w-full rounded-2xl border border-[var(--border)] bg-orbit-surface p-8 text-center space-y-3">
-          <Receipt className="w-10 h-10 mx-auto text-[var(--text-muted)]" />
-          <h2 className="text-lg font-semibold text-[var(--text-secondary)]">暂无该场次财务数据</h2>
-          <p className="text-sm text-[var(--text-muted)]">请选择有结算数据的场次，或稍后重试。</p>
+        <div className="max-w-md w-full rounded-2xl border border-orbit-border bg-orbit-surface p-8 text-center space-y-3">
+          <Receipt className="w-10 h-10 mx-auto text-(--text-muted)" />
+          <h2 className="text-lg font-semibold text-(--text-secondary)">暂无该场次财务数据</h2>
+          <p className="text-sm text-(--text-muted)">请选择有结算数据的场次，或稍后重试。</p>
           <button
             onClick={() => setRetry((n) => n + 1)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)] text-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted) text-sm"
           >
             重新加载
           </button>
@@ -71,7 +71,7 @@ export function AiOpsFinancePnlPage() {
   }
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
       {/* 头部安全与权限提示 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-warning/20">
         <div>
@@ -80,24 +80,24 @@ export function AiOpsFinancePnlPage() {
               <Lock className="w-3 h-3 text-status-warning" />
               <span>机密财务板块 · 仅限运营总监、HRBP 与超管访问</span>
             </span>
-            <span className="text-xs text-[var(--text-muted)] font-mono">
+            <span className="text-xs text-(--text-muted) font-mono">
               Session #{selectedSessionId} · {currentSession?.title || '直播专场'} · T+15 已成熟结算分录
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) flex items-center gap-2">
             利润与单位经济 P&L 瀑布
             <span className="text-xs px-2 py-0.5 rounded bg-orbit-warning/10 text-status-warning border border-orbit-warning/20 font-normal">
               CM3 边际贡献率: {data.cm3Rate || '—'}
             </span>
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <p className="text-sm text-(--text-muted) mt-0.5">
             严格遵循三口径分列（支付/结算，永不混算）。仅展示后端已归因的投流、平台服务费与达人佣金；缺失成本项不补零。
           </p>
         </div>
 
         <button
           onClick={handleExport}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 border border-orbit-border text-xs font-semibold text-(--text-muted) transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
           <span>导出 P&L 报表</span>
@@ -115,8 +115,8 @@ export function AiOpsFinancePnlPage() {
 
       {/* 经营决策与净利闭环核心卡片 */}
       <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-        <div className="p-4 rounded-2xl bg-orbit-surface border border-[var(--border)] backdrop-blur-xl">
-          <p className="text-xs text-[var(--text-muted)]">支付 GMV (amount_paid)</p>
+        <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-border backdrop-blur-xl">
+          <p className="text-xs text-(--text-muted)">支付 GMV (amount_paid)</p>
           <p className="text-xl font-bold font-mono text-status-ai mt-1">¥{(data.payGmv / 10000).toFixed(2)}w</p>
           <span className="text-[10px] text-status-ai">含后续退款 (T+0)</span>
         </div>
@@ -127,10 +127,10 @@ export function AiOpsFinancePnlPage() {
           <span className="text-[10px] text-status-warning">唯一结算真值 (T+15成熟)</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-orbit-surface border border-[var(--border)] backdrop-blur-xl">
-          <p className="text-xs text-[var(--text-muted)]">投流产出比 (ROAS)</p>
-          <p className="text-2xl font-extrabold font-mono text-[var(--text-primary)] mt-1">{data.roas != null ? `${data.roas}x` : '—'}</p>
-          <span className="text-[10px] text-[var(--text-muted)]">GMV / 广告消耗</span>
+        <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-border backdrop-blur-xl">
+          <p className="text-xs text-(--text-muted)">投流产出比 (ROAS)</p>
+          <p className="text-2xl font-extrabold font-mono text-(--text-primary) mt-1">{data.roas != null ? `${data.roas}x` : '—'}</p>
+          <span className="text-[10px] text-(--text-muted)">GMV / 广告消耗</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-success/30 backdrop-blur-xl">
@@ -168,30 +168,30 @@ export function AiOpsFinancePnlPage() {
       />
 
       {/* P&L 瀑布分解表 */}
-      <div className="rounded-2xl border border-[var(--border)] bg-orbit-surface overflow-hidden">
-        <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+      <div className="rounded-2xl border border-orbit-border bg-orbit-surface overflow-hidden">
+        <div className="px-6 py-4 border-b border-orbit-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Receipt className="w-4 h-4 text-status-warning" />
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">单品/单店经营成本分录瀑布 (P&L Waterfall)</h3>
+            <h3 className="text-sm font-bold text-(--text-primary)">单品/单店经营成本分录瀑布 (P&L Waterfall)</h3>
           </div>
-          <span className="text-xs text-[var(--text-muted)] font-mono flex items-center gap-1">
+          <span className="text-xs text-(--text-muted) font-mono flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-status-success" />
             <span>三口径分列 · 汇损关税入账</span>
           </span>
         </div>
 
-        <div className="divide-y divide-[var(--border)]">
+        <div className="divide-y divide-orbit-border">
           {data.waterfall.map((item, index) => (
             <div key={index} className="p-4 px-6 flex items-center justify-between gap-4 hover:bg-orbit-surface2/70 transition-colors">
               <div className="space-y-0.5">
-                <p className="text-sm font-semibold text-[var(--text-secondary)]">{item.item}</p>
-                <p className="text-xs text-[var(--text-muted)]">{item.description}</p>
+                <p className="text-sm font-semibold text-(--text-secondary)">{item.item}</p>
+                <p className="text-xs text-(--text-muted)">{item.description}</p>
               </div>
 
               <div className="text-right flex items-center gap-6">
                 <div>
-                  <span className="text-[10px] text-[var(--text-muted)] block">占比 (基准结算)</span>
-                  <span className="text-xs font-mono font-medium text-[var(--text-muted)]">{item.rate}</span>
+                  <span className="text-[10px] text-(--text-muted) block">占比 (基准结算)</span>
+                  <span className="text-xs font-mono font-medium text-(--text-muted)">{item.rate}</span>
                 </div>
                 <div className="w-28 text-right font-mono font-bold text-sm">
                   {item.isCost ? (
@@ -208,7 +208,7 @@ export function AiOpsFinancePnlPage() {
           <div className="p-5 px-6 bg-orbit-surface flex items-center justify-between">
             <div>
               <p className="text-base font-bold text-status-success">最终经营净利 (EBITDA贡献)</p>
-              <p className="text-xs text-[var(--text-muted)]">仅按后端已归因成本计算，缺失项不估算</p>
+              <p className="text-xs text-(--text-muted)">仅按后端已归因成本计算，缺失项不估算</p>
             </div>
             <div className="text-right">
               <span className="text-2xl font-extrabold font-mono text-status-success">{data.netProfit != null ? `¥${data.netProfit.toLocaleString()}` : '—'}</span>
@@ -219,13 +219,13 @@ export function AiOpsFinancePnlPage() {
       </div>
 
       {/* WP-D 成本口径与数据来源：同一场 GMV → 净利可逐项复算 */}
-      <div className="rounded-2xl border border-[var(--border)] bg-orbit-surface overflow-hidden">
-        <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+      <div className="rounded-2xl border border-orbit-border bg-orbit-surface overflow-hidden">
+        <div className="px-6 py-4 border-b border-orbit-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-status-success" />
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">成本口径与数据来源</h3>
+            <h3 className="text-sm font-bold text-(--text-primary)">成本口径与数据来源</h3>
           </div>
-          <span className="text-xs text-[var(--text-muted)] font-mono">缺失项不补零 · 无成本版本仅输出 ROAS</span>
+          <span className="text-xs text-(--text-muted) font-mono">缺失项不补零 · 无成本版本仅输出 ROAS</span>
         </div>
         <div className="p-4 px-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-xs">
           {[
@@ -236,9 +236,9 @@ export function AiOpsFinancePnlPage() {
             ['平台技术服务费', data.sources?.platformFee],
             ['达人与主播分佣', data.sources?.anchorCommission],
           ].map(([label, src]) => (
-            <div key={label} className="flex items-start justify-between gap-3 py-1.5 border-b border-[var(--border)]/40">
-              <span className="shrink-0 text-[var(--text-muted)]">{label}</span>
-              <span className="font-mono text-[11px] text-[var(--text-secondary)] text-right break-all">{src || '缺失（不补零）'}</span>
+            <div key={label} className="flex items-start justify-between gap-3 py-1.5 border-b border-(--border)/40">
+              <span className="shrink-0 text-(--text-muted)">{label}</span>
+              <span className="font-mono text-[11px] text-(--text-secondary) text-right break-all">{src || '缺失（不补零）'}</span>
             </div>
           ))}
         </div>

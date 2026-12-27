@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react'
 import { api } from '@/services/api'
+import { useAuth } from '@/hooks/useAuth'
 import { shanghaiToday } from '@/utils/date'
 
 export interface AiOpsSession {
@@ -36,6 +37,8 @@ const AiOpsSessionContext = createContext<AiOpsSessionContextValue | undefined>(
 const STORAGE_KEY = 'ai_ops_active_session_id'
 
 export function AiOpsSessionProvider({ children }: { children: ReactNode }) {
+  const { loading: authLoading, hasModule } = useAuth()
+  const canQuerySessions = hasModule('session')
   const [sessionList, setSessionList] = useState<AiOpsSession[]>([])
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
@@ -44,6 +47,11 @@ export function AiOpsSessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   const fetchSessions = useCallback(async () => {
+    if (authLoading || !canQuerySessions) {
+      setSessionList([])
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const res: any = await api.get('/overview/sessions')
@@ -102,7 +110,7 @@ export function AiOpsSessionProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [authLoading, canQuerySessions])
 
   useEffect(() => {
     fetchSessions()

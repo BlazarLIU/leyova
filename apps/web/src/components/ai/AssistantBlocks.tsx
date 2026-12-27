@@ -54,13 +54,13 @@ export function UiBlockCard({ block }: { block: ChatUiBlock }) {
             : 'border-orbit-border bg-orbit-surface2'
         )}
       >
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-(--text-secondary)">
           <AlertTriangle className="w-3.5 h-3.5 text-status-warning" />
           {block.title}
         </div>
         <ul className="mt-1.5 space-y-1">
           {block.items?.map((item, index) => (
-            <li key={index} className="text-[12px] text-[var(--text-muted)]">· {item}</li>
+            <li key={index} className="text-xs text-(--text-muted)">· {item}</li>
           ))}
         </ul>
       </div>
@@ -84,7 +84,7 @@ export function UiBlockCard({ block }: { block: ChatUiBlock }) {
 
   return (
     <div className="my-2 rounded-xl border border-orbit-border bg-orbit-surface2 overflow-hidden">
-      <div className="px-3 py-2 border-b border-orbit-border text-xs font-semibold text-[var(--text-secondary)]">
+      <div className="px-3 py-2 border-b border-orbit-border text-xs font-semibold text-(--text-secondary)">
         {block.title}
       </div>
       <div className="overflow-x-auto">
@@ -93,7 +93,7 @@ export function UiBlockCard({ block }: { block: ChatUiBlock }) {
             <thead>
               <tr className="bg-orbit-surface3/50">
                 {block.columns.map((column) => (
-                  <th key={column} className="px-3 py-1.5 text-left font-medium text-[var(--text-muted)]">
+                  <th key={column} className="px-3 py-1.5 text-left font-medium text-(--text-muted)">
                     {column}
                   </th>
                 ))}
@@ -104,7 +104,7 @@ export function UiBlockCard({ block }: { block: ChatUiBlock }) {
             {block.rows?.map((row, index) => (
               <tr key={index} className="border-t border-orbit-border/60">
                 {row.map((cell, cellIndex) => (
-                  <td key={cellIndex} className="px-3 py-1.5 text-[var(--text-secondary)]">{cell}</td>
+                  <td key={cellIndex} className="px-3 py-1.5 text-(--text-secondary)">{cell}</td>
                 ))}
               </tr>
             ))}
@@ -208,7 +208,7 @@ export function HitlCard({
 
   return (
     <div className="my-2 rounded-xl border border-status-warning/45 bg-status-warning/5 px-3 py-2.5">
-      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-(--text-secondary)">
         <span className="inline-flex items-center gap-1.5">
           <ShieldAlert className="w-3.5 h-3.5 text-status-warning" />
           需要人工确认 · 风险 {request.riskTier}
@@ -222,11 +222,11 @@ export function HitlCard({
         </Link>
       </div>
       {approvalAction?.label && (
-        <p className="mt-1 text-[11.5px] font-semibold text-[var(--text-secondary)]">{approvalAction.label}</p>
+        <p className="mt-1 text-[11.5px] font-semibold text-(--text-secondary)">{approvalAction.label}</p>
       )}
-      <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">{request.reason}</p>
+      <p className="mt-1 text-[11.5px] leading-relaxed text-(--text-muted)">{request.reason}</p>
       {request.tool && (
-        <p className="mt-0.5 text-[10.5px] font-mono text-[var(--text-subtle)]">工具：{request.tool}</p>
+        <p className="mt-0.5 text-[10.5px] font-mono text-(--text-subtle)">工具：{request.tool}</p>
       )}
 
       {state === 'pending' ? (
@@ -247,7 +247,7 @@ export function HitlCard({
                 type="button"
                 onClick={() => void handleInlineAction('reject')}
                 disabled={submitting}
-                className="inline-flex items-center gap-1 rounded-lg border border-orbit-border bg-orbit-surface px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:bg-orbit-surface2 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-orbit-border bg-orbit-surface px-2.5 py-1.5 text-[11px] font-semibold text-(--text-secondary) hover:bg-orbit-surface2 disabled:opacity-50"
               >
                 <X className="w-3 h-3" />
                 驳回
@@ -269,7 +269,7 @@ export function HitlCard({
                 type="button"
                 onClick={handleDismiss}
                 disabled={submitting}
-                className="inline-flex items-center gap-1 rounded-lg border border-orbit-border bg-orbit-surface px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:bg-orbit-surface2 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-orbit-border bg-orbit-surface px-2.5 py-1.5 text-[11px] font-semibold text-(--text-secondary) hover:bg-orbit-surface2 disabled:opacity-50"
               >
                 <X className="w-3 h-3" />
                 暂缓
@@ -286,7 +286,7 @@ export function HitlCard({
           ✓ 已创建决策案 {caseNo} 并进入待办审批
         </div>
       ) : (
-        <div className="mt-2 rounded-lg bg-orbit-surface3 px-2.5 py-1.5 text-[11px] text-[var(--text-muted)]">
+        <div className="mt-2 rounded-lg bg-orbit-surface3 px-2.5 py-1.5 text-[11px] text-(--text-muted)">
           已驳回/暂缓本次写操作
         </div>
       )}

@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Loader2, Play, TrendingUp } from 'lucide-react'
-import { TrendChart } from '@/components/charts'
+import { TrendChart, ComparisonBars } from '@/components/charts'
 import {
   fetchForecastBaseline,
   runForecastSandbox,
@@ -90,7 +90,7 @@ export function AiOpsForecastSandboxPage() {
       <div className="flex min-h-screen flex-1 items-center justify-center bg-orbit-bg p-12">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-orbit-primary border-t-transparent" />
-          <p className="text-[12.5px] font-medium text-[var(--text-muted)]">正在加载近 {days} 天经营基线…</p>
+          <p className="text-[12.5px] font-medium text-(--text-muted)">正在加载近 {days} 天经营基线…</p>
         </div>
       </div>
     )
@@ -99,21 +99,21 @@ export function AiOpsForecastSandboxPage() {
   const gmvSeries = baseline.history.map((h) => ({ date: h.date, gmv: h.gmv }))
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-orbit-bg p-6 text-[var(--text-primary)] lg:p-8">
-      <div className="mx-auto max-w-[1400px] space-y-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-5 md:flex-row md:items-end">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-orbit-bg p-6 text-(--text-primary) lg:p-8">
+      <div className="mx-auto max-w-350 space-y-6">
+        <div className="flex flex-col justify-between gap-4 border-b border-orbit-border pb-5 md:flex-row md:items-end">
           <div>
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-orbit-accent-deep/40 bg-orbit-accent/35 px-2 py-0.5 text-[10.5px] font-bold tracking-[0.04em] text-orbit-ink dark:bg-orbit-accent/15 dark:text-orbit-accent">
                 <TrendingUp className="h-3 w-3" />
                 预测沙盘 · 情景模拟
               </span>
-              <span className="font-mono text-[11px] text-[var(--text-subtle)]">
+              <span className="font-mono text-[11px] text-(--text-subtle)">
                 基线 {baseline.activeDays}/{baseline.windowDays} 天 · {baseline.sessionCount} 场
               </span>
             </div>
             <h1 className="text-[26px] font-extrabold leading-none tracking-[-0.04em]">先算清楚，再决定加不加码</h1>
-            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-[var(--text-muted)]">
+            <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-(--text-muted)">
               所有结果来自已完结场次的真实基线，弹性系数是显式假设；区间为 80% 置信带，数字仅供决策参考，不构成事实。
             </p>
           </div>
@@ -126,8 +126,8 @@ export function AiOpsForecastSandboxPage() {
                 className={cn(
                   'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
                   days === d
-                    ? 'border-orbit-ink bg-orbit-ink text-orbit-snow'
-                    : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2',
+                    ? 'border-orbit-ink bg-orbit-ink text-orbit-snow dark:border-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink'
+                    : 'border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2',
                 )}
               >
                 近 {d} 天
@@ -138,7 +138,7 @@ export function AiOpsForecastSandboxPage() {
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[360px_1fr]">
           {/* 情景参数 */}
-          <section className="space-y-4 rounded-2xl border border-[var(--border)] bg-orbit-surface p-5">
+          <section className="space-y-4 rounded-2xl border border-orbit-border bg-orbit-surface p-5">
             <h2 className="text-sm font-bold">情景参数</h2>
             <Slider label="投流预算" value={scenario.budgetDeltaPct} min={-50} max={100} step={5} suffix="%" onChange={(v) => setScenario((s) => ({ ...s, budgetDeltaPct: v }))} />
             <Slider label="转化率" value={scenario.conversionDeltaPct} min={-20} max={30} step={1} suffix="%" onChange={(v) => setScenario((s) => ({ ...s, conversionDeltaPct: v }))} />
@@ -146,7 +146,7 @@ export function AiOpsForecastSandboxPage() {
             <Slider label="加播场次" value={scenario.extraSessions} min={0} max={5} step={1} suffix=" 场" onChange={(v) => setScenario((s) => ({ ...s, extraSessions: v }))} />
             <Slider label="预算流量弹性" value={scenario.elasticity} min={0} max={1} step={0.1} suffix="" onChange={(v) => setScenario((s) => ({ ...s, elasticity: v }))} />
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-muted)]">预测窗口</label>
+              <label className="mb-1 block text-[11px] font-semibold text-(--text-muted)">预测窗口</label>
               <div className="flex gap-2">
                 {[7, 14, 30].map((h) => (
                   <button
@@ -157,7 +157,7 @@ export function AiOpsForecastSandboxPage() {
                       'flex-1 rounded-lg border px-2 py-1.5 text-[11px] font-semibold',
                       scenario.horizonDays === h
                         ? 'border-orbit-accent-deep bg-orbit-accent/20 text-orbit-ink dark:text-orbit-accent'
-                        : 'border-[var(--border)] text-[var(--text-secondary)]',
+                        : 'border-orbit-border text-(--text-secondary)',
                     )}
                   >
                     {h} 天
@@ -169,12 +169,12 @@ export function AiOpsForecastSandboxPage() {
               type="button"
               onClick={() => void run(scenario, days)}
               disabled={running}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-orbit-ink px-4 py-2 text-xs font-bold text-orbit-snow transition-opacity hover:opacity-90 disabled:opacity-40 dark:bg-orbit-snow dark:text-orbit-ink"
             >
               {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
               重新测算
             </button>
-            <p className="text-[10.5px] leading-relaxed text-[var(--text-subtle)]">
+            <p className="text-[10.5px] leading-relaxed text-(--text-subtle)">
               弹性假设：{scenario.elasticity}，即预算每 +10% 带来约 +{Math.round(scenario.elasticity * 10)}% 流量。
             </p>
           </section>
@@ -186,7 +186,7 @@ export function AiOpsForecastSandboxPage() {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
                 <div>
                   <p className="text-xs font-bold text-status-warning">样本不足，沙盘不出数</p>
-                  <p className="text-[11.5px] text-[var(--text-muted)]">{result.reasons.join('；')}</p>
+                  <p className="text-[11.5px] text-(--text-muted)">{result.reasons.join('；')}</p>
                 </div>
               </div>
             )}
@@ -199,8 +199,8 @@ export function AiOpsForecastSandboxPage() {
             </div>
 
             {result?.interval && (
-              <div className="rounded-xl border border-[var(--border)] bg-orbit-surface px-4 py-3">
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">
+              <div className="rounded-xl border border-orbit-border bg-orbit-surface px-4 py-3">
+                <p className="text-[11px] font-semibold text-(--text-muted)">
                   80% 预测区间（GMV）
                 </p>
                 <p className="mt-1 font-mono text-[15px] font-bold">
@@ -226,10 +226,29 @@ export function AiOpsForecastSandboxPage() {
 
         {/* 预设方案对比 */}
         {presets.length > 0 && (
-          <section className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-5">
+          <section className="rounded-2xl border border-orbit-border bg-orbit-surface p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-bold">预设方案对比</h2>
-              <span className="text-[11px] text-[var(--text-subtle)]">同基线、同预测窗口下的三个常见力度</span>
+              <span className="text-[11px] text-(--text-subtle)">同基线、同预测窗口下的三个常见力度</span>
+            </div>
+            <div className="mb-4">
+              <ComparisonBars
+                title="预设方案 GMV / 净贡献对比"
+                subtitle="同基线、同预测窗口下的三种力度"
+                data={presets.map((p) => ({
+                  name: p.label,
+                  projectedGmv: p.result.projectedGmv ?? 0,
+                  projectedNetContribution: p.result.projectedNetContribution ?? 0,
+                }))}
+                categoryKey="name"
+                series={[
+                  { key: 'projectedGmv', label: '预计 GMV' },
+                  { key: 'projectedNetContribution', label: '净贡献' },
+                ]}
+                unit="元"
+                height={220}
+                caliber={[{ label: '口径', value: '预测值，仅供决策参考' }]}
+              />
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {presets.map((preset) => {
@@ -239,11 +258,11 @@ export function AiOpsForecastSandboxPage() {
                     key={preset.key}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="rounded-xl border border-[var(--border)] p-4 text-left transition-colors hover:bg-orbit-surface2/60"
+                    className="rounded-xl border border-orbit-border p-4 text-left transition-colors hover:bg-orbit-surface2/60"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[13px] font-bold">{preset.label}</span>
-                      <span className="font-mono text-[10.5px] text-[var(--text-subtle)]">
+                      <span className="font-mono text-[10.5px] text-(--text-subtle)">
                         预算 {pct(preset.scenario.budgetDeltaPct)}
                       </span>
                     </div>
@@ -252,7 +271,7 @@ export function AiOpsForecastSandboxPage() {
                       <Row label="净贡献" value={money(r.projectedNetContribution)} />
                       <Row label="ROAS" value={r.projectedRoas == null ? '不可评估' : `${r.projectedRoas}x`} />
                     </dl>
-                    <p className="mt-2 text-[10.5px] text-[var(--text-subtle)]">点击套用该情景</p>
+                    <p className="mt-2 text-[10.5px] text-(--text-subtle)">点击套用该情景</p>
                   </button>
                 )
               })}
@@ -262,12 +281,12 @@ export function AiOpsForecastSandboxPage() {
 
         {/* 假设与口径 */}
         {result && (
-          <section className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-5">
+          <section className="rounded-2xl border border-orbit-border bg-orbit-surface p-5">
             <h2 className="mb-3 text-sm font-bold">假设与口径</h2>
-            <ul className="grid grid-cols-1 gap-2 text-[11.5px] text-[var(--text-muted)] md:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 text-[11.5px] text-(--text-muted) md:grid-cols-2">
               {result.assumptions.map((a) => (
                 <li key={a.key} className="flex items-start justify-between gap-3 rounded-lg bg-orbit-surface2/50 px-3 py-2">
-                  <span className="font-semibold text-[var(--text-secondary)]">{a.label}</span>
+                  <span className="font-semibold text-(--text-secondary)">{a.label}</span>
                   <span className="text-right">{a.value}</span>
                 </li>
               ))}
@@ -299,8 +318,8 @@ function Slider({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-[11px]">
-        <label className="font-semibold text-[var(--text-muted)]">{label}</label>
-        <span className="font-mono font-bold text-[var(--text-primary)]">
+        <label className="font-semibold text-(--text-muted)">{label}</label>
+        <span className="font-mono font-bold text-(--text-primary)">
           {typeof value === 'number' ? value : '—'}
           {suffix}
         </span>
@@ -320,8 +339,8 @@ function Slider({
 
 function Kpi({ label, value, accent, tone }: { label: string; value: string; accent?: boolean; tone?: 'success' | 'danger' }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-orbit-surface px-4 py-3">
-      <p className="text-[10.5px] uppercase tracking-wider text-[var(--text-subtle)]">{label}</p>
+    <div className="rounded-xl border border-orbit-border bg-orbit-surface px-4 py-3">
+      <p className="text-[10.5px] uppercase tracking-wider text-(--text-subtle)">{label}</p>
       <p
         className={cn(
           'metric-num mt-1 font-mono text-[17px] font-extrabold',
@@ -339,7 +358,7 @@ function Kpi({ label, value, accent, tone }: { label: string; value: string; acc
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <dt className="text-[var(--text-muted)]">{label}</dt>
+      <dt className="text-(--text-muted)">{label}</dt>
       <dd className="font-mono font-semibold">{value}</dd>
     </div>
   )

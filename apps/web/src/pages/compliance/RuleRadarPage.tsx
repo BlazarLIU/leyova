@@ -25,7 +25,7 @@ import { Card } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { usePlatform } from '../../hooks/usePlatform'
 import { useCopilotPageContext } from '../../contexts/CopilotContext'
-import { RiskTimeline } from '../../components/charts'
+import { RiskTimeline, ShareChart } from '../../components/charts'
 
 interface RuleMediaAsset {
   url: string
@@ -340,7 +340,7 @@ export function RuleRadarPage() {
   }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-6 max-w-[1600px] w-full mx-auto space-y-6">
+    <div className="flex-1 min-h-0 overflow-y-auto p-6 max-w-400 w-full mx-auto space-y-6">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-orbit-border/50 pb-5">
         <div>
@@ -355,7 +355,7 @@ export function RuleRadarPage() {
                   3x Patrol / Day
                 </span>
               </h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-1">
+              <p className="text-sm text-(--text-secondary) mt-1">
                 每日 3 次 (09:30 / 13:00 / 18:30) 自动巡检抖音/快手公开规则页（首次需逐页渲染，约 1~3 分钟），后台专属规则与视频号规则支持人工录入与 AI 风险解读
               </p>
             </div>
@@ -387,7 +387,7 @@ export function RuleRadarPage() {
             variant="primary"
             onClick={handleTriggerScan}
             disabled={scanning}
-            className="flex items-center gap-2 bg-gradient-to-r from-orbit-primary to-orbit-primary-dark hover:from-orbit-primary hover:to-orbit-primary-dark text-white shadow-lg shadow-violet-500/20"
+            className="flex items-center gap-2 bg-linear-to-r from-orbit-primary to-orbit-primary-dark hover:from-orbit-primary hover:to-orbit-primary-dark text-white shadow-lg shadow-violet-500/20"
           >
             <RefreshCw className={`w-4 h-4 ${scanning ? 'animate-spin' : ''}`} />
             {scanning ? '正在巡检公开规则页...' : '立即执行巡检'}
@@ -399,7 +399,7 @@ export function RuleRadarPage() {
       {scanMessage && (
         <div className="p-4 rounded-xl bg-orbit-primary/30 border border-orbit-primary/30 text-orbit-primary text-sm flex items-center justify-between animate-fade-in">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-orbit-primary flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-orbit-primary shrink-0" />
             <span>{scanMessage}</span>
           </div>
           <button
@@ -415,45 +415,45 @@ export function RuleRadarPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 bg-orbit-surface/80 border-orbit-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">规则快照总量</span>
+            <span className="text-xs font-medium text-(--text-secondary)">规则快照总量</span>
             <Layers className="w-4 h-4 text-orbit-primary" />
           </div>
           <div className="text-2xl font-bold text-orbit-text mt-2">{totalRules || rules.length}</div>
-          <div className="text-xs text-[var(--text-muted)] mt-1">覆盖 7 大主流电商平台规范</div>
+          <div className="text-xs text-(--text-muted) mt-1">覆盖主流电商平台规范</div>
         </Card>
 
         <Card className="p-5 bg-orbit-surface/80 border-orbit-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">未读合规变更</span>
+            <span className="text-xs font-medium text-(--text-secondary)">未读合规变更</span>
             <AlertTriangle className="w-4 h-4 text-status-warning" />
           </div>
           <div className="text-2xl font-bold text-status-warning mt-2">{unreadCount}</div>
-          <div className="text-xs text-[var(--text-muted)] mt-1">包含新发与修订差量事件</div>
+          <div className="text-xs text-(--text-muted) mt-1">包含新发与修订差量事件</div>
         </Card>
 
         <Card className="p-5 bg-orbit-surface/80 border-orbit-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">高危/阻断级预警</span>
+            <span className="text-xs font-medium text-(--text-secondary)">高危/阻断级预警</span>
             <Shield className="w-4 h-4 text-status-danger" />
           </div>
           <div className="text-2xl font-bold text-status-danger mt-2">{criticalUnreadCount}</div>
-          <div className="text-xs text-[var(--text-muted)] mt-1">涉及违禁词/限流/清退红线</div>
+          <div className="text-xs text-(--text-muted) mt-1">涉及违禁词/限流/清退红线</div>
         </Card>
 
         <Card className="p-5 bg-orbit-surface/80 border-orbit-border">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--text-secondary)]">临近大促报名</span>
+            <span className="text-xs font-medium text-(--text-secondary)">临近大促报名</span>
             <Calendar className="w-4 h-4 text-status-success" />
           </div>
           <div className="text-2xl font-bold text-status-success mt-2">{reminders.length}</div>
-          <div className="text-xs text-[var(--text-muted)] mt-1">待申报活动与规则节点</div>
+          <div className="text-xs text-(--text-muted) mt-1">待申报活动与规则节点</div>
         </Card>
       </div>
 
       {/* 3 年留痕归档状态 */}
       {archiveStats && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-orbit-border bg-orbit-surface/60 px-4 py-2 text-[11.5px] text-[var(--text-muted)]">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-orbit-border bg-orbit-surface/60 px-4 py-2 text-[11.5px] text-(--text-muted)">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-(--text-secondary)">
             <Archive className="h-3.5 w-3.5" />
             3 年留痕归档
           </span>
@@ -480,7 +480,7 @@ export function RuleRadarPage() {
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'changes'
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-orbit-text hover:bg-orbit-surface'
+                : 'text-(--text-secondary) hover:text-orbit-text hover:bg-orbit-surface'
             }`}
           >
             合规变更流 ({changes.length})
@@ -491,7 +491,7 @@ export function RuleRadarPage() {
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'rules'
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-orbit-text hover:bg-orbit-surface'
+                : 'text-(--text-secondary) hover:text-orbit-text hover:bg-orbit-surface'
             }`}
           >
             各平台规则库 ({rules.length})
@@ -502,7 +502,7 @@ export function RuleRadarPage() {
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               activeTab === 'reminders'
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-orbit-text hover:bg-orbit-surface'
+                : 'text-(--text-secondary) hover:text-orbit-text hover:bg-orbit-surface'
             }`}
           >
             大促活动提醒 ({reminders.length})
@@ -538,7 +538,7 @@ export function RuleRadarPage() {
                 <option value="low">低度 (Low)</option>
               </select>
 
-              <label className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+              <label className="flex items-center gap-1.5 text-xs text-(--text-secondary) cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={unreadOnly}
@@ -554,8 +554,8 @@ export function RuleRadarPage() {
                   onClick={() => setChangesViewMode('cards')}
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
                     changesViewMode === 'cards'
-                      ? 'bg-orbit-ink text-orbit-snow'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      ? 'bg-orbit-ink text-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink'
+                      : 'text-(--text-muted) hover:text-(--text-primary)'
                   }`}
                 >
                   <LayoutGrid className="h-3 w-3" />
@@ -566,8 +566,8 @@ export function RuleRadarPage() {
                   onClick={() => setChangesViewMode('table')}
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
                     changesViewMode === 'table'
-                      ? 'bg-orbit-ink text-orbit-snow'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      ? 'bg-orbit-ink text-orbit-snow dark:bg-orbit-snow dark:text-orbit-ink'
+                      : 'text-(--text-muted) hover:text-(--text-primary)'
                   }`}
                 >
                   <Table2 className="h-3 w-3" />
@@ -585,9 +585,9 @@ export function RuleRadarPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && fetchRules()}
-                className="pl-8 pr-3 py-1.5 text-xs rounded-lg bg-orbit-surface border border-orbit-border text-orbit-text placeholder:text-[var(--text-subtle)] focus:outline-none focus:ring-1 focus:ring-orbit-primary/40 w-48"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg bg-orbit-surface border border-orbit-border text-orbit-text placeholder:text-(--text-subtle) focus:outline-none focus:ring-1 focus:ring-orbit-primary/40 w-48"
               />
-              <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-(--text-muted) absolute left-2.5 top-2.5" />
             </div>
           )}
         </div>
@@ -595,7 +595,7 @@ export function RuleRadarPage() {
 
       {/* Main Tab Content */}
       {loading ? (
-        <div className="py-20 text-center text-[var(--text-muted)] flex flex-col items-center justify-center gap-3">
+        <div className="py-20 text-center text-(--text-muted) flex flex-col items-center justify-center gap-3">
           <RefreshCw className="w-6 h-6 animate-spin text-orbit-primary" />
           <span>正在加载合规雷达数据...</span>
         </div>
@@ -605,11 +605,36 @@ export function RuleRadarPage() {
           {activeTab === 'changes' && (
             <div className="space-y-4">
               {changes.length === 0 ? (
-                <div className="py-16 text-center text-[var(--text-muted)] bg-orbit-surface/30 rounded-xl border border-orbit-border">
+                <div className="py-16 text-center text-(--text-muted) bg-orbit-surface/30 rounded-xl border border-orbit-border">
                   暂无匹配的合规规则变更记录
                 </div>
               ) : (
                 <>
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <ShareChart
+                      title="变更风险等级分布"
+                      variant="stacked"
+                      unit="条"
+                      data={[
+                        { name: '严重 critical', value: changes.filter((c) => c.severity === 'critical').length },
+                        { name: '高 high', value: changes.filter((c) => c.severity === 'high').length },
+                        { name: '中 medium', value: changes.filter((c) => c.severity === 'medium').length },
+                        { name: '低 low', value: changes.filter((c) => c.severity === 'low').length },
+                      ]}
+                      caliber={[{ label: '口径', value: '当前筛选条件下的规则变更' }]}
+                    />
+                    <ShareChart
+                      title="变更类型分布"
+                      variant="stacked"
+                      unit="条"
+                      data={[
+                        { name: '新增', value: changes.filter((c) => c.change_type === 'new').length },
+                        { name: '修订', value: changes.filter((c) => c.change_type === 'revised').length },
+                        { name: '废止', value: changes.filter((c) => c.change_type === 'repealed').length },
+                      ]}
+                      caliber={[{ label: '口径', value: '当前筛选条件下的规则变更' }]}
+                    />
+                  </div>
                   <RiskTimeline
                     items={changes.map((item) => ({
                       id: item.id,
@@ -655,13 +680,13 @@ export function RuleRadarPage() {
                             header: '规则标题与变更摘要',
                             cell: ({ row }) => (
                               <div className="max-w-md">
-                                <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                                <div className="flex items-center gap-1.5 font-semibold text-(--text-primary)">
                                   {!row.original.is_read && (
-                                    <span className="h-1.5 w-1.5 rounded-full bg-orbit-danger flex-shrink-0" />
+                                    <span className="h-1.5 w-1.5 rounded-full bg-orbit-danger shrink-0" />
                                   )}
                                   <span className="truncate">{row.original.rule_title}</span>
                                 </div>
-                                <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
+                                <p className="mt-0.5 line-clamp-1 text-[11px] text-(--text-muted)">
                                   {row.original.diff_summary}
                                 </p>
                               </div>
@@ -741,10 +766,10 @@ export function RuleRadarPage() {
                               {item.platform_name || item.platform_code}
                             </span>
                             {getSeverityBadge(item.severity)}
-                            <span className="text-xs px-2 py-0.5 rounded bg-orbit-surface2 text-[var(--text-secondary)] font-mono">
+                            <span className="text-xs px-2 py-0.5 rounded bg-orbit-surface2 text-(--text-secondary) font-mono">
                               {item.change_type === 'new' ? '全新发布' : item.change_type === 'revised' ? '规则修订' : '废止'}
                             </span>
-                            <span className="text-xs text-[var(--text-muted)]">
+                            <span className="text-xs text-(--text-muted)">
                               {new Date(item.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
                             </span>
                             {!item.is_read && (
@@ -758,7 +783,7 @@ export function RuleRadarPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleAckChange(item.id)}
-                                className="text-xs text-[var(--text-muted)] hover:text-status-success"
+                                className="text-xs text-(--text-muted) hover:text-status-success"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                                 标记已读
@@ -784,18 +809,18 @@ export function RuleRadarPage() {
                                 href={item.source_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[var(--text-muted)] hover:text-orbit-primary inline-flex items-center"
+                                className="text-(--text-muted) hover:text-orbit-primary inline-flex items-center"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </a>
                             )}
                           </h3>
-                          <p className="text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">{item.diff_summary}</p>
+                          <p className="text-sm text-(--text-secondary) mt-1 leading-relaxed">{item.diff_summary}</p>
                         </div>
 
                         {item.risk_summary && (
                           <div className="mt-3 p-3 rounded-lg bg-orbit-primary/10 border border-orbit-primary/20 text-xs text-orbit-primary flex items-start gap-2">
-                            <Sparkles className="w-4 h-4 text-orbit-primary flex-shrink-0 mt-0.5" />
+                            <Sparkles className="w-4 h-4 text-orbit-primary shrink-0 mt-0.5" />
                             <div>
                               <strong className="text-orbit-primary">AI 预警摘要：</strong>
                               {item.risk_summary}
@@ -827,7 +852,7 @@ export function RuleRadarPage() {
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       roleView === view.key
                         ? 'bg-orbit-primary/15 text-orbit-primary border border-orbit-primary/30'
-                        : 'bg-orbit-surface border border-orbit-border text-[var(--text-secondary)] hover:text-orbit-text'
+                        : 'bg-orbit-surface border border-orbit-border text-(--text-secondary) hover:text-orbit-text'
                     }`}
                   >
                     {view.label}
@@ -859,14 +884,14 @@ export function RuleRadarPage() {
                       <span className="px-2 py-0.5 rounded text-xs font-semibold bg-orbit-primary/15 text-orbit-primary">
                         {rule.platform_name || rule.platform_code}
                       </span>
-                      <span className="text-xs text-[var(--text-muted)] font-mono">
+                      <span className="text-xs text-(--text-muted) font-mono">
                         抓取方式: {rule.fetch_method}
                       </span>
                     </div>
 
                     <div>
                       <h4 className="text-sm font-semibold text-orbit-text">{rule.title}</h4>
-                      <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
+                      <p className="text-xs text-(--text-muted) mt-1 font-mono">
                         编号: {rule.external_id} | 类别: {(rule.categories && rule.categories.length > 0 ? rule.categories : [rule.category]).join(' / ')}
                       </p>
                     </div>
@@ -878,7 +903,7 @@ export function RuleRadarPage() {
                       </p>
                     ) : null}
 
-                    <p className="text-xs text-[var(--text-secondary)] bg-orbit-surface2/50 p-2.5 rounded-lg border border-orbit-border/40 line-clamp-3">
+                    <p className="text-xs text-(--text-secondary) bg-orbit-surface2/50 p-2.5 rounded-lg border border-orbit-border/40 line-clamp-3">
                       {rule.content_preview}...
                     </p>
 
@@ -907,7 +932,7 @@ export function RuleRadarPage() {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
+                    <div className="flex items-center justify-between text-xs text-(--text-muted) pt-1">
                       <span>生效时间: {rule.effective_at ? new Date(rule.effective_at).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '即时'}</span>
                       {rule.source_url && rule.source_url.startsWith('http') && (
                         <a
@@ -951,12 +976,12 @@ export function RuleRadarPage() {
                         </span>
                         <h4 className="text-sm font-bold text-orbit-text">{rem.activity_name}</h4>
                       </div>
-                      <p className="text-xs text-[var(--text-secondary)]">{rem.requirements || '无特殊准入门槛要求'}</p>
+                      <p className="text-xs text-(--text-secondary)">{rem.requirements || '无特殊准入门槛要求'}</p>
                     </div>
 
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <div className="text-xs text-[var(--text-muted)]">报名截止倒计时</div>
+                        <div className="text-xs text-(--text-muted)">报名截止倒计时</div>
                         <div className={`text-base font-bold ${daysDiff <= 3 ? 'text-status-danger' : 'text-status-success'}`}>
                           {daysDiff > 0 ? `剩余 ${daysDiff} 天` : '已截止'}
                         </div>
@@ -984,7 +1009,7 @@ export function RuleRadarPage() {
               </h3>
               <button
                 onClick={() => setShowManualModal(false)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="text-(--text-muted) hover:text-(--text-primary)"
               >
                 ✕
               </button>
@@ -993,11 +1018,11 @@ export function RuleRadarPage() {
             <form onSubmit={handleManualSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">平台选择</label>
+                  <label className="block text-xs font-medium text-(--text-secondary) mb-1">平台选择</label>
                   <select
                     value={manualForm.platformCode}
                     onChange={(e) => setManualForm({ ...manualForm, platformCode: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                   >
                     <option value="douyin">抖音电商</option>
                     <option value="kuaishou">快手电商</option>
@@ -1006,11 +1031,11 @@ export function RuleRadarPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">风险级别判定</label>
+                  <label className="block text-xs font-medium text-(--text-secondary) mb-1">风险级别判定</label>
                   <select
                     value={manualForm.severity}
                     onChange={(e) => setManualForm({ ...manualForm, severity: e.target.value as any })}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                   >
                     <option value="critical">极高危 (阻断/扣分/封店)</option>
                     <option value="high">高危 (限流/下架/罚金)</option>
@@ -1021,70 +1046,70 @@ export function RuleRadarPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">规则标题</label>
+                <label className="block text-xs font-medium text-(--text-secondary) mb-1">规则标题</label>
                 <input
                   type="text"
                   required
                   placeholder="例如：关于抖音大促商品发货时效考核规范更新通知"
                   value={manualForm.title}
                   onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">规则外部编号 (选填)</label>
+                  <label className="block text-xs font-medium text-(--text-secondary) mb-1">规则外部编号 (选填)</label>
                   <input
                     type="text"
                     placeholder="DY-NOTICE-2026-X"
                     value={manualForm.externalId}
                     onChange={(e) => setManualForm({ ...manualForm, externalId: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">预计生效日期</label>
+                  <label className="block text-xs font-medium text-(--text-secondary) mb-1">预计生效日期</label>
                   <input
                     type="date"
                     value={manualForm.effectiveAt}
                     onChange={(e) => setManualForm({ ...manualForm, effectiveAt: e.target.value })}
-                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">原文链接 / 来源</label>
+                <label className="block text-xs font-medium text-(--text-secondary) mb-1">原文链接 / 来源</label>
                 <input
                   type="text"
                   placeholder="https://fxg.jinritemai.com/..."
                   value={manualForm.sourceUrl}
                   onChange={(e) => setManualForm({ ...manualForm, sourceUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">规则正文条款 (全文或关键段落)</label>
+                <label className="block text-xs font-medium text-(--text-secondary) mb-1">规则正文条款 (全文或关键段落)</label>
                 <textarea
                   required
                   rows={4}
                   placeholder="粘贴平台公告全文或关键条款，系统将自动计算 SHA-256 内容哈希防重..."
                   value={manualForm.contentText}
                   onChange={(e) => setManualForm({ ...manualForm, contentText: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">运营影响与应对指导 (选填)</label>
+                <label className="block text-xs font-medium text-(--text-secondary) mb-1">运营影响与应对指导 (选填)</label>
                 <input
                   type="text"
                   placeholder="对排班、选品价格管控或客服响应的指引..."
                   value={manualForm.operationalImpact}
                   onChange={(e) => setManualForm({ ...manualForm, operationalImpact: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
 

@@ -12,6 +12,7 @@ import {
   Layers,
 } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
+import { ShareChart } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
@@ -159,14 +160,14 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
         header: 'ID',
         width: 80,
         render: (_, r) => (
-          <span className="font-mono text-xs text-[var(--text-muted)]">#{r.id}</span>
+          <span className="font-mono text-xs text-(--text-muted)">#{r.id}</span>
         ),
       },
       {
         key: 'name',
         header: '直播间名称',
         render: (_, r) => (
-          <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+          <span className="font-semibold text-(--text-primary) flex items-center gap-1.5">
             <Radio className="w-3.5 h-3.5 text-orbit-primary" />
             {r.name}
           </span>
@@ -196,7 +197,7 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
         header: '创建时间',
         width: 160,
         render: (_, r) => (
-          <span className="font-mono text-xs text-[var(--text-muted)]">
+          <span className="font-mono text-xs text-(--text-muted)">
             {r.created_at ? new Date(r.created_at).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '-'}
           </span>
         ),
@@ -210,14 +211,14 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
           <div className="flex items-center justify-end gap-2">
             <button
               onClick={() => openEdit(r)}
-              className="text-xs text-orbit-primary-light hover:text-[var(--text-primary)] transition-colors inline-flex items-center gap-1"
+              className="text-xs text-status-brand hover:text-(--text-primary) transition-colors inline-flex items-center gap-1"
             >
               <PenLine className="w-3.5 h-3.5" />
               编辑
             </button>
             <button
               onClick={() => setDeletingId(r.id)}
-              className="text-xs text-[var(--text-muted)] hover:text-status-danger transition-colors inline-flex items-center gap-1"
+              className="text-xs text-(--text-muted) hover:text-status-danger transition-colors inline-flex items-center gap-1"
             >
               <Trash2 className="w-3.5 h-3.5" />
               删除
@@ -236,44 +237,74 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[var(--text-muted)]">直播间总数</span>
+              <span className="text-xs text-(--text-muted)">直播间总数</span>
               <Radio className="w-4 h-4 text-orbit-primary" />
             </div>
-            <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{stats.total}</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">全域各平台已注册播间</p>
+            <p className="mt-1 text-2xl font-bold text-(--text-primary)">{stats.total}</p>
+            <p className="text-[11px] text-(--text-muted) mt-0.5">全域各平台已注册播间</p>
           </CardBody>
         </Card>
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[var(--text-muted)]">启用开播中</span>
+              <span className="text-xs text-(--text-muted)">启用开播中</span>
               <CheckCircle2 className="w-4 h-4 text-status-success" />
             </div>
             <p className="mt-1 text-2xl font-bold text-status-success">{stats.active}</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">正参与排班与数据统计</p>
+            <p className="text-[11px] text-(--text-muted) mt-0.5">正参与排班与数据统计</p>
           </CardBody>
         </Card>
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[var(--text-muted)]">停用休眠中</span>
-              <XCircle className="w-4 h-4 text-[var(--text-muted)]" />
+              <span className="text-xs text-(--text-muted)">停用休眠中</span>
+              <XCircle className="w-4 h-4 text-(--text-muted)" />
             </div>
-            <p className="mt-1 text-2xl font-bold text-[var(--text-muted)]">{stats.inactive}</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">暂时下线或整顿播间</p>
+            <p className="mt-1 text-2xl font-bold text-(--text-muted)">{stats.inactive}</p>
+            <p className="text-[11px] text-(--text-muted) mt-0.5">暂时下线或整顿播间</p>
           </CardBody>
         </Card>
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[var(--text-muted)]">覆盖电商平台</span>
+              <span className="text-xs text-(--text-muted)">覆盖电商平台</span>
               <Layers className="w-4 h-4 text-status-info" />
             </div>
             <p className="mt-1 text-2xl font-bold text-status-info">{stats.platforms} 个</p>
-            <p className="text-[11px] text-[var(--text-muted)] mt-0.5">多平台阵列协同布局</p>
+            <p className="text-[11px] text-(--text-muted) mt-0.5">多平台阵列协同布局</p>
           </CardBody>
         </Card>
       </div>
+
+      {table.data.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="直播间平台分布"
+            subtitle="各平台已注册直播间数量"
+            variant="stacked"
+            unit="个"
+            data={Object.entries(
+              table.data.reduce<Record<string, number>>((acc, r) => {
+                const key = r.platform || '未关联平台'
+                acc[key] = (acc[key] || 0) + 1
+                return acc
+              }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            caliber={[{ label: '口径', value: '按直播间所属平台统计' }]}
+          />
+          <ShareChart
+            title="直播间运行状态"
+            subtitle="启用开播 / 停用休眠"
+            variant="stacked"
+            unit="个"
+            data={[
+              { name: '启用开播', value: stats.active },
+              { name: '停用休眠', value: stats.inactive },
+            ]}
+            caliber={[{ label: '口径', value: '按直播间启用状态统计' }]}
+          />
+        </div>
+      )}
 
       <DataPage<LiveRoom>
         title="直播间实体列表"
@@ -311,7 +342,7 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
         filterControls={
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="text-[var(--text-muted)]">平台:</span>
+              <span className="text-(--text-muted)">平台:</span>
               {['all', '抖音', '视频号', '快手'].map((plat) => (
                 <button
                   key={plat}
@@ -319,7 +350,7 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
                   className={`px-2 py-0.5 rounded text-xs transition-colors ${
                     table.filters.platform === plat
                       ? 'bg-orbit-primary/20 text-orbit-primary border border-orbit-primary/40 font-medium'
-                      : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                      : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                   }`}
                 >
                   {plat === 'all' ? '全部' : plat}
@@ -328,7 +359,7 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
             </div>
 
             <div className="flex items-center gap-1.5 ml-2">
-              <span className="text-[var(--text-muted)]">状态:</span>
+              <span className="text-(--text-muted)">状态:</span>
               {[
                 { value: 'all', label: '全部' },
                 { value: 'active', label: '启用' },
@@ -340,7 +371,7 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
                   className={`px-2 py-0.5 rounded text-xs transition-colors ${
                     table.filters.status === st.value
                       ? 'bg-orbit-primary/20 text-orbit-primary border border-orbit-primary/40 font-medium'
-                      : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                      : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                   }`}
                 >
                   {st.label}
@@ -362,13 +393,13 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
               className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-md p-6 relative text-xs"
             >
               <div className="flex items-center justify-between pb-4 border-b border-orbit-border mb-4">
-                <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <h3 className="text-base font-bold text-(--text-primary) flex items-center gap-2">
                   <Radio className="w-5 h-5 text-orbit-primary" />
                   {editingRoom ? '编辑直播间' : '新增直播间'}
                 </h3>
                 <button
                   onClick={() => setShowModal(false)}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  className="text-(--text-muted) hover:text-(--text-primary)"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -376,23 +407,23 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
 
               <form onSubmit={handleSave} className="space-y-4">
                 <div>
-                  <label className="block text-[var(--text-secondary)] font-medium mb-1">直播间名称</label>
+                  <label className="block text-(--text-secondary) font-medium mb-1">直播间名称</label>
                   <input
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary"
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary"
                     placeholder="输入直播间名称，如：抖音1号直播间"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[var(--text-secondary)] font-medium mb-1">归属平台</label>
+                  <label className="block text-(--text-secondary) font-medium mb-1">归属平台</label>
                   <select
                     value={form.platform}
                     onChange={(e) => setForm((p) => ({ ...p, platform: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-[var(--text-secondary)] outline-none focus:border-orbit-primary"
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-(--text-secondary) outline-none focus:border-orbit-primary"
                   >
                     <option value="抖音">抖音</option>
                     <option value="快手">快手</option>
@@ -401,11 +432,11 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--text-secondary)] font-medium mb-1">运行状态</label>
+                  <label className="block text-(--text-secondary) font-medium mb-1">运行状态</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-[var(--text-secondary)] outline-none focus:border-orbit-primary"
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-(--text-secondary) outline-none focus:border-orbit-primary"
                   >
                     <option value="active">启用开播</option>
                     <option value="inactive">停用禁用</option>
@@ -441,8 +472,8 @@ export function RoomsSection({ rooms, onRoomsChange }: Props) {
               exit={{ opacity: 0, scale: 0.95 }}
               className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-sm p-6 text-xs"
             >
-              <h3 className="text-base font-bold text-[var(--text-primary)] mb-2">确认删除直播间</h3>
-              <p className="text-[var(--text-muted)] mb-6 leading-relaxed">
+              <h3 className="text-base font-bold text-(--text-primary) mb-2">确认删除直播间</h3>
+              <p className="text-(--text-muted) mb-6 leading-relaxed">
                 确定要删除该直播间吗？已关联的历史出勤与场次流水将保留，但新排班将无法选择该播间。
               </p>
               <div className="flex items-center justify-end gap-2">

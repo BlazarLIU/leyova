@@ -156,7 +156,7 @@ export function NetRoiPage() {
     label: 'T+7 净成交 ROI 归因台',
     contextLabel: `平台 ${platform || '全平台'} 净ROI`,
     summary: overview
-      ? `总消耗 ¥${overview.summary.total_ad_spend.toLocaleString()} · 支付ROI ${overview.summary.pay_roi.toFixed(2)} · 净ROI ${overview.summary.net_roi.toFixed(2)} · 退款保证金 ¥${overview.summary.total_refund_reserve.toLocaleString()}`
+      ? `总消耗 ¥${(overview.summary.total_ad_spend ?? 0).toLocaleString()} · 支付ROI ${overview.summary.pay_roi != null ? overview.summary.pay_roi.toFixed(2) : '—'} · 净ROI ${overview.summary.net_roi != null ? overview.summary.net_roi.toFixed(2) : '—'} · 退款保证金 ¥${(overview.summary.total_refund_reserve ?? 0).toLocaleString()}`
       : undefined,
     quickPrompts: ['对比支付 ROI 与 T+7 净 ROI 的差异来源', '近7天各投放渠道净利贡献如何？'],
     onActionSuccess: () => void load(),
@@ -202,7 +202,7 @@ export function NetRoiPage() {
       : null
   const roiTrendData = overview
     ? [...overview.dualTimeline]
-        .sort((a, b) => a.order_date.localeCompare(b.order_date))
+        .sort((a, b) => String(a.order_date || '').localeCompare(String(b.order_date || '')))
         .map((row) => ({ date: row.order_date, payRoi: row.pay_roi, netRoi: row.net_roi }))
     : []
 
@@ -210,11 +210,11 @@ export function NetRoiPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-xl font-bold text-(--text-primary) flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-status-ai" />
             全域投流与 T+7 净成交 ROI 双时间线
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
+          <p className="text-xs text-(--text-muted) mt-1">
             同步对比 T+0 消耗支付 ROI（千川/万相台/精准通/聚光）与 T+N 回款周期核销净成交 ROI
           </p>
         </div>
@@ -222,7 +222,7 @@ export function NetRoiPage() {
           <select
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-[var(--text-secondary)]"
+            className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-(--text-secondary)"
           >
             <option value="">全部平台</option>
             <option value="douyin">抖音</option>
@@ -258,7 +258,7 @@ export function NetRoiPage() {
           <CardBody>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">平台</label>
+                <label className="text-(--text-muted) block mb-1">平台</label>
                 <select
                   value={form.platformCode}
                   onChange={(e) => {
@@ -267,7 +267,7 @@ export function NetRoiPage() {
                     const firstShop = shops.find((s) => s.platform_code === p)?.id
                     setForm({ ...form, platformCode: p, adToolCode: firstTool, shopId: firstShop ? String(firstShop) : '' })
                   }}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 >
                   {['douyin', 'kuaishou', 'wechat'].map((p) => (
                     <option key={p} value={p}>{p}</option>
@@ -275,11 +275,11 @@ export function NetRoiPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">店铺</label>
+                <label className="text-(--text-muted) block mb-1">店铺</label>
                 <select
                   value={form.shopId}
                   onChange={(e) => setForm({ ...form, shopId: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 >
                   <option value="">选择店铺</option>
                   {filteredShops.map((s) => (
@@ -288,11 +288,11 @@ export function NetRoiPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">投流工具</label>
+                <label className="text-(--text-muted) block mb-1">投流工具</label>
                 <select
                   value={form.adToolCode}
                   onChange={(e) => setForm({ ...form, adToolCode: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 >
                   {filteredTools.map((t) => (
                     <option key={t.code} value={t.code}>{t.name}</option>
@@ -300,49 +300,49 @@ export function NetRoiPage() {
                 </select>
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">消耗日期</label>
+                <label className="text-(--text-muted) block mb-1">消耗日期</label>
                 <input
                   type="date"
                   value={form.bizDate}
                   onChange={(e) => setForm({ ...form, bizDate: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 />
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">消耗金额 (元)</label>
+                <label className="text-(--text-muted) block mb-1">消耗金额 (元)</label>
                 <input
                   type="number"
                   value={form.adSpend}
                   onChange={(e) => setForm({ ...form, adSpend: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                   placeholder="例如 12000"
                 />
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">T+0 归因支付 GMV</label>
+                <label className="text-(--text-muted) block mb-1">T+0 归因支付 GMV</label>
                 <input
                   type="number"
                   value={form.attributedGrossGmv}
                   onChange={(e) => setForm({ ...form, attributedGrossGmv: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 />
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">T+N 预估/已结算净 GMV</label>
+                <label className="text-(--text-muted) block mb-1">T+N 预估/已结算净 GMV</label>
                 <input
                   type="number"
                   value={form.attributedSettledGmv}
                   onChange={(e) => setForm({ ...form, attributedSettledGmv: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 />
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">退款减扣预备金</label>
+                <label className="text-(--text-muted) block mb-1">退款减扣预备金</label>
                 <input
                   type="number"
                   value={form.refundReserveAmount}
                   onChange={(e) => setForm({ ...form, refundReserveAmount: e.target.value })}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]"
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)"
                 />
               </div>
             </div>
@@ -360,26 +360,26 @@ export function NetRoiPage() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">总投流消耗</div>
-              <div className="text-xl font-bold text-[var(--text-primary)] mt-1 tabular-nums">¥{overview.summary.total_ad_spend.toLocaleString()}</div>
+              <div className="text-xs text-(--text-muted)">总投流消耗</div>
+              <div className="text-xl font-bold text-(--text-primary) mt-1 tabular-nums">¥{overview.summary.total_ad_spend.toLocaleString()}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">T+0 归因支付 GMV</div>
+              <div className="text-xs text-(--text-muted)">T+0 归因支付 GMV</div>
               <div className="text-xl font-bold text-status-ai mt-1 tabular-nums">¥{overview.summary.total_attributed_gross_gmv.toLocaleString()}</div>
-              <div className="text-[11px] text-[var(--text-muted)] mt-0.5">支付 ROI {overview.summary.pay_roi}x</div>
+              <div className="text-[11px] text-(--text-muted) mt-0.5">支付 ROI {overview.summary.pay_roi != null ? `${overview.summary.pay_roi}x` : '—'}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">T+N 结算净 GMV</div>
+              <div className="text-xs text-(--text-muted)">T+N 结算净 GMV</div>
               <div className="text-xl font-bold text-status-success mt-1 tabular-nums">¥{overview.summary.total_attributed_settled_gmv.toLocaleString()}</div>
-              <div className="text-[11px] text-status-success mt-0.5">净成交 ROI {overview.summary.net_roi}x</div>
+              <div className="text-[11px] text-status-success mt-0.5">净成交 ROI {overview.summary.net_roi != null ? `${overview.summary.net_roi}x` : '—'}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">退款/预留核减</div>
+              <div className="text-xs text-(--text-muted)">退款/预留核减</div>
               <div className="text-xl font-bold text-status-warning mt-1 tabular-nums">¥{overview.summary.total_refund_reserve.toLocaleString()}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">平均点击成本 (CPC)</div>
-              <div className="text-xl font-bold text-[var(--text-secondary)] mt-1 tabular-nums">¥{overview.summary.avg_cpc.toFixed(2)}</div>
+              <div className="text-xs text-(--text-muted)">平均点击成本 (CPC)</div>
+              <div className="text-xl font-bold text-(--text-secondary) mt-1 tabular-nums">¥{overview.summary.avg_cpc != null ? overview.summary.avg_cpc.toFixed(2) : '—'}</div>
             </CardBody></Card>
           </div>
 
@@ -427,8 +427,8 @@ export function NetRoiPage() {
 
           <div className="space-y-2">
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">T+0 下单 vs T+N 账期回款双时间线</h2>
-              <p className="text-xs text-[var(--text-muted)]">
+              <h2 className="text-sm font-bold text-(--text-primary)">T+0 下单 vs T+N 账期回款双时间线</h2>
+              <p className="text-xs text-(--text-muted)">
                 按订单日与平台官方结算日对照，消除只看支付 ROI 造成的虚假盈利幻觉
               </p>
             </div>
@@ -455,7 +455,7 @@ export function NetRoiPage() {
                     accessorFn: (r) => `${r.platform_name} · ${r.shop_name}`,
                     header: '平台/店铺',
                     cell: ({ row }) => (
-                      <span className="font-medium text-[var(--text-primary)]">
+                      <span className="font-medium text-(--text-primary)">
                         {row.original.platform_name} · {row.original.shop_name}
                       </span>
                     ),
@@ -471,7 +471,7 @@ export function NetRoiPage() {
                     cell: ({ row }) => (
                       <span className="font-mono text-status-ai">
                         {String(row.original.settle_date).slice(0, 10)}{' '}
-                        <span className="text-[var(--text-muted)]">(T+{row.original.settlement_cycle_days})</span>
+                        <span className="text-(--text-muted)">(T+{row.original.settlement_cycle_days})</span>
                       </span>
                     ),
                   },
@@ -515,9 +515,9 @@ export function NetRoiPage() {
                     meta: { align: 'right' },
                     cell: ({ row }) => (
                       <span>
-                        <span className="text-[var(--text-muted)]">{row.original.pay_roi}x</span>
-                        <span className="mx-1 text-[var(--text-primary)]">→</span>
-                        <span className="font-semibold text-status-success">{row.original.net_roi}x</span>
+                        <span className="text-(--text-muted)">{row.original.pay_roi != null ? `${row.original.pay_roi}x` : '—'}</span>
+                        <span className="mx-1 text-(--text-primary)">→</span>
+                        <span className="font-semibold text-status-success">{row.original.net_roi != null ? `${row.original.net_roi}x` : '—'}</span>
                       </span>
                     ),
                   },
@@ -539,8 +539,8 @@ export function NetRoiPage() {
 
       <div className="space-y-2">
         <div>
-          <h2 className="text-sm font-bold text-[var(--text-primary)]">7 大平台官方归因窗口与账期校准字典</h2>
-          <p className="text-xs text-[var(--text-muted)]">
+          <h2 className="text-sm font-bold text-(--text-primary)">各平台官方归因窗口与账期校准字典</h2>
+          <p className="text-xs text-(--text-muted)">
             对应各平台官方投流工具 2026 年标准点击/曝光归因窗口及默认净成交回款周期
           </p>
         </div>
@@ -566,9 +566,9 @@ export function NetRoiPage() {
                 accessorKey: 'name',
                 header: '投流工具',
                 cell: ({ row }) => (
-                  <span className="font-medium text-[var(--text-primary)]">
+                  <span className="font-medium text-(--text-primary)">
                     {row.original.name}{' '}
-                    <span className="font-mono text-[var(--text-muted)]">({row.original.code})</span>
+                    <span className="font-mono text-(--text-muted)">({row.original.code})</span>
                   </span>
                 ),
               },
@@ -598,7 +598,7 @@ export function NetRoiPage() {
                 meta: { align: 'right' },
                 cell: ({ row }) => (
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-[var(--text-muted)]" />T+{row.original.settlement_cycle_days}
+                    <Clock className="h-3 w-3 text-(--text-muted)" />T+{row.original.settlement_cycle_days}
                   </span>
                 ),
               },

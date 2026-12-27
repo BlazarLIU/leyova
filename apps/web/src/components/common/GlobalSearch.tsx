@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Search, Sparkles, ArrowRight, X, FileText, SunMoon } from 'lucide-react'
 import { NAV_GROUP_TITLES, NAV_MANIFEST } from '@/data/route-manifest'
@@ -126,24 +127,24 @@ export const GlobalSearch: React.FC = () => {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex h-9 w-full items-center gap-2.5 rounded-lg border border-orbit-border bg-orbit-surface2/80 px-3 text-[12px] text-[var(--text-muted)] transition-colors hover:border-orbit-border2 hover:bg-orbit-surface2 hover:text-[var(--text-secondary)]"
+        className="flex h-9 w-full items-center gap-2.5 rounded-lg border border-orbit-border bg-orbit-surface2/80 px-3 text-xs text-(--text-muted) transition-colors hover:border-orbit-border2 hover:bg-orbit-surface2 hover:text-(--text-secondary)"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <span className="hidden truncate sm:inline">搜索全站页面、指令或向 AI 提问...</span>
         <span className="truncate sm:hidden">搜索...</span>
-        <kbd className="ml-auto hidden shrink-0 items-center rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-subtle)] sm:inline-flex">
+        <kbd className="ml-auto hidden shrink-0 items-center rounded border border-orbit-border bg-orbit-surface px-1.5 py-0.5 text-[10px] font-medium text-(--text-subtle) sm:inline-flex">
           ⌘K
         </kbd>
       </button>
 
-      {isOpen && (
+      {isOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-orbit-ink/45 p-4 pt-20 backdrop-blur-[2px]" onClick={() => setIsOpen(false)}>
           <div
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_24px_70px_-24px_rgba(23,23,23,0.4)]"
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-orbit-border bg-orbit-surface shadow-[0_24px_70px_-24px_rgba(23,23,23,0.4)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
-              <Search className="h-[18px] w-[18px] shrink-0 text-[var(--text-subtle)]" />
+            <div className="flex items-center gap-3 border-b border-orbit-border p-4">
+              <Search className="h-4.5 w-4.5 shrink-0 text-(--text-subtle)" />
               <input
                 ref={inputRef}
                 type="text"
@@ -165,11 +166,11 @@ export const GlobalSearch: React.FC = () => {
                     runItem(filteredItems[activeIdx])
                   }
                 }}
-                className="w-full bg-transparent text-[13.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-subtle)]"
+                className="w-full bg-transparent text-[13.5px] text-(--text-primary) outline-none placeholder:text-(--text-subtle)"
               />
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1 text-[var(--text-subtle)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
+                className="rounded-lg p-1 text-(--text-subtle) hover:bg-(--hover-bg) hover:text-(--text-primary)"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -182,19 +183,19 @@ export const GlobalSearch: React.FC = () => {
                   onClick={() => runItem(item)}
                   className={cn(
                     'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors',
-                    idx === activeIdx ? 'bg-orbit-surface2' : 'hover:bg-[var(--hover-bg)]'
+                    idx === activeIdx ? 'bg-orbit-surface2' : 'hover:bg-(--hover-bg)'
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--surface2)] text-[var(--text-muted)]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orbit-surface2 text-(--text-muted)">
                       {item.action ? <SunMoon className="h-3.5 w-3.5 text-orbit-primary" /> : <FileText className="h-3.5 w-3.5" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">{item.title}</p>
-                      <p className="truncate text-[11px] text-[var(--text-subtle)]">{item.category}</p>
+                      <p className="truncate text-[13px] font-medium text-(--text-primary)">{item.title}</p>
+                      <p className="truncate text-[11px] text-(--text-subtle)">{item.category}</p>
                     </div>
                   </div>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-subtle)]" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-(--text-subtle)" />
                 </button>
               ))}
 
@@ -215,18 +216,19 @@ export const GlobalSearch: React.FC = () => {
               )}
 
               {filteredItems.length === 0 && !query.trim() && (
-                <div className="py-8 text-center text-[12.5px] text-[var(--text-muted)]">
+                <div className="py-8 text-center text-[12.5px] text-(--text-muted)">
                   未找到匹配的菜单或指令
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface2)] px-4 py-2 text-[11px] text-[var(--text-subtle)]">
+            <div className="flex items-center justify-between border-t border-orbit-border bg-orbit-surface2 px-4 py-2 text-[11px] text-(--text-subtle)">
               <span>已索引 {allItems.length} 个功能入口 · ↑↓ 选择 · Enter 打开</span>
               <span>ESC 关闭</span>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )

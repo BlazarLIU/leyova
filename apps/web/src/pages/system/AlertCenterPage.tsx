@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   AlertTriangle,
@@ -17,6 +18,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
@@ -75,7 +77,10 @@ const METRICS_OPTIONS = [
 ]
 
 export function AlertCenterPage() {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<'events' | 'rules'>('events')
+  const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null)
+  const [resolvingAlert, setResolvingAlert] = useState(false)
 
   useCopilotPageContext({
     domain: 'system_ops',
@@ -273,10 +278,10 @@ export function AlertCenterPage() {
         header: '告警事件与明细',
         render: (_, item) => (
           <div className="py-0.5">
-            <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <div className="font-semibold text-(--text-primary) flex items-center gap-2">
               {item.title}
             </div>
-            <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">{item.description}</p>
+            <p className="text-xs text-(--text-muted) mt-1 leading-relaxed">{item.description}</p>
           </div>
         ),
       },
@@ -285,8 +290,8 @@ export function AlertCenterPage() {
         header: '发生时间',
         width: 140,
         render: (_, item) => (
-          <span className="text-xs text-[var(--text-muted)] inline-flex items-center gap-1.5 font-mono">
-            <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+          <span className="text-xs text-(--text-muted) inline-flex items-center gap-1.5 font-mono">
+            <Clock className="w-3.5 h-3.5 text-(--text-muted)" />
             {item.time}
           </span>
         ),
@@ -318,8 +323,12 @@ export function AlertCenterPage() {
         header: '操作',
         width: 120,
         align: 'right',
-        render: () => (
-          <button className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+        render: (_, item) => (
+          <button
+            type="button"
+            onClick={() => setSelectedAlert(item)}
+            className="text-xs text-orbit-primary hover:text-(--text-primary) transition-colors font-medium"
+          >
             查看现场数据 →
           </button>
         ),
@@ -335,7 +344,7 @@ export function AlertCenterPage() {
         key: 'ruleName',
         header: '规则名称',
         render: (_, rule) => (
-          <span className="font-semibold text-[var(--text-primary)]">{rule.ruleName}</span>
+          <span className="font-semibold text-(--text-primary)">{rule.ruleName}</span>
         ),
       },
       {
@@ -344,7 +353,7 @@ export function AlertCenterPage() {
         render: (_, rule) => {
           const metricInfo = METRICS_OPTIONS.find((m) => m.code === rule.metricCode)
           return (
-            <span className="text-[var(--text-secondary)] text-xs">
+            <span className="text-(--text-secondary) text-xs">
               {metricInfo?.name || rule.metricCode}
             </span>
           )
@@ -375,10 +384,10 @@ export function AlertCenterPage() {
         render: (_, rule) => {
           const channel = rule.notifyChannels?.[0]
           if (!channel) {
-            return <span className="text-[var(--text-muted)] text-xs">仅站内通知</span>
+            return <span className="text-(--text-muted) text-xs">仅站内通知</span>
           }
           return (
-            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] text-xs">
+            <span className="inline-flex items-center gap-1.5 text-(--text-secondary) text-xs">
               <Radio className="w-3.5 h-3.5 text-status-success animate-pulse" />
               {channel.type === 'feishu'
                 ? '飞书群机器人'
@@ -399,7 +408,7 @@ export function AlertCenterPage() {
             className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition-all ${
               rule.isActive
                 ? 'bg-orbit-success/20 text-status-success border border-orbit-success/30'
-                : 'bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)] border border-[var(--border)]'
+                : 'bg-orbit-surface2 border border-orbit-border text-(--text-muted) border border-orbit-border'
             }`}
           >
             {rule.isActive ? '运行中' : '已停用'}
@@ -442,7 +451,7 @@ export function AlertCenterPage() {
   )
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px] text-[var(--text-primary)]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400 text-(--text-primary)">
       {/* 顶部标题与 Tab 切换 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -450,18 +459,18 @@ export function AlertCenterPage() {
             <ShieldAlert className="w-7 h-7 text-status-danger" />
             指标预警与通知中心
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
+          <p className="text-xs text-(--text-muted) mt-1">
             全渠道核心经营指标实时监控、阈值异常自愈与飞书/钉钉群机器人极速推送
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-orbit-surface p-1 rounded-xl border border-[var(--border)]">
+        <div className="flex items-center gap-2 bg-orbit-surface p-1 rounded-xl border border-orbit-border">
           <button
             onClick={() => setActiveTab('events')}
             className={`flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
               activeTab === 'events'
                 ? 'bg-orbit-danger/20 text-status-danger border border-orbit-danger/40 shadow-sm'
-                : 'text-[var(--text-muted)] hover:text-orbit-snow'
+                : 'text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Bell className="w-3.5 h-3.5" />
@@ -477,12 +486,12 @@ export function AlertCenterPage() {
             className={`flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${
               activeTab === 'rules'
                 ? 'bg-orbit-danger/20 text-status-danger border border-orbit-danger/40 shadow-sm'
-                : 'text-[var(--text-muted)] hover:text-orbit-snow'
+                : 'text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
             指标规则与 Webhook 配置
-            <span className="px-1.5 py-0.2 bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)] rounded-full text-[10px]">
+            <span className="px-1.5 py-0.2 bg-orbit-surface2 border border-orbit-border text-(--text-muted) rounded-full text-[10px]">
               {rulesTable.total}
             </span>
           </button>
@@ -492,7 +501,7 @@ export function AlertCenterPage() {
       {testResult && (
         <div className="p-3 rounded-lg bg-orbit-primary/40 border border-orbit-primary/50 text-orbit-primary text-xs flex items-center justify-between">
           <span>{testResult}</span>
-          <button onClick={() => setTestResult(null)} className="text-orbit-primary hover:text-[var(--text-primary)]">
+          <button onClick={() => setTestResult(null)} className="text-orbit-primary hover:text-(--text-primary)">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -505,43 +514,79 @@ export function AlertCenterPage() {
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">告警事件总数</span>
+                  <span className="text-xs text-(--text-muted)">告警事件总数</span>
                   <Activity className="w-4 h-4 text-status-danger" />
                 </div>
-                <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{eventsStats.total}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">当前监控周期捕获的异常记录</p>
+                <p className="mt-1 text-2xl font-bold text-(--text-primary)">{eventsStats.total}</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">当前监控周期捕获的异常记录</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">严重级别告警</span>
+                  <span className="text-xs text-(--text-muted)">严重级别告警</span>
                   <AlertCircle className="w-4 h-4 text-status-danger" />
                 </div>
                 <p className="mt-1 text-2xl font-bold text-status-danger">{eventsStats.critical}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">需立即介入的高风险指标突破</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">需立即介入的高风险指标突破</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">待运营处置</span>
+                  <span className="text-xs text-(--text-muted)">待运营处置</span>
                   <AlertTriangle className="w-4 h-4 text-status-warning" />
                 </div>
                 <p className="mt-1 text-2xl font-bold text-status-warning">{eventsStats.pending}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">排队处置中的异常工单</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">排队处置中的异常工单</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">已处置解决</span>
+                  <span className="text-xs text-(--text-muted)">已处置解决</span>
                   <CheckCircle2 className="w-4 h-4 text-status-success" />
                 </div>
                 <p className="mt-1 text-2xl font-bold text-status-success">{eventsStats.resolved}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">已完成自愈或运营闭环</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">已完成自愈或运营闭环</p>
               </CardBody>
             </Card>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <ShareChart
+              title="告警级别分布"
+              variant="stacked"
+              unit="条"
+              data={[
+                { name: '严重', value: eventsTable.data.filter((i) => i.severity === 'critical').length },
+                { name: '警告', value: eventsTable.data.filter((i) => i.severity === 'warning').length },
+                { name: '提示', value: eventsTable.data.filter((i) => i.severity === 'info').length },
+              ]}
+              caliber={[{ label: '口径', value: '当前筛选条件下当前页告警事件' }]}
+            />
+            <ShareChart
+              title="处置状态分布"
+              variant="stacked"
+              unit="条"
+              data={[
+                { name: '待处置', value: eventsTable.data.filter((i) => i.status === 'pending').length },
+                { name: '已解决', value: eventsTable.data.filter((i) => i.status === 'resolved').length },
+              ]}
+              caliber={[{ label: '口径', value: '当前筛选条件下当前页告警事件' }]}
+            />
+            <ComparisonBars
+              title="规则启用状态"
+              subtitle="已启用 / 已停用预警规则"
+              data={[
+                { name: '已启用', active: rulesStats.active },
+                { name: '已停用', active: rulesStats.inactive },
+              ]}
+              categoryKey="name"
+              series={[{ key: 'active', label: '规则数' }]}
+              height={200}
+              caliber={[{ label: '口径', value: '预警规则启用状态统计' }]}
+            />
           </div>
 
           <DataPage<AlertItem>
@@ -570,7 +615,7 @@ export function AlertCenterPage() {
             filterControls={
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[var(--text-muted)]">严重级别:</span>
+                  <span className="text-(--text-muted)">严重级别:</span>
                   {(['all', 'critical', 'warning', 'info'] as const).map((s) => (
                     <button
                       key={s}
@@ -578,7 +623,7 @@ export function AlertCenterPage() {
                       className={`px-2 py-0.5 rounded text-xs transition-colors ${
                         eventsTable.filters.severity === s
                           ? 'bg-orbit-danger text-white font-medium'
-                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                       }`}
                     >
                       {s === 'all' ? '全部' : s === 'critical' ? '严重' : s === 'warning' ? '警告' : '提示'}
@@ -587,7 +632,7 @@ export function AlertCenterPage() {
                 </div>
 
                 <div className="flex items-center gap-1.5 ml-2">
-                  <span className="text-[var(--text-muted)]">处置状态:</span>
+                  <span className="text-(--text-muted)">处置状态:</span>
                   {(['all', 'pending', 'resolved'] as const).map((st) => (
                     <button
                       key={st}
@@ -595,7 +640,7 @@ export function AlertCenterPage() {
                       className={`px-2 py-0.5 rounded text-xs transition-colors ${
                         eventsTable.filters.status === st
                           ? 'bg-orbit-danger text-white font-medium'
-                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                       }`}
                     >
                       {st === 'all' ? '全部' : st === 'pending' ? '待处理' : '已解决'}
@@ -604,11 +649,11 @@ export function AlertCenterPage() {
                 </div>
 
                 <div className="flex items-center gap-1.5 ml-2">
-                  <span className="text-[var(--text-muted)]">时间周期:</span>
+                  <span className="text-(--text-muted)">时间周期:</span>
                   <select
                     value={eventsTable.filters.period}
                     onChange={(e) => eventsTable.setFilter('period', e.target.value)}
-                    className="h-7 px-2 text-xs rounded border border-[var(--border)] bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)] focus:outline-none focus:border-orbit-danger"
+                    className="h-7 px-2 text-xs rounded border border-orbit-border bg-orbit-surface2 border border-orbit-border text-(--text-muted) focus:outline-none focus:border-orbit-danger"
                   >
                     {['全部', '近1小时', '近24小时', '近7天'].map((t) => (
                       <option key={t} value={t}>
@@ -627,41 +672,41 @@ export function AlertCenterPage() {
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">监控规则总数</span>
+                  <span className="text-xs text-(--text-muted)">监控规则总数</span>
                   <Sliders className="w-4 h-4 text-status-success" />
                 </div>
-                <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{rulesStats.total}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">已注册的核心指标预警逻辑</p>
+                <p className="mt-1 text-2xl font-bold text-(--text-primary)">{rulesStats.total}</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">已注册的核心指标预警逻辑</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">运行中规则</span>
+                  <span className="text-xs text-(--text-muted)">运行中规则</span>
                   <CheckCircle2 className="w-4 h-4 text-status-success" />
                 </div>
                 <p className="mt-1 text-2xl font-bold text-status-success">{rulesStats.active}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">实时对齐数据流守护中</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">实时对齐数据流守护中</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">已停用规则</span>
-                  <Clock className="w-4 h-4 text-[var(--text-muted)]" />
+                  <span className="text-xs text-(--text-muted)">已停用规则</span>
+                  <Clock className="w-4 h-4 text-(--text-muted)" />
                 </div>
-                <p className="mt-1 text-2xl font-bold text-[var(--text-muted)]">{rulesStats.inactive}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">休眠或临时下线规则</p>
+                <p className="mt-1 text-2xl font-bold text-(--text-muted)">{rulesStats.inactive}</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">休眠或临时下线规则</p>
               </CardBody>
             </Card>
             <Card>
               <CardBody className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--text-muted)]">Webhook 机器人通道</span>
+                  <span className="text-xs text-(--text-muted)">Webhook 机器人通道</span>
                   <Radio className="w-4 h-4 text-status-info" />
                 </div>
                 <p className="mt-1 text-2xl font-bold text-status-info">{rulesStats.webhooks}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">已挂接飞书/钉钉/企微自动化推送</p>
+                <p className="text-[11px] text-(--text-muted) mt-0.5">已挂接飞书/钉钉/企微自动化推送</p>
               </CardBody>
             </Card>
           </div>
@@ -702,7 +747,7 @@ export function AlertCenterPage() {
             filterControls={
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[var(--text-muted)]">告警级别:</span>
+                  <span className="text-(--text-muted)">告警级别:</span>
                   {['all', '提示', '警告', '严重'].map((sev) => (
                     <button
                       key={sev}
@@ -710,7 +755,7 @@ export function AlertCenterPage() {
                       className={`px-2 py-0.5 rounded text-xs transition-colors ${
                         rulesTable.filters.severity === sev
                           ? 'bg-orbit-danger text-white font-medium'
-                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                       }`}
                     >
                       {sev === 'all' ? '全部' : sev}
@@ -719,7 +764,7 @@ export function AlertCenterPage() {
                 </div>
 
                 <div className="flex items-center gap-1.5 ml-2">
-                  <span className="text-[var(--text-muted)]">运行状态:</span>
+                  <span className="text-(--text-muted)">运行状态:</span>
                   {[
                     { value: 'all', label: '全部' },
                     { value: 'active', label: '运行中' },
@@ -731,7 +776,7 @@ export function AlertCenterPage() {
                       className={`px-2 py-0.5 rounded text-xs transition-colors ${
                         rulesTable.filters.isActive === st.value
                           ? 'bg-orbit-danger text-white font-medium'
-                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-[var(--text-muted)]'
+                          : 'bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 text-(--text-muted)'
                       }`}
                     >
                       {st.label}
@@ -752,16 +797,16 @@ export function AlertCenterPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-orbit-ink border border-[var(--border)] rounded-2xl w-full max-w-lg p-6 shadow-2xl relative"
+              className="bg-orbit-surface border border-orbit-border rounded-2xl w-full max-w-lg p-6 shadow-2xl relative text-(--text-primary)"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-[var(--border)] mb-4">
-                <h3 className="text-base font-bold text-orbit-snow flex items-center gap-2">
+              <div className="flex items-center justify-between pb-4 border-b border-orbit-border mb-4">
+                <h3 className="text-base font-bold text-(--text-primary) flex items-center gap-2">
                   <Sliders className="w-5 h-5 text-status-danger" />
                   新建指标预警与通知规则
                 </h3>
                 <button
                   onClick={() => setIsRuleModalOpen(false)}
-                  className="text-[var(--text-muted)] hover:text-orbit-snow"
+                  className="text-(--text-muted) hover:text-(--text-primary)"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -769,19 +814,19 @@ export function AlertCenterPage() {
 
               <form onSubmit={handleCreateRule} className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-[var(--text-muted)] mb-1 font-medium">规则名称</label>
+                  <label className="block text-(--text-muted) mb-1 font-medium">规则名称</label>
                   <input
                     type="text"
                     required
                     placeholder="例如：晚高峰直播间退款率飙升告警"
                     value={ruleForm.ruleName}
                     onChange={(e) => setRuleForm({ ...ruleForm, ruleName: e.target.value })}
-                    className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow placeholder:text-orbit-snow/35 focus:outline-none focus:border-orbit-danger"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) placeholder:text-(--text-subtle) focus:outline-none focus:border-orbit-danger"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[var(--text-muted)] mb-1 font-medium">监控指标</label>
+                  <label className="block text-(--text-muted) mb-1 font-medium">监控指标</label>
                   <select
                     value={ruleForm.metricCode}
                     onChange={(e) => {
@@ -793,7 +838,7 @@ export function AlertCenterPage() {
                         threshold: item?.defaultThreshold || 0,
                       })
                     }}
-                    className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow focus:outline-none focus:border-orbit-danger"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) focus:outline-none focus:border-orbit-danger"
                   >
                     {METRICS_OPTIONS.map((m) => (
                       <option key={m.code} value={m.code}>
@@ -805,35 +850,35 @@ export function AlertCenterPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[var(--text-muted)] mb-1 font-medium">触发条件</label>
+                    <label className="block text-(--text-muted) mb-1 font-medium">触发条件</label>
                     <select
                       value={ruleForm.condition}
                       onChange={(e) => setRuleForm({ ...ruleForm, condition: e.target.value })}
-                      className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow focus:outline-none focus:border-orbit-danger"
+                      className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) focus:outline-none focus:border-orbit-danger"
                     >
                       <option value="gt">大于 (&gt;)</option>
                       <option value="lt">小于 (&lt;)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[var(--text-muted)] mb-1 font-medium">阈值数值</label>
+                    <label className="block text-(--text-muted) mb-1 font-medium">阈值数值</label>
                     <input
                       type="number"
                       step="any"
                       required
                       value={ruleForm.threshold}
                       onChange={(e) => setRuleForm({ ...ruleForm, threshold: Number(e.target.value) })}
-                      className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow focus:outline-none focus:border-orbit-danger"
+                      className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) focus:outline-none focus:border-orbit-danger"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[var(--text-muted)] mb-1 font-medium">告警级别</label>
+                  <label className="block text-(--text-muted) mb-1 font-medium">告警级别</label>
                   <select
                     value={ruleForm.severity}
                     onChange={(e) => setRuleForm({ ...ruleForm, severity: e.target.value })}
-                    className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow focus:outline-none focus:border-orbit-danger"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) focus:outline-none focus:border-orbit-danger"
                   >
                     <option value="提示">提示 (普通监控)</option>
                     <option value="警告">警告 (需要关注)</option>
@@ -841,10 +886,10 @@ export function AlertCenterPage() {
                   </select>
                 </div>
 
-                <div className="pt-2 border-t border-[var(--border)]">
-                  <label className="block text-[var(--text-muted)] mb-1 font-medium flex items-center justify-between">
+                <div className="pt-2 border-t border-orbit-border">
+                  <label className="block text-(--text-muted) mb-1 font-medium flex items-center justify-between">
                     <span>外部推送 Webhook 机器人 (可选)</span>
-                    <span className="text-[11px] text-[var(--text-muted)]">支持飞书/钉钉/企微自定义机器人</span>
+                    <span className="text-[11px] text-(--text-muted)">支持飞书/钉钉/企微自定义机器人</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2 mb-2">
                     {(['feishu', 'dingtalk', 'wechat'] as const).map((ch) => (
@@ -855,7 +900,7 @@ export function AlertCenterPage() {
                         className={`py-1.5 px-2 rounded-lg text-center font-medium border transition-all ${
                           ruleForm.channelType === ch
                             ? 'bg-orbit-danger/20 text-status-danger border-orbit-danger/50'
-                            : 'bg-orbit-surface2 border border-orbit-border border-[var(--border)] text-[var(--text-muted)] hover:text-orbit-snow'
+                            : 'bg-orbit-surface2 border border-orbit-border text-(--text-muted) hover:text-(--text-primary)'
                         }`}
                       >
                         {ch === 'feishu' ? '飞书群' : ch === 'dingtalk' ? '钉钉群' : '企业微信'}
@@ -867,11 +912,11 @@ export function AlertCenterPage() {
                     placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/xxx"
                     value={ruleForm.webhookUrl}
                     onChange={(e) => setRuleForm({ ...ruleForm, webhookUrl: e.target.value })}
-                    className="w-full bg-orbit-surface border border-[var(--border)] rounded-lg px-3 py-2 text-orbit-snow placeholder:text-orbit-snow/35 focus:outline-none focus:border-orbit-danger text-xs"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-(--text-primary) placeholder:text-(--text-subtle) focus:outline-none focus:border-orbit-danger text-xs"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+                <div className="flex justify-end gap-2 pt-3 border-t border-orbit-border">
                   <Button
                     type="button"
                     variant="ghost"
@@ -885,6 +930,78 @@ export function AlertCenterPage() {
                   </Button>
                 </div>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 告警详情与现场数据弹窗 */}
+      <AnimatePresence>
+        {selectedAlert && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setSelectedAlert(null)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-orbit-surface border border-orbit-border rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-orbit-border">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Badge variant={severityBadgeMap[selectedAlert.severity] || 'warning'}>
+                      {selectedAlert.severity === 'critical' ? '严重' : selectedAlert.severity === 'warning' ? '警告' : '提示'}
+                    </Badge>
+                    <span className="text-xs font-mono text-(--text-muted)">{selectedAlert.time}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-(--text-primary)">{selectedAlert.title}</h3>
+                </div>
+                <button type="button" onClick={() => setSelectedAlert(null)} className="text-(--text-muted) hover:text-(--text-primary)">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-sm text-(--text-secondary) leading-relaxed">{selectedAlert.description || '暂无详细描述'}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-orbit-border">
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const target = selectedAlert.title.includes('未上传') || selectedAlert.title.includes('质量')
+                        ? '/data/upload'
+                        : '/overview/live-monitor'
+                      setSelectedAlert(null)
+                      navigate(target)
+                    }}
+                  >
+                    前往{selectedAlert.title.includes('未上传') || selectedAlert.title.includes('质量') ? '数据上传' : '实时监控'}
+                  </Button>
+                  {/^\d+$/.test(selectedAlert.id) && selectedAlert.status !== 'resolved' && (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      loading={resolvingAlert}
+                      onClick={async () => {
+                        setResolvingAlert(true)
+                        try {
+                          await api.put(`/api/v1/alerts/events/${selectedAlert.id}/status`, { status: 'resolved' })
+                          setSelectedAlert(null)
+                          await eventsTable.reload()
+                        } finally {
+                          setResolvingAlert(false)
+                        }
+                      }}
+                    >
+                      标记已处理
+                    </Button>
+                  )}
+                </div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedAlert(null)}>
+                  关闭
+                </Button>
+              </div>
             </motion.div>
           </div>
         )}

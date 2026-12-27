@@ -52,7 +52,7 @@ export function CohortChart({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-xs">
           <thead>
-            <tr className="border-b border-orbit-border text-[var(--text-muted)]">
+            <tr className="border-b border-orbit-border text-(--text-muted)">
               <th className="py-2 pr-3 text-left font-medium">同期群</th>
               <th className="px-2 py-2 text-right font-medium">初始样本</th>
               {periodLabels.map((label) => (
@@ -65,15 +65,15 @@ export function CohortChart({
           <tbody>
             {rows.map((row) => (
               <tr key={row.cohort} className="border-b border-orbit-border/50">
-                <td className="whitespace-nowrap py-2 pr-3 font-medium text-[var(--text-primary)]">{row.cohort}</td>
-                <td className="px-2 py-2 text-right tabular-nums text-[var(--text-secondary)]">
+                <td className="whitespace-nowrap py-2 pr-3 font-medium text-(--text-primary)">{row.cohort}</td>
+                <td className="px-2 py-2 text-right tabular-nums text-(--text-secondary)">
                   {row.size.toLocaleString('zh-CN')}
                 </td>
                 {periodLabels.map((_, idx) => {
                   const pct = row.periods[idx]
                   if (pct == null || !Number.isFinite(pct)) {
                     return (
-                      <td key={idx} className="px-1.5 py-1.5 text-center text-[var(--text-subtle)]">
+                      <td key={idx} className="px-1.5 py-1.5 text-center text-(--text-subtle)">
                         —
                       </td>
                     )
@@ -83,7 +83,7 @@ export function CohortChart({
                     <td key={idx} className="p-1">
                       <div
                         style={{ backgroundColor: `rgba(244, 41, 2, ${alpha.toFixed(2)})` }}
-                        className="rounded px-2 py-1 text-center font-medium tabular-nums text-[var(--text-primary)]"
+                        className="rounded px-2 py-1 text-center font-medium tabular-nums text-(--text-primary)"
                       >
                         {pct.toFixed(1)}%
                       </div>

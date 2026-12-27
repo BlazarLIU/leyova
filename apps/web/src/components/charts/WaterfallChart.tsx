@@ -75,8 +75,8 @@ export function WaterfallChart({
           return (
             <div key={`${s.item}-${idx}`} className="grid grid-cols-[130px_1fr_110px] items-center gap-3">
               <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-semibold text-[var(--text-secondary)]">{s.item}</p>
-                {s.rate && <p className="font-mono text-[10px] text-[var(--text-subtle)]">{s.rate}</p>}
+                <p className="truncate text-[11.5px] font-semibold text-(--text-secondary)">{s.item}</p>
+                {s.rate && <p className="font-mono text-[10px] text-(--text-subtle)">{s.rate}</p>}
               </div>
               <div className="relative h-6 rounded bg-orbit-surface2/60">
                 <div

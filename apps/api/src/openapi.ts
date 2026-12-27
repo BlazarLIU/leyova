@@ -451,7 +451,7 @@ export const openapiSpec = {
       get: { tags: ['CS'], summary: '客服会话满意度与响应时长绩效', responses: { '200': { description: '客服绩效数据' } } },
     },
     '/api/v1/net-roi/attribution-windows': {
-      get: { tags: ['NetROI'], summary: '7大平台官方广告归因窗口与结算周期字典', responses: { '200': { description: '归因窗口字典' } } },
+      get: { tags: ['NetROI'], summary: '各平台官方广告归因窗口与结算周期字典', responses: { '200': { description: '归因窗口字典' } } },
     },
     '/api/v1/net-roi/overview': {
       get: { tags: ['NetROI'], summary: 'T+0 消耗归因 vs T+7 净成交 ROI 双时间线总览', responses: { '200': { description: '净成交 ROI 总览' }, '403': { description: '无投流查看权限' } } },

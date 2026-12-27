@@ -79,15 +79,15 @@ export function RequireAccess({
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-mono uppercase tracking-widest text-status-danger">403 · Forbidden</p>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">无权访问此页面</h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              当前账号 <span className="text-[var(--text-secondary)] font-medium">{user.realName || user.username}</span>（角色：<span className="font-mono text-xs text-[var(--text-secondary)]">{user.role}</span>）未获授该功能访问权限。
+            <h2 className="text-lg font-semibold text-(--text-primary)">无权访问此页面</h2>
+            <p className="text-sm text-(--text-muted) leading-relaxed">
+              当前账号 <span className="text-(--text-secondary) font-medium">{user.realName || user.username}</span>（角色：<span className="font-mono text-xs text-(--text-secondary)">{user.role}</span>）未获授该功能访问权限。
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-orbit-border text-sm text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-orbit-border text-sm text-(--text-secondary) hover:bg-(--hover-bg) transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>返回上一页</span>
@@ -109,7 +109,7 @@ export function RequireAccess({
                 <button
                   onClick={applyForAccess}
                   disabled={requestState === 'sending'}
-                  className="inline-flex items-center gap-1.5 text-xs text-orbit-primary hover:text-orbit-primary-light disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs text-orbit-primary hover:text-status-brand disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {requestState === 'sending' ? '提交中…' : `申请「${module}」模块权限`}

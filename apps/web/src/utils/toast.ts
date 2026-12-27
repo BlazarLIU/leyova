@@ -16,7 +16,7 @@ function showToast(message: string, type: ToastType = 'success', duration = 3000
   }
 
   const toastEl = document.createElement('div')
-  toastEl.className = `pointer-events-auto px-4 py-2.5 rounded-[12px] shadow-2xl border text-xs font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 backdrop-blur-xl bg-[var(--surface)] text-[var(--text-primary)] ${
+  toastEl.className = `pointer-events-auto px-4 py-2.5 rounded-[12px] shadow-2xl border text-xs font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 backdrop-blur-xl bg-orbit-surface text-(--text-primary) ${
     type === 'success'
       ? 'border-orbit-success/45'
       : type === 'error'
@@ -38,12 +38,12 @@ function showToast(message: string, type: ToastType = 'success', duration = 3000
   toastEl.innerHTML = `
     <span class="w-4 h-4 rounded-full flex items-center justify-center font-bold text-[10px] ${
       type === 'success'
-        ? 'bg-orbit-success/15 text-orbit-success'
+        ? 'bg-orbit-success/15 text-status-success'
         : type === 'error'
-        ? 'bg-orbit-danger/15 text-orbit-danger'
+        ? 'bg-orbit-danger/15 text-status-danger'
         : type === 'warning'
-        ? 'bg-orbit-warning/15 text-orbit-warning'
-        : 'bg-orbit-primary/12 text-orbit-primary'
+        ? 'bg-orbit-warning/15 text-status-warning'
+        : 'bg-orbit-primary/12 text-status-brand'
     }">${icon}</span>
     <span>${message}</span>
   `

@@ -49,7 +49,7 @@ const SEVERITY_DOT: Record<RiskSeverity, string> = {
 const SEVERITY_TEXT: Record<RiskSeverity, string> = {
   critical: 'text-status-danger',
   high: 'text-status-warning',
-  medium: 'text-[var(--text-secondary)]',
+  medium: 'text-(--text-secondary)',
   low: 'text-status-success',
 }
 
@@ -93,7 +93,7 @@ export function RiskTimeline({ items, title = '风险时间轴 · 规则生效�
       caliber={caliber}
       className={className}
     >
-      <ol className="relative ml-2 border-l border-[var(--border)] pl-4">
+      <ol className="relative ml-2 border-l border-orbit-border pl-4">
         {sorted.map((item) => {
           const date = toDate(item.date)
           const diff = date ? date.getTime() - now : null
@@ -103,7 +103,7 @@ export function RiskTimeline({ items, title = '风险时间轴 · 规则生效�
             <li key={item.id} className="relative pb-4 last:pb-0">
               <span
                 className={cn(
-                  'absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-orbit-surface',
+                  'absolute -left-5.25 top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-orbit-surface',
                   SEVERITY_DOT[item.severity],
                   isUpcoming && 'animate-pulse',
                 )}
@@ -118,11 +118,11 @@ export function RiskTimeline({ items, title = '风险时间轴 · 规则生效�
                 )}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10.5px] text-[var(--text-subtle)]">
+                  <span className="font-mono text-[10.5px] text-(--text-subtle)">
                     {date ? shanghaiDateOf(date) : '未标注生效日'}
                   </span>
                   {item.platform && (
-                    <span className="rounded bg-orbit-surface2 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                    <span className="rounded bg-orbit-surface2 px-1.5 py-0.5 text-[10px] font-semibold text-(--text-muted)">
                       {item.platform}
                     </span>
                   )}
@@ -130,7 +130,7 @@ export function RiskTimeline({ items, title = '风险时间轴 · 规则生效�
                     {SEVERITY_LABEL[item.severity]}
                   </span>
                   {item.changeType && (
-                    <span className="text-[10px] text-[var(--text-subtle)]">{CHANGE_LABEL[item.changeType] || item.changeType}</span>
+                    <span className="text-[10px] text-(--text-subtle)">{CHANGE_LABEL[item.changeType] || item.changeType}</span>
                   )}
                   {isUpcoming && (
                     <span className="inline-flex items-center gap-0.5 rounded border border-orbit-warning/40 bg-orbit-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-status-warning">
@@ -145,7 +145,7 @@ export function RiskTimeline({ items, title = '风险时间轴 · 规则生效�
                     </span>
                   )}
                 </div>
-                <p className={cn('mt-0.5 truncate text-[12px]', isFuture ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>
+                <p className={cn('mt-0.5 truncate text-xs', isFuture ? 'text-(--text-primary)' : 'text-(--text-secondary)')}>
                   {item.title}
                 </p>
               </button>

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { FunnelChart, ComparisonBars } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { DataTable } from '@/components/ui/DataTable'
@@ -345,9 +346,9 @@ export function DataQualityPage() {
       accessorKey: 'batch_no',
       header: '批次号 / 时间',
       cell: ({ row }) => (
-        <div className="min-w-[180px]">
-          <div className="font-mono text-[12px] font-semibold text-[var(--text-secondary)]">{row.original.batch_no}</div>
-          <div className="text-[10px] text-[var(--text-muted)]">
+        <div className="min-w-45">
+          <div className="font-mono text-xs font-semibold text-(--text-secondary)">{row.original.batch_no}</div>
+          <div className="text-[10px] text-(--text-muted)">
             {row.original.created_at
               ? new Date(row.original.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })
               : '—'}
@@ -359,9 +360,9 @@ export function DataQualityPage() {
       accessorKey: 'source_platform',
       header: '平台 / 店铺',
       cell: ({ row }) => (
-        <div className="min-w-[120px]">
-          <span className="font-semibold uppercase text-[var(--text-secondary)]">{row.original.source_platform}</span>
-          <span className="ml-1.5 text-[var(--text-muted)]">({row.original.shop_name || '默认店铺'})</span>
+        <div className="min-w-30">
+          <span className="font-semibold uppercase text-(--text-secondary)">{row.original.source_platform}</span>
+          <span className="ml-1.5 text-(--text-muted)">({row.original.shop_name || '默认店铺'})</span>
         </div>
       ),
     },
@@ -379,19 +380,19 @@ export function DataQualityPage() {
       accessorKey: 'total_raw_rows',
       header: '原始行 (Raw)',
       meta: { align: 'right' },
-      cell: ({ getValue }) => <span className="font-mono text-[12px] text-[var(--text-secondary)]">{Number(getValue()) || 0}</span>,
+      cell: ({ getValue }) => <span className="font-mono text-xs text-(--text-secondary)">{Number(getValue()) || 0}</span>,
     },
     {
       accessorKey: 'clean_candidate_rows',
       header: '候选行 (Clean)',
       meta: { align: 'right' },
-      cell: ({ getValue }) => <span className="font-mono text-[12px] text-[var(--text-secondary)]">{Number(getValue()) || 0}</span>,
+      cell: ({ getValue }) => <span className="font-mono text-xs text-(--text-secondary)">{Number(getValue()) || 0}</span>,
     },
     {
       accessorKey: 'published_rows',
       header: '正式入库 (Pub)',
       meta: { align: 'right' },
-      cell: ({ getValue }) => <span className="font-mono text-[12px] font-bold text-status-success">{Number(getValue()) || 0}</span>,
+      cell: ({ getValue }) => <span className="font-mono text-xs font-bold text-status-success">{Number(getValue()) || 0}</span>,
     },
     {
       id: 'issues',
@@ -406,7 +407,7 @@ export function DataQualityPage() {
         if (p1 > 0) {
           return <span className="rounded bg-orbit-warning/20 px-2 py-0.5 font-medium text-status-warning">{p1} 待审 P1</span>
         }
-        return <span className="text-[var(--text-muted)]">无异常</span>
+        return <span className="text-(--text-muted)">无异常</span>
       },
     },
     {
@@ -464,7 +465,7 @@ export function DataQualityPage() {
   ]
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1700px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-425">
       {/* 顶栏标题 */}
       <PageHeader
         title="数据清洗与质量校验治理中心"
@@ -485,7 +486,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'batches'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <Layers className="w-4 h-4" />
@@ -497,7 +498,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'workbench'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <Eye className="w-4 h-4" />
@@ -514,7 +515,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'reconciliation'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <FileCheck2 className="w-4 h-4" />
@@ -526,7 +527,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'platforms'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <Globe2 className="w-4 h-4" />
@@ -538,7 +539,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'ingest'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <UploadCloud className="w-4 h-4" />
@@ -550,7 +551,7 @@ export function DataQualityPage() {
             'px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
             activeTab === 'aliases'
               ? 'border-orbit-primary text-orbit-primary'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           )}
         >
           <Key className="w-4 h-4" />
@@ -563,33 +564,64 @@ export function DataQualityPage() {
         <motion.div {...fadeIn} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Card className="bg-orbit-surface p-4 border border-orbit-border">
-              <p className="text-xs text-[var(--text-muted)]">接入总批次数</p>
-              <p className="text-2xl font-bold text-[var(--text-primary)] mt-1">{batches.length}</p>
+              <p className="text-xs text-(--text-muted)">接入总批次数</p>
+              <p className="text-2xl font-bold text-(--text-primary) mt-1">{batches.length}</p>
             </Card>
             <Card className="bg-orbit-surface p-4 border border-orbit-border">
-              <p className="text-xs text-[var(--text-muted)]">不可变原始行总数 (Raw)</p>
+              <p className="text-xs text-(--text-muted)">不可变原始行总数 (Raw)</p>
               <p className="text-2xl font-bold text-status-info mt-1">
                 {batches.reduce((s, b) => s + (b.total_raw_rows || 0), 0).toLocaleString()}
               </p>
             </Card>
             <Card className="bg-orbit-surface p-4 border border-orbit-border">
-              <p className="text-xs text-[var(--text-muted)]">清洗候选总数 (Candidate)</p>
+              <p className="text-xs text-(--text-muted)">清洗候选总数 (Candidate)</p>
               <p className="text-2xl font-bold text-orbit-primary mt-1">
                 {batches.reduce((s, b) => s + (b.clean_candidate_rows || 0), 0).toLocaleString()}
               </p>
             </Card>
             <Card className="bg-orbit-surface p-4 border border-orbit-border">
-              <p className="text-xs text-[var(--text-muted)]">正式入库发布总数 (Final)</p>
+              <p className="text-xs text-(--text-muted)">正式入库发布总数 (Final)</p>
               <p className="text-2xl font-bold text-status-success mt-1">
                 {batches.reduce((s, b) => s + (b.published_rows || 0), 0).toLocaleString()}
               </p>
             </Card>
             <Card className="bg-orbit-surface p-4 border border-orbit-border">
-              <p className="text-xs text-[var(--text-muted)]">待处理 P0/P1 异常阻断</p>
+              <p className="text-xs text-(--text-muted)">待处理 P0/P1 异常阻断</p>
               <p className="text-2xl font-bold text-status-danger mt-1">
                 {batches.reduce((s, b) => s + (Number(b.open_p0_count) || 0), 0)} 个
               </p>
             </Card>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <FunnelChart
+              title="数据成熟度漏斗（Raw → Candidate → Final）"
+              subtitle="原始行 → 清洗候选 → 正式入库"
+              levels={[
+                { name: '原始行 Raw', count: batches.reduce((s, b) => s + (Number(b.total_raw_rows) || 0), 0) },
+                { name: '清洗候选 Clean', count: batches.reduce((s, b) => s + (Number(b.clean_candidate_rows) || 0), 0) },
+                { name: '正式入库 Final', count: batches.reduce((s, b) => s + (Number(b.published_rows) || 0), 0) },
+              ]}
+              caliber={[{ label: '口径', value: '原始数据不覆盖 · 清洗与校验分离' }]}
+              gateBlocked={batches.length === 0}
+              gateMessage="暂无导入批次，无法计算数据成熟度漏斗。"
+            />
+            <ComparisonBars
+              title="各批次入库量对比"
+              subtitle="最近批次原始行与正式入库行"
+              data={batches.slice(0, 10).map((b) => ({
+                name: b.batch_no || `#${b.id}`,
+                raw: Number(b.total_raw_rows) || 0,
+                published: Number(b.published_rows) || 0,
+              }))}
+              categoryKey="name"
+              series={[
+                { key: 'raw', label: '原始行' },
+                { key: 'published', label: '正式入库' },
+              ]}
+              height={260}
+              caliber={[{ label: '口径', value: '按批次汇总行数' }]}
+            />
           </div>
 
           <DataTable<any>
@@ -602,7 +634,7 @@ export function DataQualityPage() {
             onRowClick={(b) => setSelectedBatchId(b.id)}
             getRowClassName={(b) => (selectedBatchId === b.id ? 'bg-orbit-primary/5' : '')}
             toolbarLeft={
-              <span className="text-sm font-semibold text-[var(--text-secondary)]">导入批次与数据成熟度状态机</span>
+              <span className="text-sm font-semibold text-(--text-secondary)">导入批次与数据成熟度状态机</span>
             }
             facetedFilters={[
               { id: 'platform', title: '平台', getValue: (b) => b.source_platform },
@@ -617,11 +649,11 @@ export function DataQualityPage() {
         <motion.div {...fadeIn} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between bg-orbit-surface p-4 rounded-xl border border-orbit-border gap-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm text-[var(--text-muted)]">当前审核批次:</span>
+              <span className="text-sm text-(--text-muted)">当前审核批次:</span>
               <select
                 value={selectedBatchId || ''}
                 onChange={(e) => setSelectedBatchId(Number(e.target.value))}
-                className="bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-1.5 text-xs text-[var(--text-secondary)]"
+                className="bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-1.5 text-xs text-(--text-secondary)"
               >
                 {batches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -629,7 +661,7 @@ export function DataQualityPage() {
                   </option>
                 ))}
               </select>
-              <span className="text-xs text-[var(--text-muted)]">
+              <span className="text-xs text-(--text-muted)">
                 检出 <span className="font-bold text-status-danger">{issues.length}</span> 个待审核异常
               </span>
             </div>
@@ -655,7 +687,7 @@ export function DataQualityPage() {
               </div>
               <button
                 onClick={() => setJobNotice(null)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs px-1"
+                className="text-(--text-muted) hover:text-(--text-primary) text-xs px-1"
               >
                 ✕
               </button>
@@ -669,7 +701,7 @@ export function DataQualityPage() {
                   <ShieldCheck className="w-5 h-5 text-status-success" />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[var(--text-primary)]">
+                      <span className="font-semibold text-(--text-primary)">
                         批次 {qualityReport.batchNo} · SQL 质量门禁全量断言报告
                       </span>
                       {qualityReport.isReadyForPublish ? (
@@ -678,7 +710,7 @@ export function DataQualityPage() {
                         <Badge variant="danger">❌ 阻断发布 (Gate Blocked)</Badge>
                       )}
                     </div>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    <p className="text-xs text-(--text-muted) mt-0.5">
                       全规则集合式秒级 SQL 校验：通过 {qualityReport.passedCount} 项 / 拦截 {qualityReport.failedCount} 项 / 总计 8 门禁
                     </p>
                   </div>
@@ -706,7 +738,7 @@ export function DataQualityPage() {
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[var(--text-secondary)]">{r.ruleName}</span>
+                        <span className="font-semibold text-(--text-secondary)">{r.ruleName}</span>
                         {r.passed ? (
                           <Badge variant="success">通过</Badge>
                         ) : (
@@ -715,12 +747,12 @@ export function DataQualityPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="font-mono text-[11px] text-[var(--text-muted)]">{r.ruleCode}</p>
-                      <p className={cn('text-xs font-medium', r.passed ? 'text-[var(--text-secondary)]' : 'text-status-danger')}>
+                      <p className="font-mono text-[11px] text-(--text-muted)">{r.ruleCode}</p>
+                      <p className={cn('text-xs font-medium', r.passed ? 'text-(--text-secondary)' : 'text-status-danger')}>
                         {r.message}
                       </p>
                       {r.tolerance && (
-                        <p className="text-[10px] text-[var(--text-muted)]">容差基准: {r.tolerance}</p>
+                        <p className="text-[10px] text-(--text-muted)">容差基准: {r.tolerance}</p>
                       )}
                     </div>
                   ))}
@@ -734,9 +766,9 @@ export function DataQualityPage() {
             <div className="col-span-4 space-y-3">
               <Card>
                 <CardHeader title="待处理质量问题队列" subtitle="点击查看四屏同显对比与规则证据" />
-                <CardBody className="p-3 max-h-[650px] overflow-y-auto space-y-2">
+                <CardBody className="p-3 max-h-162.5 overflow-y-auto space-y-2">
                   {issues.length === 0 ? (
-                    <div className="py-12 text-center text-[var(--text-muted)] text-xs">
+                    <div className="py-12 text-center text-(--text-muted) text-xs">
                       🎉 本批次暂无未处理质量异常，全部规则均已通过！
                     </div>
                   ) : (
@@ -750,16 +782,16 @@ export function DataQualityPage() {
                         className={cn(
                           'p-3 rounded-lg border text-xs cursor-pointer transition-colors space-y-1.5',
                           selectedIssue?.id === item.id
-                            ? 'bg-orbit-primary/10 border-orbit-primary text-[var(--text-primary)]'
-                            : 'bg-orbit-surface2/50 border-orbit-border hover:border-orbit-border2 text-[var(--text-secondary)]'
+                            ? 'bg-orbit-primary/10 border-orbit-primary text-(--text-primary)'
+                            : 'bg-orbit-surface2/50 border-orbit-border hover:border-orbit-border2 text-(--text-secondary)'
                         )}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono font-bold text-[var(--text-secondary)]">{item.ruleId}</span>
+                          <span className="font-mono font-bold text-(--text-secondary)">{item.ruleId}</span>
                           <SeverityBadge severity={item.severity} />
                         </div>
-                        <p className="text-[var(--text-secondary)] font-medium line-clamp-2">{item.issueMessage}</p>
-                        <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
+                        <p className="text-(--text-secondary) font-medium line-clamp-2">{item.issueMessage}</p>
+                        <div className="flex items-center justify-between text-[11px] text-(--text-muted) font-mono">
                           <span>键: {item.sourceBusinessKey || '单条记录'}</span>
                           <span>{item.status}</span>
                         </div>
@@ -779,12 +811,12 @@ export function DataQualityPage() {
                     <Card className="border border-orbit-border">
                       <CardHeader title="1. 原始文件/报文值 (Raw)" subtitle={`第 ${selectedIssue.comparison?.raw?.rowNo || 1} 行`} />
                       <CardBody className="p-4 bg-orbit-surface2/40 rounded-b-xl space-y-2 font-mono text-xs">
-                        <div className="text-[var(--text-muted)]">原始字段值:</div>
+                        <div className="text-(--text-muted)">原始字段值:</div>
                         <div className="p-2.5 bg-orbit-surface rounded border border-orbit-border text-status-warning break-all">
                           {selectedIssue.comparison?.raw?.fieldValue || '空值 (NULL)'}
                         </div>
-                        <div className="text-[var(--text-muted)] mt-2">完整原始行 JSON:</div>
-                        <pre className="p-2 bg-orbit-surface rounded border border-orbit-border text-[11px] text-[var(--text-muted)] max-h-36 overflow-auto">
+                        <div className="text-(--text-muted) mt-2">完整原始行 JSON:</div>
+                        <pre className="p-2 bg-orbit-surface rounded border border-orbit-border text-[11px] text-(--text-muted) max-h-36 overflow-auto">
                           {JSON.stringify(selectedIssue.comparison?.raw?.payload, null, 2)}
                         </pre>
                       </CardBody>
@@ -794,11 +826,11 @@ export function DataQualityPage() {
                     <Card className="border border-orbit-border">
                       <CardHeader title="2. 清洗标准化候选 (Clean)" subtitle={selectedIssue.comparison?.cleaned?.status} />
                       <CardBody className="p-4 bg-orbit-surface2/40 rounded-b-xl space-y-2 font-mono text-xs">
-                        <div className="text-[var(--text-muted)]">清洗输出值:</div>
+                        <div className="text-(--text-muted)">清洗输出值:</div>
                         <div className="p-2.5 bg-orbit-surface rounded border border-orbit-border text-status-info break-all">
                           {selectedIssue.comparison?.cleaned?.fieldValue ?? '隔离'}
                         </div>
-                        <div className="text-[var(--text-muted)] mt-2">隔离原因:</div>
+                        <div className="text-(--text-muted) mt-2">隔离原因:</div>
                         <div className="p-2 bg-orbit-danger/10 rounded border border-orbit-danger/20 text-status-danger text-[11px]">
                           {selectedIssue.comparison?.cleaned?.quarantineReason || '触发独立校验规则阻断'}
                         </div>
@@ -810,18 +842,18 @@ export function DataQualityPage() {
                       <CardHeader title="3. 主数据实体解析 (Entity Resolver)" subtitle="内部商品 / SKU 映射" />
                       <CardBody className="p-4 bg-orbit-surface2/40 rounded-b-xl space-y-2 text-xs">
                         <div className="flex justify-between py-1 border-b border-orbit-border/50">
-                          <span className="text-[var(--text-muted)]">平台外部 SKU:</span>
-                          <span className="font-mono text-[var(--text-secondary)]">
+                          <span className="text-(--text-muted)">平台外部 SKU:</span>
+                          <span className="font-mono text-(--text-secondary)">
                             {selectedIssue.comparison?.cleaned?.payload?._platform_sku_id || '未知'}
                           </span>
                         </div>
                         <div className="flex justify-between py-1 border-b border-orbit-border/50">
-                          <span className="text-[var(--text-muted)]">内部系统关联主键:</span>
+                          <span className="text-(--text-muted)">内部系统关联主键:</span>
                           <span className="font-mono text-status-success">
                             {selectedIssue.comparison?.cleaned?.payload?._internal_sku_id || '未关联 (需人工映射)'}
                           </span>
                         </div>
-                        <div className="p-2 bg-orbit-surface rounded text-[11px] text-[var(--text-muted)]">
+                        <div className="p-2 bg-orbit-surface rounded text-[11px] text-(--text-muted)">
                           提示: 若该 SKU 为平台新品，请确认内部关联编码，审核确认后将自动登记至主数据别名库。
                         </div>
                       </CardBody>
@@ -833,13 +865,13 @@ export function DataQualityPage() {
                       <CardBody className="p-4 bg-orbit-surface2/40 rounded-b-xl space-y-2 text-xs">
                         <div className="flex items-center gap-2">
                           <SeverityBadge severity={selectedIssue.severity} />
-                          <span className="font-mono font-bold text-[var(--text-secondary)]">{selectedIssue.ruleId}</span>
+                          <span className="font-mono font-bold text-(--text-secondary)">{selectedIssue.ruleId}</span>
                         </div>
                         <div className="p-2.5 bg-orbit-danger/10 rounded border border-orbit-danger/20 text-status-danger text-xs font-medium">
                           {selectedIssue.issueMessage}
                         </div>
-                        <div className="text-[var(--text-muted)] text-[11px]">
-                          阻断级别: <span className="text-[var(--text-secondary)] font-bold">{selectedIssue.scope} 级</span> (严禁作为 FINAL 写入正式事实表)
+                        <div className="text-(--text-muted) text-[11px]">
+                          阻断级别: <span className="text-(--text-secondary) font-bold">{selectedIssue.scope} 级</span> (严禁作为 FINAL 写入正式事实表)
                         </div>
                       </CardBody>
                     </Card>
@@ -848,26 +880,26 @@ export function DataQualityPage() {
                   {/* 决策操作区 */}
                   <Card className="border-t-2 border-t-orbit-primary">
                     <CardBody className="p-5 space-y-4">
-                      <h4 className="text-sm font-bold text-[var(--text-secondary)] flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-(--text-secondary) flex items-center gap-2">
                         <Key className="w-4 h-4 text-orbit-primary" />
                         人工审核决策操作台
                       </h4>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="text-xs text-[var(--text-muted)] mb-1 block">纠正实付金额 (元):</label>
+                          <label className="text-xs text-(--text-muted) mb-1 block">纠正实付金额 (元):</label>
                           <input
                             value={fixedAmount}
                             onChange={(e) => setFixedAmount(e.target.value)}
-                            className="w-full px-3 py-2 bg-orbit-surface2 border border-orbit-border rounded-lg text-xs text-[var(--text-primary)] font-mono outline-none focus:border-orbit-primary"
+                            className="w-full px-3 py-2 bg-orbit-surface2 border border-orbit-border rounded-lg text-xs text-(--text-primary) font-mono outline-none focus:border-orbit-primary"
                             placeholder="如需修改请输入正确金额..."
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-[var(--text-muted)] mb-1 block">审核处置原因 (审计必填):</label>
+                          <label className="text-xs text-(--text-muted) mb-1 block">审核处置原因 (审计必填):</label>
                           <input
                             value={resolveReason}
                             onChange={(e) => setResolveReason(e.target.value)}
-                            className="w-full px-3 py-2 bg-orbit-surface2 border border-orbit-border rounded-lg text-xs text-[var(--text-primary)] outline-none focus:border-orbit-primary"
+                            className="w-full px-3 py-2 bg-orbit-surface2 border border-orbit-border rounded-lg text-xs text-(--text-primary) outline-none focus:border-orbit-primary"
                             placeholder="请输入核实依据，如: 平台后台核对确认为真实数据..."
                           />
                         </div>
@@ -897,7 +929,7 @@ export function DataQualityPage() {
                   </Card>
                 </>
               ) : (
-                <div className="py-24 text-center text-[var(--text-muted)] border border-dashed border-orbit-border rounded-xl">
+                <div className="py-24 text-center text-(--text-muted) border border-dashed border-orbit-border rounded-xl">
                   请在左侧选择需要审查的质量异常项
                 </div>
               )}
@@ -917,11 +949,11 @@ export function DataQualityPage() {
             <CardBody className="p-6 space-y-6">
               <div className="grid grid-cols-3 gap-6 bg-orbit-surface2/40 p-4 rounded-xl border border-orbit-border">
                 <div>
-                  <label className="text-xs text-[var(--text-muted)] mb-1 block">选择核对批次:</label>
+                  <label className="text-xs text-(--text-muted) mb-1 block">选择核对批次:</label>
                   <select
                     value={selectedBatchId || ''}
                     onChange={(e) => setSelectedBatchId(Number(e.target.value))}
-                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)]"
+                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-(--text-secondary)"
                   >
                     {batches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -931,20 +963,20 @@ export function DataQualityPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-[var(--text-muted)] mb-1 block">平台控制总行数 (Expected Rows):</label>
+                  <label className="text-xs text-(--text-muted) mb-1 block">平台控制总行数 (Expected Rows):</label>
                   <input
                     value={controlRowCount}
                     onChange={(e) => setControlRowCount(e.target.value)}
-                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] font-mono"
+                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-(--text-secondary) font-mono"
                     placeholder="输入平台报表声明的总行数"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[var(--text-muted)] mb-1 block">平台控制总金额 (Expected Amount 元):</label>
+                  <label className="text-xs text-(--text-muted) mb-1 block">平台控制总金额 (Expected Amount 元):</label>
                   <input
                     value={controlAmount}
                     onChange={(e) => setControlAmount(e.target.value)}
-                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] font-mono"
+                    className="w-full bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 text-xs text-(--text-secondary) font-mono"
                     placeholder="输入平台对账单总金额"
                   />
                 </div>
@@ -962,7 +994,7 @@ export function DataQualityPage() {
                 <div className="border border-orbit-border rounded-xl overflow-hidden">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="bg-orbit-surface2/60 text-[var(--text-muted)] border-b border-orbit-border">
+                      <tr className="bg-orbit-surface2/60 text-(--text-muted) border-b border-orbit-border">
                         <th className="py-2.5 px-4">对账层级</th>
                         <th className="py-2.5 px-4">指标代码</th>
                         <th className="py-2.5 px-4">来源控制基准数</th>
@@ -975,9 +1007,9 @@ export function DataQualityPage() {
                       {reconResults.map((r, i) => (
                         <tr key={i} className="hover:bg-orbit-surface2/30">
                           <td className="py-3 px-4 uppercase">{r.reconcileLevel}</td>
-                          <td className="py-3 px-4 font-bold text-[var(--text-secondary)]">{r.metricCode}</td>
+                          <td className="py-3 px-4 font-bold text-(--text-secondary)">{r.metricCode}</td>
                           <td className="py-3 px-4 text-status-info">{r.sourceControlValue}</td>
-                          <td className="py-3 px-4 text-[var(--text-secondary)]">{r.systemCalculatedValue}</td>
+                          <td className="py-3 px-4 text-(--text-secondary)">{r.systemCalculatedValue}</td>
                           <td className="py-3 px-4 text-status-warning">{r.difference}</td>
                           <td className="py-3 px-4">
                             {r.status === 'MATCHED' ? (
@@ -1004,10 +1036,10 @@ export function DataQualityPage() {
             <CardBody className="p-6 space-y-4">
               <div className="flex items-center justify-between p-4 bg-orbit-surface2/40 rounded-xl border border-orbit-border">
                 <div>
-                  <h4 className="text-sm font-bold text-[var(--text-secondary)]">
+                  <h4 className="text-sm font-bold text-(--text-secondary)">
                     发布目标: 规范事实表 (canonical_orders / canonical_order_items)
                   </h4>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                  <p className="text-xs text-(--text-muted) mt-1">
                     当前批次成熟度: <MaturityBadge status={selectedBatch?.status || 'PROCESSING'} />
                     {Number(selectedBatch?.open_p0_count || 0) > 0 && (
                       <span className="text-status-danger ml-2 font-bold">
@@ -1060,12 +1092,12 @@ export function DataQualityPage() {
                     className="p-5 bg-orbit-surface2/40 rounded-xl border border-orbit-border hover:border-orbit-primary/50 transition-colors space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-bold text-[var(--text-primary)]">{spec.platformName}</span>
+                      <span className="text-base font-bold text-(--text-primary)">{spec.platformName}</span>
                       <Badge variant="info">{spec.platformCode}</Badge>
                     </div>
 
                     <div className="space-y-1.5 text-xs font-mono">
-                      <div className="text-[var(--text-muted)]">官方 API 网关:</div>
+                      <div className="text-(--text-muted)">官方 API 网关:</div>
                       <div className="p-2 bg-orbit-surface rounded border border-orbit-border text-status-info break-all">
                         {spec.gatewayUrl}
                       </div>
@@ -1103,18 +1135,18 @@ export function DataQualityPage() {
               />
               <CardBody className="p-6 space-y-4">
                 <div>
-                  <label className="text-xs text-[var(--text-muted)] mb-1 block">选择同步平台:</label>
+                  <label className="text-xs text-(--text-muted) mb-1 block">选择同步平台:</label>
                   <select
                     value={uploadPlatform}
                     onChange={(e) => setUploadPlatform(e.target.value)}
-                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)]"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-xs text-(--text-secondary)"
                   >
                     <option value="douyin">抖音电商 (抖店开放平台)</option>
                     <option value="kuaishou">快手电商 (快手开放平台)</option>
                     <option value="wechat">微信视频号 (微信小店开放平台)</option>
                   </select>
                 </div>
-                <div className="p-3 bg-orbit-surface rounded border border-orbit-border text-xs text-[var(--text-muted)]">
+                <div className="p-3 bg-orbit-surface rounded border border-orbit-border text-xs text-(--text-muted)">
                   工作机制：系统读取店铺配置的凭证，调用对应平台的 PlatformAdapter 拉取增量订单与退款事件，API 原始 JSON 完整写入不可变原始层 `raw_records`，并自动触发清洗与独立质量校验。
                 </div>
                 <Button
@@ -1137,11 +1169,11 @@ export function DataQualityPage() {
               />
               <CardBody className="p-6 space-y-4">
                 <div>
-                  <label className="text-xs text-[var(--text-muted)] mb-1 block">选择导入所属平台:</label>
+                  <label className="text-xs text-(--text-muted) mb-1 block">选择导入所属平台:</label>
                   <select
                     value={uploadPlatform}
                     onChange={(e) => setUploadPlatform(e.target.value)}
-                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)]"
+                    className="w-full bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-2 text-xs text-(--text-secondary)"
                   >
                     <option value="douyin">抖音订单导出模板</option>
                     <option value="kuaishou">快手小店导出模板</option>
@@ -1161,9 +1193,9 @@ export function DataQualityPage() {
                   onClick={() => fileInputRef.current?.click()}
                   className="border-2 border-dashed border-orbit-border hover:border-orbit-primary/60 rounded-xl p-8 text-center cursor-pointer transition-colors bg-orbit-surface2/30"
                 >
-                  <UploadCloud className="w-10 h-10 text-[var(--text-muted)] mx-auto mb-2" />
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">点击或拖拽上传 Excel / CSV 报表</p>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">自动 SHA-256 哈希去重 · 防公式注入转义 · 逐行不可变留痕</p>
+                  <UploadCloud className="w-10 h-10 text-(--text-muted) mx-auto mb-2" />
+                  <p className="text-xs font-medium text-(--text-secondary)">点击或拖拽上传 Excel / CSV 报表</p>
+                  <p className="text-[11px] text-(--text-muted) mt-1">自动 SHA-256 哈希去重 · 防公式注入转义 · 逐行不可变留痕</p>
                 </div>
               </CardBody>
             </Card>

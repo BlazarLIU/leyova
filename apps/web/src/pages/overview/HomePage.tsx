@@ -12,6 +12,7 @@ import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { RadarChart } from '@/components/charts'
 import { api } from '@/services/api'
+import { useAuth } from '@/hooks/useAuth'
 import { useCopilot, useCopilotPageContext } from '@/contexts/CopilotContext'
 import type { StatCardData } from '@/types'
 
@@ -118,6 +119,8 @@ export function buildConsistencyRadar(rows: Array<Record<string, any>>) {
 }
 
 export function HomePage() {
+  const { hasModule } = useAuth()
+  const canReadAiApprovals = hasModule('ai')
   const [stats, setStats] = useState<StatCardData[]>(defaultStats())
   const [activities, setActivities] = useState<any[]>([])
   // AI 作战待办数：当前账号待审批的 AI 写操作（真实数量，无数据源时显示 —）
@@ -195,15 +198,19 @@ export function HomePage() {
       .catch((err) => { console.error('[首页] 趋势序列加载失败', err) })
 
     // AI 作战待办数（真实接口：当前账号待审批的 AI 写操作）
-    api.get<Array<unknown>>('/api/v1/ai/pending-approvals')
-      .then(rows => setAiTodoCount(Array.isArray(rows) ? rows.length : 0))
-      .catch(() => setAiTodoCount(null))
+    if (canReadAiApprovals) {
+      api.get<Array<unknown>>('/api/v1/ai/pending-approvals')
+        .then(rows => setAiTodoCount(Array.isArray(rows) ? rows.length : 0))
+        .catch(() => setAiTodoCount(null))
+    } else {
+      setAiTodoCount(null)
+    }
 
     // 今日目标（biz_targets 真实日目标 + 同日实际完成率）
     api.get<OverviewTargets>('/api/v1/overview/targets')
       .then(data => setTargets(data || null))
       .catch((err) => { console.error('[首页] 目标加载失败', err); setTargets(null) })
-  }, [])
+  }, [canReadAiApprovals])
 
   const today = new Date().toLocaleDateString('zh-CN', {
     timeZone: 'Asia/Shanghai',
@@ -223,17 +230,17 @@ export function HomePage() {
   const isCalendarToday = !targets || targets.date === shanghaiToday
 
   return (
-    <div className="max-w-[1600px] flex-1 space-y-4 overflow-y-auto p-4 lg:p-6">
+    <div className="max-w-400 flex-1 space-y-4 overflow-y-auto p-4 lg:p-6">
       {/* ── 顶部：左大块（Hero + 关键风险雷达）+ 右列经营/AI 卡 ──────────── */}
       <motion.section {...fadeIn} className="grid gap-4 lg:grid-cols-[1.62fr_1fr]">
         {/* 左侧大块：橙红 Hero + 关键风险雷达概览 */}
         <div className="grid gap-4">
         {/* Orange Red Hero */}
-        <div className="relative flex min-h-[248px] flex-col justify-between overflow-hidden rounded-[20px] bg-orbit-primary p-6 lg:p-8 brand-grain">
-          <div className="pointer-events-none absolute inset-0 brand-grid opacity-[0.14]" />
+        <div className="relative flex min-h-62 flex-col justify-between overflow-hidden rounded-[20px] bg-orbit-primary p-6 lg:p-8 brand-grain">
+          <div className="pointer-events-none absolute inset-0 brand-grid opacity-14" />
           <div className="relative z-10">
             <p className="display-eyebrow text-white/60">{today}</p>
-            <h1 className="mt-4 text-[36px] font-extrabold leading-[0.98] tracking-[-0.045em] text-white sm:text-[44px]">
+            <h1 className="mt-4 text-4xl font-extrabold leading-[0.98] tracking-[-0.045em] text-white sm:text-[44px]">
               今日经营
               <br />
               全景
@@ -243,7 +250,7 @@ export function HomePage() {
             </p>
 
             {/* 实时目标：来自 biz_targets 的日目标 + 同日实际完成率（无目标时不编造） */}
-            <div className="mt-5 max-w-[78%] sm:max-w-sm">
+            <div className="mt-5 max-w-39/50 sm:max-w-sm">
               {todayGoal && todayGoal.gmvTarget ? (
                 <>
                   <div className="flex items-baseline justify-between gap-3 text-[11px] text-white/70">
@@ -280,9 +287,9 @@ export function HomePage() {
           <a
             href="/overview/cockpit"
             aria-label="进入经营驾驶舱"
-            className="absolute bottom-4 right-4 z-10 flex h-[86px] w-[86px] items-center justify-center rounded-full bg-orbit-accent text-orbit-ink transition-transform duration-200 hover:-translate-y-0.5 hover:scale-[1.03] lg:bottom-6 lg:right-6 lg:h-[104px] lg:w-[104px]"
+            className="absolute bottom-4 right-4 z-10 flex h-21.5 w-21.5 items-center justify-center rounded-full bg-orbit-accent text-orbit-ink transition-transform duration-200 hover:-translate-y-0.5 hover:scale-103 lg:bottom-6 lg:right-6 lg:h-26 lg:w-26"
           >
-            <ArrowUpRight className="h-11 w-11 lg:h-[52px] lg:w-[52px]" strokeWidth={2.4} />
+            <ArrowUpRight className="h-11 w-11 lg:h-13 lg:w-13" strokeWidth={2.4} />
           </a>
         </div>
 
@@ -304,7 +311,7 @@ export function HomePage() {
                   {radar.risks.map((risk) => (
                     <span
                       key={risk.dim}
-                      className="inline-flex items-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-[10.5px] font-bold text-status-warning"
+                      className="inline-flex items-center gap-1 rounded-sm border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-[10.5px] font-bold text-status-warning"
                     >
                       {risk.dim} {risk.index}
                     </span>
@@ -318,21 +325,21 @@ export function HomePage() {
 
         {/* 右列：经营卡 + AI 洞察卡 */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[1fr_auto]">
-          <div className="flex flex-col justify-between rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="flex flex-col justify-between rounded-[20px] border border-orbit-border bg-orbit-surface p-5">
             <div className="flex items-start justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-(--text-muted)">
                 今日 GMV
               </p>
-              <span className="rounded-[6px] bg-orbit-primary/10 px-1.5 py-0.5 text-[10.5px] font-bold text-orbit-primary dark:text-orbit-primary-light">
+              <span className="rounded-sm bg-orbit-primary/10 px-1.5 py-0.5 text-[10.5px] font-bold text-orbit-primary dark:text-orbit-primary-light">
                 {gmv && gmv.change != null && gmv.change !== 0 ? `${gmv.change > 0 ? '+' : ''}${gmv.change}%` : '—'}
               </span>
             </div>
-            <p className="metric-num mt-3 text-[32px] leading-none text-[var(--text-primary)]">
+            <p className="metric-num mt-3 text-[32px] leading-none text-(--text-primary)">
               <AnimatedNumber value={gmv?.value ?? '—'} />
             </p>
-            <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
-              <span className="text-[11.5px] text-[var(--text-muted)]">今日订单</span>
-              <span className="metric-num text-[13px] text-[var(--text-primary)]">
+            <div className="mt-3 flex items-center justify-between border-t border-orbit-border pt-3">
+              <span className="text-[11.5px] text-(--text-muted)">今日订单</span>
+              <span className="metric-num text-[13px] text-(--text-primary)">
                 <AnimatedNumber value={orders?.value ?? '—'} />
               </span>
             </div>
@@ -346,14 +353,14 @@ export function HomePage() {
             className="group flex flex-col justify-between rounded-[20px] bg-orbit-accent p-5 text-left transition-colors hover:bg-orbit-accent-light"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-orbit-ink/70">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-widest text-orbit-ink/70">
                 <Sparkles className="h-3.5 w-3.5" />
                 AI 作战待办
               </span>
               <ArrowUpRight className="h-4 w-4 text-orbit-ink/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </div>
             <div className="mt-4">
-              <p className="metric-num text-[30px] leading-none text-orbit-ink">
+              <p className="metric-num text-3xl leading-none text-orbit-ink">
                 {aiTodoCount === null ? '—' : aiTodoCount}
               </p>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-orbit-ink/60">
@@ -367,10 +374,10 @@ export function HomePage() {
       {/* ── 黑色 AI 状态条 ──────────────────────────────────────────────── */}
       <motion.div
         {...fadeIn}
-        className="flex flex-col gap-3 rounded-[16px] bg-orbit-ink px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 rounded-[16px] border border-orbit-ink bg-orbit-ink px-5 py-4 dark:border-orbit-border2 dark:bg-orbit-surface2 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex items-center gap-3">
-          <span className="relative flex h-2 w-2 flex-shrink-0">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orbit-accent opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-orbit-accent" />
           </span>
@@ -424,21 +431,21 @@ export function HomePage() {
                     <a
                       key={entry.label}
                       href={entry.href}
-                      className="group relative flex flex-col justify-between gap-6 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-orbit-ink/25 dark:hover:border-white/25"
+                      className="group relative flex flex-col justify-between gap-6 rounded-xl border border-orbit-border bg-orbit-surface p-4 transition-colors hover:border-orbit-ink/25 dark:hover:border-white/25"
                     >
                       <div className="flex items-start justify-between">
                         <div
                           className={
                             entry.ai
                               ? 'flex h-8 w-8 items-center justify-center rounded-[9px] bg-orbit-accent text-orbit-ink'
-                              : 'flex h-8 w-8 items-center justify-center rounded-[9px] bg-[var(--surface3)] text-[var(--text-primary)] transition-colors group-hover:bg-orbit-primary group-hover:text-white'
+                              : 'flex h-8 w-8 items-center justify-center rounded-[9px] bg-orbit-surface3 text-(--text-primary) transition-colors group-hover:bg-orbit-primary group-hover:text-white'
                           }
                         >
                           <Icon className="h-4 w-4" />
                         </div>
-                        <span className="metric-num text-[10px] text-[var(--text-subtle)]">{entry.code}</span>
+                        <span className="metric-num text-[10px] text-(--text-subtle)">{entry.code}</span>
                       </div>
-                      <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">{entry.label}</span>
+                      <span className="text-[12.5px] font-semibold text-(--text-primary)">{entry.label}</span>
                     </a>
                   )
                 })}
@@ -457,9 +464,9 @@ export function HomePage() {
             <CardBody>
               {activities.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-9 text-center">
-                  <Inbox className="h-6 w-6 text-[var(--text-subtle)]" />
-                  <p className="mt-2.5 text-[12px] text-[var(--text-muted)]">暂无动态</p>
-                  <p className="mt-0.5 text-[10.5px] text-[var(--text-subtle)]">产生业务操作后将在此展示</p>
+                  <Inbox className="h-6 w-6 text-(--text-subtle)" />
+                  <p className="mt-2.5 text-xs text-(--text-muted)">暂无动态</p>
+                  <p className="mt-0.5 text-[10.5px] text-(--text-subtle)">产生业务操作后将在此展示</p>
                 </div>
               ) : (
                 <div>
@@ -468,21 +475,21 @@ export function HomePage() {
                     return (
                       <div
                         key={item.id}
-                        className={`flex items-start gap-3 py-3 ${i < activities.length - 1 ? 'border-b border-[var(--border)]' : ''}`}
+                        className={`flex items-start gap-3 py-3 ${i < activities.length - 1 ? 'border-b border-orbit-border' : ''}`}
                       >
                         <div
                           className={[
-                            'mt-0.5 flex-shrink-0 rounded-[7px] p-1.5',
-                            item.type === 'success' ? 'bg-orbit-success/10 text-orbit-success' : '',
-                            item.type === 'info' ? 'bg-orbit-primary/10 text-orbit-primary' : '',
-                            item.type === 'warning' ? 'bg-orbit-warning/12 text-orbit-warning' : '',
+                            'mt-0.5 shrink-0 rounded-[7px] p-1.5',
+                            item.type === 'success' ? 'bg-orbit-success/10 text-status-success' : '',
+                            item.type === 'info' ? 'bg-orbit-primary/10 text-status-brand' : '',
+                            item.type === 'warning' ? 'bg-orbit-warning/12 text-status-warning' : '',
                           ].join(' ')}
                         >
                           <Icon className="h-3.5 w-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] leading-relaxed text-[var(--text-secondary)]">{item.text}</p>
-                          <p className="mt-0.5 text-[10.5px] text-[var(--text-subtle)]">{item.time}</p>
+                          <p className="text-[12.5px] leading-relaxed text-(--text-secondary)">{item.text}</p>
+                          <p className="mt-0.5 text-[10.5px] text-(--text-subtle)">{item.time}</p>
                         </div>
                       </div>
                     )

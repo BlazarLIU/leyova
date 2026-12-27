@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars, ProgressChart } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
@@ -471,6 +472,33 @@ function AgentsAndHandsPanel() {
         </div>
       )}
 
+      {agents.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="Agent 启用状态分布"
+            variant="stacked"
+            unit="个"
+            data={[
+              { name: '已启用', value: agents.filter((a) => a.isEnabled).length },
+              { name: '已停用', value: agents.filter((a) => !a.isEnabled).length },
+            ]}
+            caliber={[{ label: '口径', value: '专业 Agent 按启用状态统计' }]}
+          />
+          <ComparisonBars
+            title="Agent 工具白名单数量 Top 10"
+            subtitle="按可调用工具数量排序"
+            data={[...agents]
+              .sort((a, b) => (b.toolAllowlist?.length || 0) - (a.toolAllowlist?.length || 0))
+              .slice(0, 10)
+              .map((a) => ({ name: a.name, tools: a.toolAllowlist?.length || 0 }))}
+            categoryKey="name"
+            series={[{ key: 'tools', label: '工具数' }]}
+            height={240}
+            caliber={[{ label: '口径', value: 'Agent 工具白名单条目数' }]}
+          />
+        </div>
+      )}
+
       <Card>
         <CardHeader
           title="Agent 角色与工具白名单"
@@ -490,7 +518,7 @@ function AgentsAndHandsPanel() {
         />
         <CardBody className="space-y-4">
           {agents.length === 0 ? (
-            <p className="text-sm text-[var(--text-muted)]">{loading ? '加载中…' : '暂无自定义 Agent 配置'}</p>
+            <p className="text-sm text-(--text-muted)">{loading ? '加载中…' : '暂无自定义 Agent 配置'}</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {agents.map((a) => (
@@ -501,19 +529,19 @@ function AgentsAndHandsPanel() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Bot className="w-4 h-4 text-orbit-primary-light" />
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">{a.name}</span>
-                        <span className="font-mono text-[11px] text-[var(--text-muted)]">{a.agentKey}</span>
+                        <Bot className="w-4 h-4 text-status-brand" />
+                        <span className="text-sm font-semibold text-(--text-primary)">{a.name}</span>
+                        <span className="font-mono text-[11px] text-(--text-muted)">{a.agentKey}</span>
                       </div>
                       <Badge variant={a.isEnabled ? 'success' : 'neutral'}>
                         {a.isEnabled ? '已启用' : '已停用'}
                       </Badge>
                     </div>
                     {a.description && (
-                      <p className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">{a.description}</p>
+                      <p className="mt-1.5 text-xs text-(--text-secondary) leading-relaxed">{a.description}</p>
                     )}
                     {a.soul && (
-                      <div className="mt-3 rounded-xl bg-[var(--surface3)]/55 border border-orbit-border/80 p-3 space-y-2 text-[11px] leading-relaxed">
+                      <div className="mt-3 rounded-xl bg-(--surface3)/55 border border-orbit-border/80 p-3 space-y-2 text-[11px] leading-relaxed">
                         <div className="flex items-center justify-between">
                           <span className="inline-flex items-center gap-1 font-semibold text-status-ai">
                             <Sparkles className="w-3.5 h-3.5" /> SOUL 人格与行为档案
@@ -521,57 +549,57 @@ function AgentsAndHandsPanel() {
                           <button
                             type="button"
                             onClick={() => setPreviewSoulAgent(a)}
-                            className="text-[11px] text-orbit-primary-light hover:underline"
+                            className="text-[11px] text-status-brand hover:underline"
                           >
                             查看 SOUL.md
                           </button>
                         </div>
-                        <div className="grid grid-cols-1 gap-1.5 text-[var(--text-secondary)]">
+                        <div className="grid grid-cols-1 gap-1.5 text-(--text-secondary)">
                           {a.soul.identity && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">身份使命：</span>
+                              <span className="font-semibold text-(--text-primary)">身份使命：</span>
                               {a.soul.identity}
                             </div>
                           )}
                           {a.soul.personality && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">性格风格：</span>
+                              <span className="font-semibold text-(--text-primary)">性格风格：</span>
                               {a.soul.personality}
                             </div>
                           )}
                           {a.soul.principles && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">核心原则：</span>
+                              <span className="font-semibold text-(--text-primary)">核心原则：</span>
                               {a.soul.principles}
                             </div>
                           )}
                           {a.soul.workflow && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">思考 SOP：</span>
+                              <span className="font-semibold text-(--text-primary)">思考 SOP：</span>
                               {a.soul.workflow}
                             </div>
                           )}
                           {a.soul.collaboration && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">协同策略：</span>
+                              <span className="font-semibold text-(--text-primary)">协同策略：</span>
                               {a.soul.collaboration}
                             </div>
                           )}
                           {a.soul.boundaries && (
-                            <div className="text-orbit-warning">
+                            <div className="text-status-warning">
                               <span className="font-semibold">红线边界：</span>
                               {a.soul.boundaries}
                             </div>
                           )}
                           {a.soul.outputStyle && (
                             <div>
-                              <span className="font-semibold text-[var(--text-primary)]">输出契约：</span>
+                              <span className="font-semibold text-(--text-primary)">输出契约：</span>
                               {a.soul.outputStyle}
                             </div>
                           )}
                           {a.soul.greeting && (
-                            <div className="text-[var(--text-muted)] italic">
-                              <span className="not-italic font-semibold text-[var(--text-primary)]">开场白：</span>
+                            <div className="text-(--text-muted) italic">
+                              <span className="not-italic font-semibold text-(--text-primary)">开场白：</span>
                               「{a.soul.greeting}」
                             </div>
                           )}
@@ -582,7 +610,7 @@ function AgentsAndHandsPanel() {
                       {(a.toolAllowlist || []).slice(0, 8).map((tool) => (
                         <span
                           key={tool}
-                          className="rounded bg-[var(--surface3)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+                          className="rounded bg-orbit-surface3 px-1.5 py-0.5 font-mono text-[10px] text-(--text-muted)"
                         >
                           {tool}
                         </span>
@@ -590,7 +618,7 @@ function AgentsAndHandsPanel() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-orbit-border">
-                    <span className="text-[11px] text-[var(--text-muted)]">风险上限：{a.riskCeiling || 'R2'}</span>
+                    <span className="text-[11px] text-(--text-muted)">风险上限：{a.riskCeiling || 'R2'}</span>
                     <div className="flex items-center gap-2">
                       <Button size="sm" variant="ghost" onClick={() => startEditAgent(a)}>
                         编辑 & SOUL
@@ -608,16 +636,16 @@ function AgentsAndHandsPanel() {
           {editingKey && (
             <div className="rounded-xl border border-orbit-primary/30 bg-orbit-surface2 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                <h4 className="text-sm font-semibold text-(--text-primary)">
                   {editingKey === '__new__' ? '新建 Agent' : `编辑 Agent：${editingKey}`}
                 </h4>
-                <button className="text-xs text-[var(--text-muted)]" onClick={() => setEditingKey('')}>
+                <button className="text-xs text-(--text-muted)" onClick={() => setEditingKey('')}>
                   取消
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs text-[var(--text-muted)] mb-1">Agent Key</label>
+                  <label className="block text-xs text-(--text-muted) mb-1">Agent Key</label>
                   <input
                     value={agentForm.agentKey}
                     disabled={editingKey !== '__new__'}
@@ -627,7 +655,7 @@ function AgentsAndHandsPanel() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[var(--text-muted)] mb-1">显示名称</label>
+                  <label className="block text-xs text-(--text-muted) mb-1">显示名称</label>
                   <input
                     value={agentForm.name}
                     onChange={(e) => setAgentForm((f) => ({ ...f, name: e.target.value }))}
@@ -636,7 +664,7 @@ function AgentsAndHandsPanel() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[var(--text-muted)] mb-1">风险上限</label>
+                  <label className="block text-xs text-(--text-muted) mb-1">风险上限</label>
                   <select
                     value={agentForm.riskCeiling}
                     onChange={(e) => setAgentForm((f) => ({ ...f, riskCeiling: e.target.value }))}
@@ -650,7 +678,7 @@ function AgentsAndHandsPanel() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">职责说明</label>
+                <label className="block text-xs text-(--text-muted) mb-1">职责说明</label>
                 <input
                   value={agentForm.description}
                   onChange={(e) => setAgentForm((f) => ({ ...f, description: e.target.value }))}
@@ -658,7 +686,7 @@ function AgentsAndHandsPanel() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">允许调用工具（逗号分隔）</label>
+                <label className="block text-xs text-(--text-muted) mb-1">允许调用工具（逗号分隔）</label>
                 <input
                   value={agentForm.toolAllowlistText}
                   onChange={(e) => setAgentForm((f) => ({ ...f, toolAllowlistText: e.target.value }))}
@@ -666,7 +694,7 @@ function AgentsAndHandsPanel() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-[var(--text-muted)] mb-1">System Prompt（基础指令）</label>
+                <label className="block text-xs text-(--text-muted) mb-1">System Prompt（基础指令）</label>
                 <textarea
                   rows={2}
                   value={agentForm.systemPrompt}
@@ -684,7 +712,7 @@ function AgentsAndHandsPanel() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">1. 身份与核心使命（Identity）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">1. 身份与核心使命（Identity）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.identity}
@@ -696,7 +724,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">2. 性格与表达风格（Personality）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">2. 性格与表达风格（Personality）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.personality}
@@ -708,7 +736,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">3. 核心原则与判断准则（Principles）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">3. 核心原则与判断准则（Principles）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.principles}
@@ -720,7 +748,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">4. 思考链路与工作 SOP（Workflow）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">4. 思考链路与工作 SOP（Workflow）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.workflow}
@@ -732,7 +760,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">5. 多 Agent / 记忆与知识库协同（Collaboration）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">5. 多 Agent / 记忆与知识库协同（Collaboration）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.collaboration}
@@ -744,7 +772,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">6. 红线禁忌与权限边界（Boundaries）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">6. 红线禁忌与权限边界（Boundaries）</label>
                     <textarea
                       rows={2}
                       value={agentForm.soul.boundaries}
@@ -756,7 +784,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">7. 输出结构契约（Output Style）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">7. 输出结构契约（Output Style）</label>
                     <input
                       value={agentForm.soul.outputStyle}
                       onChange={(e) =>
@@ -767,7 +795,7 @@ function AgentsAndHandsPanel() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--text-muted)] mb-1">8. 默认开场白 / 自我介绍（Greeting）</label>
+                    <label className="block text-[11px] text-(--text-muted) mb-1">8. 默认开场白 / 自我介绍（Greeting）</label>
                     <input
                       value={agentForm.soul.greeting}
                       onChange={(e) =>
@@ -779,7 +807,7 @@ function AgentsAndHandsPanel() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[var(--text-muted)] mb-1">9. 扩展 SOUL.md 自定义约定（Markdown）</label>
+                  <label className="block text-[11px] text-(--text-muted) mb-1">9. 扩展 SOUL.md 自定义约定（Markdown）</label>
                   <textarea
                     rows={3}
                     value={agentForm.soul.customMarkdown}
@@ -790,11 +818,11 @@ function AgentsAndHandsPanel() {
                     className="w-full px-2.5 py-1.5 rounded-lg bg-orbit-surface border border-orbit-border text-xs font-mono"
                   />
                 </div>
-                <details className="rounded-lg border border-orbit-border bg-black/25 p-2.5">
-                  <summary className="cursor-pointer text-[11px] font-medium text-[var(--text-secondary)]">
+                <details className="rounded-lg border border-orbit-border bg-orbit-surface2 p-2.5">
+                  <summary className="cursor-pointer text-[11px] font-medium text-(--text-secondary)">
                     实时预览生成的 SOUL.md 文本
                   </summary>
-                  <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-[var(--text-muted)]">
+                  <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-(--text-muted)">
                     {compileSoulMarkdown(
                       agentForm.name,
                       agentForm.agentKey,
@@ -806,7 +834,7 @@ function AgentsAndHandsPanel() {
                 </details>
               </div>
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <label className="flex items-center gap-2 text-xs text-(--text-secondary)">
                   <input
                     type="checkbox"
                     checked={agentForm.isEnabled}
@@ -831,7 +859,7 @@ function AgentsAndHandsPanel() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-(--text-primary)">
                     <Sparkles className="w-4 h-4 text-status-ai" />
                     {previewSoulAgent.name} · SOUL.md
                   </div>
@@ -851,7 +879,7 @@ function AgentsAndHandsPanel() {
                     </Button>
                   </div>
                 </div>
-                <pre className="max-h-[65vh] overflow-y-auto rounded-xl border border-orbit-border bg-black/35 p-4 text-xs font-mono whitespace-pre-wrap text-[var(--text-secondary)]">
+                <pre className="max-h-[65vh] overflow-y-auto rounded-xl border border-orbit-border bg-orbit-surface2 p-4 text-xs font-mono whitespace-pre-wrap text-(--text-secondary)">
                   {compileSoulMarkdown(
                     previewSoulAgent.name,
                     previewSoulAgent.agentKey,
@@ -879,8 +907,8 @@ function AgentsAndHandsPanel() {
                 className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3.5 flex items-center justify-between gap-2"
               >
                 <div>
-                  <div className="text-sm font-medium text-[var(--text-primary)]">{handKinds[kind] || kind}</div>
-                  <div className="font-mono text-[11px] text-[var(--text-muted)]">{kind}</div>
+                  <div className="text-sm font-medium text-(--text-primary)">{handKinds[kind] || kind}</div>
+                  <div className="font-mono text-[11px] text-(--text-muted)">{kind}</div>
                 </div>
                 <Button
                   size="sm"
@@ -896,7 +924,7 @@ function AgentsAndHandsPanel() {
           </div>
 
           <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-4 space-y-3">
-            <div className="text-xs font-semibold text-[var(--text-primary)]">Webhook 推送配置</div>
+            <div className="text-xs font-semibold text-(--text-primary)">Webhook 推送配置</div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
               <select
                 value={handForm.handKey}
@@ -925,8 +953,8 @@ function AgentsAndHandsPanel() {
               />
             </div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4 text-xs text-[var(--text-muted)]">
-                <label className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+              <div className="flex items-center gap-4 text-xs text-(--text-muted)">
+                <label className="flex items-center gap-1.5 text-(--text-secondary)">
                   <input
                     type="checkbox"
                     checked={handForm.isEnabled}
@@ -943,11 +971,11 @@ function AgentsAndHandsPanel() {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-[var(--text-secondary)] mb-2 flex items-center gap-1.5">
+            <div className="text-xs font-semibold text-(--text-secondary) mb-2 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" /> 最近执行记录
             </div>
             {handRuns.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)]">暂无 Hands 运行记录</p>
+              <p className="text-xs text-(--text-muted)">暂无 Hands 运行记录</p>
             ) : (
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {handRuns.map((r) => (
@@ -957,15 +985,15 @@ function AgentsAndHandsPanel() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-[var(--text-primary)]">{handKinds[r.hand_key] || r.hand_key}</span>
+                        <span className="font-medium text-(--text-primary)">{handKinds[r.hand_key] || r.hand_key}</span>
                         <Badge variant={r.status === 'completed' || r.status === 'succeeded' ? 'success' : 'neutral'}>
                           {r.status}
                         </Badge>
                         {r.pushed && <Badge variant="info">已推送</Badge>}
                       </div>
-                      {r.summary && <p className="mt-1 text-[var(--text-muted)] line-clamp-2">{r.summary}</p>}
+                      {r.summary && <p className="mt-1 text-(--text-muted) line-clamp-2">{r.summary}</p>}
                     </div>
-                    <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
+                    <span className="shrink-0 text-[11px] text-(--text-muted)">
                       {String(r.created_at || r.run_date).slice(0, 16)}
                     </span>
                   </div>
@@ -1027,14 +1055,14 @@ function AgentsAndHandsPanel() {
         <CardBody className="space-y-4">
           {showWfEditor && (
             <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <div className="flex items-center justify-between text-xs text-(--text-muted)">
                 <span>填写符合白名单 Schema 的 Workflow JSON（最大嵌套 6 层，最多 40 节点）</span>
               </div>
               <textarea
                 rows={12}
                 value={wfJsonInput}
                 onChange={(e) => setWfJsonInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-black/35 border border-orbit-border text-xs font-mono text-[var(--text-secondary)]"
+                className="w-full px-3 py-2 rounded-lg bg-orbit-surface border border-orbit-border text-xs font-mono text-(--text-secondary)"
               />
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="ghost" onClick={() => setShowWfEditor(false)}>
@@ -1068,7 +1096,7 @@ function AgentsAndHandsPanel() {
           )}
 
           {workflows.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">暂无预置工作流配方</p>
+            <p className="text-xs text-(--text-muted)">暂无预置工作流配方</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {workflows.map((wf) => (
@@ -1079,15 +1107,15 @@ function AgentsAndHandsPanel() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-sm font-semibold text-[var(--text-primary)] truncate">{wf.name}</span>
+                        <span className="text-sm font-semibold text-(--text-primary) truncate">{wf.name}</span>
                         {wf.source === 'custom' && <Badge variant="info">自定义</Badge>}
                       </div>
                       <Badge variant="neutral">
                         v{wf.version} · {wf.stepCount} 阶段
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs text-[var(--text-muted)] leading-relaxed">{wf.description}</p>
-                    <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">{wf.key}</p>
+                    <p className="mt-1 text-xs text-(--text-muted) leading-relaxed">{wf.description}</p>
+                    <p className="mt-1 font-mono text-[11px] text-(--text-muted)">{wf.key}</p>
                   </div>
                   <div className="flex flex-wrap justify-end gap-2">
                     {wf.definition && (
@@ -1157,16 +1185,16 @@ function AgentsAndHandsPanel() {
           {wfResult && (
             <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3.5 text-xs space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[var(--text-primary)]">{wfResult.name}</span>
+                <span className="font-semibold text-(--text-primary)">{wfResult.name}</span>
                 <Badge variant={wfResult.status === 'pending_approval' ? 'warning' : 'success'}>
                   {wfResult.status === 'pending_approval' ? '待人工审批确认' : wfResult.status}
                 </Badge>
                 <Badge variant={wfResult.verification?.passed ? 'success' : 'warning'}>
                   Critic：{wfResult.verification?.passed ? '100% 溯源通过' : '需核验'}
                 </Badge>
-                <span className="text-[var(--text-muted)] ml-auto">{wfResult.durationMs}ms</span>
+                <span className="text-(--text-muted) ml-auto">{wfResult.durationMs}ms</span>
               </div>
-              <p className="text-[var(--text-muted)]">
+              <p className="text-(--text-muted)">
                 执行工具步骤 {wfResult.stepCount} 次 · 采集证据 {wfResult.evidenceCount} 项 · 产出待审 HITL 卡{' '}
                 {wfResult.hitl?.length ?? 0} 张
               </p>
@@ -1231,7 +1259,7 @@ function AgentsAndHandsPanel() {
         />
         <CardBody className="space-y-4">
           <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3.5 space-y-2.5">
-            <div className="text-xs font-medium text-[var(--text-primary)]">单条回答 / 话术即时抽检</div>
+            <div className="text-xs font-medium text-(--text-primary)">单条回答 / 话术即时抽检</div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <input
                 value={singleEvalForm.question}
@@ -1259,7 +1287,7 @@ function AgentsAndHandsPanel() {
               className="w-full px-3 py-1.5 rounded-lg bg-orbit-surface border border-orbit-border text-xs"
             />
             <div className="flex items-center justify-between">
-              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <label className="inline-flex items-center gap-1.5 text-xs text-(--text-muted)">
                 <input
                   type="checkbox"
                   checked={singleEvalForm.useLlm}
@@ -1294,7 +1322,7 @@ function AgentsAndHandsPanel() {
 
           {evalRes?.mode === 'suite' && evalRes.results && (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-2 text-xs font-medium text-(--text-primary)">
                 <span>评测集达成预期：{evalRes.matchedExpectation} / {evalRes.total}</span>
                 <Badge variant={evalRes.matchedExpectation === evalRes.total ? 'success' : 'warning'}>
                   {evalRes.matchedExpectation === evalRes.total ? '全量契合预期' : '存在偏差'}
@@ -1307,7 +1335,7 @@ function AgentsAndHandsPanel() {
                     className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3 text-xs space-y-1"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] text-[var(--text-primary)]">{item.id}</span>
+                      <span className="font-mono text-[11px] text-(--text-primary)">{item.id}</span>
                       {item.agentKey && <Badge variant="neutral">{item.agentKey}</Badge>}
                       <Badge variant={item.judge.verdict === 'pass' ? 'success' : item.judge.verdict === 'borderline' ? 'warning' : 'danger'}>
                         {item.judge.score} 分 · {item.judge.verdict}
@@ -1316,8 +1344,8 @@ function AgentsAndHandsPanel() {
                         预期：{item.shouldPass ? '通过' : '拦截'} / 模式：{item.judge.mode}
                       </Badge>
                     </div>
-                    {item.question && <div className="text-[var(--text-secondary)]">Q：{item.question}</div>}
-                    <div className="text-[var(--text-muted)]">{item.judge.reasoning}</div>
+                    {item.question && <div className="text-(--text-secondary)">Q：{item.question}</div>}
+                    <div className="text-(--text-muted)">{item.judge.reasoning}</div>
                   </div>
                 ))}
               </div>
@@ -1327,22 +1355,22 @@ function AgentsAndHandsPanel() {
           {evalRes?.mode === 'single' && evalRes.judge && (
             <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3.5 text-xs space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[var(--text-primary)]">单条评分结果：{evalRes.judge.score} / 10</span>
+                <span className="font-semibold text-(--text-primary)">单条评分结果：{evalRes.judge.score} / 10</span>
                 <Badge variant={evalRes.judge.passed ? 'success' : 'danger'}>
                   {evalRes.judge.verdict}
                 </Badge>
                 <Badge variant="info">{evalRes.judge.mode}</Badge>
               </div>
-              <div className="flex flex-wrap gap-2 text-[11px] text-[var(--text-muted)]">
+              <div className="flex flex-wrap gap-2 text-[11px] text-(--text-muted)">
                 {Object.entries(evalRes.judge.criteriaScores || {}).map(([k, v]) => (
                   <span key={k} className="px-2 py-0.5 rounded bg-orbit-surface border border-orbit-border">
                     {k}: {v}
                   </span>
                 ))}
               </div>
-              <p className="text-[var(--text-secondary)]">{evalRes.judge.reasoning}</p>
+              <p className="text-(--text-secondary)">{evalRes.judge.reasoning}</p>
               {evalRes.judge.suggestions?.length > 0 && (
-                <ul className="text-[var(--text-muted)] list-disc pl-4 space-y-0.5">
+                <ul className="text-(--text-muted) list-disc pl-4 space-y-0.5">
                   {evalRes.judge.suggestions.map((s, idx) => (
                     <li key={idx}>{s}</li>
                   ))}
@@ -1512,6 +1540,56 @@ function ExternalAiServicesPanel() {
         </div>
       )}
 
+      {caps && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="宿主机依赖就绪度"
+            subtitle="Node / PM2 / uv / Go / Redis / Ollama / pgvector / pg_search"
+            variant="stacked"
+            unit="项"
+            data={(() => {
+              const items = [
+                caps.hasNode,
+                caps.hasPm2,
+                caps.hasUv,
+                caps.hasGo,
+                caps.hasRedis,
+                caps.hasOllama,
+                caps.hasPgVector,
+                caps.hasPgSearch,
+              ]
+              const ready = items.filter(Boolean).length
+              return [
+                { name: '已就绪', value: ready },
+                { name: '未就绪', value: items.length - ready },
+              ]
+            })()}
+            caliber={[{ label: '口径', value: '宿主机能力检测项就绪数量 / 8' }]}
+          />
+          <ProgressChart
+            title="外部 AI 引擎运行状态"
+            subtitle="OpenViking 长期记忆引擎 / WeKnora 企业知识库"
+            items={[
+              {
+                label: 'OpenViking 长期记忆',
+                value: svc?.openviking.healthy ? 1 : 0,
+                max: 1,
+                display: svc?.openviking.healthy ? '运行中' : '未就绪',
+                tone: svc?.openviking.healthy ? 'success' : 'warning',
+              },
+              {
+                label: 'WeKnora 企业知识库',
+                value: svc?.weknora.healthy ? 1 : 0,
+                max: 1,
+                display: svc?.weknora.healthy ? '运行中' : '未就绪',
+                tone: svc?.weknora.healthy ? 'success' : 'warning',
+              },
+            ]}
+            caliber={[{ label: '口径', value: '外部 AI 引擎健康检查结果' }]}
+          />
+        </div>
+      )}
+
       <Card>
         <CardHeader
           title="外部 AI 引擎状态（纯非 Docker 原生进程）"
@@ -1541,7 +1619,7 @@ function ExternalAiServicesPanel() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs border ${
                     ok
                       ? 'border-orbit-success/30 bg-orbit-success/10 text-status-success'
-                      : 'border-orbit-border bg-orbit-surface2 text-[var(--text-muted)]'
+                      : 'border-orbit-border bg-orbit-surface2 text-(--text-muted)'
                   }`}
                 >
                   {ok ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
@@ -1557,13 +1635,13 @@ function ExternalAiServicesPanel() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Server className="w-4 h-4 text-status-ai" />
-                  <span className="text-sm font-semibold text-[var(--text-primary)]">OpenViking 长期记忆引擎</span>
+                  <span className="text-sm font-semibold text-(--text-primary)">OpenViking 长期记忆引擎</span>
                 </div>
                 <Badge variant={svc?.openviking.healthy ? 'success' : 'warning'}>
                   {svc?.openviking.healthy ? '运行中' : '未就绪'}
                 </Badge>
               </div>
-              <div className="text-xs text-[var(--text-muted)] space-y-1">
+              <div className="text-xs text-(--text-muted) space-y-1">
                 <div>地址：{svc?.openviking.baseUrl || 'http://127.0.0.1:1933'}</div>
                 <div>
                   版本：{svc?.openviking.version || '-'} · 认证：{svc?.openviking.authMode || '-'}
@@ -1588,7 +1666,7 @@ function ExternalAiServicesPanel() {
                   href={resolveConsoleUrl(svc?.openviking.baseUrl || 'http://127.0.0.1:1933', '/docs')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orbit-surface border border-orbit-border text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orbit-surface border border-orbit-border text-(--text-secondary) hover:text-(--text-primary) text-xs font-medium transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   API 文档
@@ -1609,27 +1687,27 @@ function ExternalAiServicesPanel() {
             <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Database className="w-4 h-4 text-orbit-primary-light" />
-                  <span className="text-sm font-semibold text-[var(--text-primary)]">Tencent WeKnora 知识库</span>
+                  <Database className="w-4 h-4 text-status-brand" />
+                  <span className="text-sm font-semibold text-(--text-primary)">Tencent WeKnora 知识库</span>
                 </div>
                 <Badge variant={svc?.weknora.healthy ? 'success' : 'neutral'}>
                   {svc?.weknora.healthy ? '在线' : '未部署'}
                 </Badge>
               </div>
-              <div className="text-xs text-[var(--text-muted)] space-y-1">
+              <div className="text-xs text-(--text-muted) space-y-1">
                 <div>当前地址：{svc?.weknora.baseUrl || svc?.weknora.recommendedUrl || 'http://127.0.0.1:18080'}</div>
                 <div>
                   接入状态：{svc?.weknora.providerActive ? '已激活' : '未激活'} · Key：
                   {svc?.weknora.apiKeyConfigured ? '已配置' : '未配置'}
                 </div>
-                {svc?.weknora.error && <div className="text-orbit-warning">{svc.weknora.error}</div>}
+                {svc?.weknora.error && <div className="text-status-warning">{svc.weknora.error}</div>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
                   href={resolveConsoleUrl(svc?.weknora.baseUrl || svc?.weknora.recommendedUrl || 'http://127.0.0.1:18080', '/')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orbit-primary/15 text-orbit-primary-light border border-orbit-primary/30 hover:bg-orbit-primary/25 text-xs font-medium transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orbit-primary/15 text-status-brand border border-orbit-primary/30 hover:bg-orbit-primary/25 text-xs font-medium transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   打开 WeKnora 管理界面
@@ -1655,16 +1733,16 @@ function ExternalAiServicesPanel() {
           </div>
 
           {svc && svc.deployJob.status !== 'idle' && (
-            <div className="rounded-xl border border-orbit-border bg-black/40 p-3 space-y-2">
+            <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-[var(--text-primary)]">
+                <span className="font-medium text-(--text-primary)">
                   部署任务：{svc.deployJob.target}（{svc.deployJob.status}）
                 </span>
                 {svc.deployJob.exitCode !== null && (
-                  <span className="font-mono text-[var(--text-muted)]">exit {svc.deployJob.exitCode}</span>
+                  <span className="font-mono text-(--text-muted)">exit {svc.deployJob.exitCode}</span>
                 )}
               </div>
-              <pre className="max-h-48 overflow-y-auto text-[11px] font-mono text-[var(--text-secondary)] whitespace-pre-wrap">
+              <pre className="max-h-48 overflow-y-auto text-[11px] font-mono text-(--text-secondary) whitespace-pre-wrap">
                 {(svc.deployJob.logs || []).join('\n') || '等待输出…'}
               </pre>
             </div>
@@ -1680,7 +1758,7 @@ function ExternalAiServicesPanel() {
         <CardBody className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-[var(--text-muted)] mb-1">知识库引擎</label>
+              <label className="block text-xs text-(--text-muted) mb-1">知识库引擎</label>
               <select
                 value={kb.provider}
                 onChange={(e) => setKb((prev) => ({ ...prev, provider: e.target.value as KbConfigState['provider'] }))}
@@ -1693,7 +1771,7 @@ function ExternalAiServicesPanel() {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-[var(--text-muted)] mb-1">服务 Base URL</label>
+              <label className="block text-xs text-(--text-muted) mb-1">服务 Base URL</label>
               <input
                 value={kb.baseUrl}
                 onChange={(e) => setKb((prev) => ({ ...prev, baseUrl: e.target.value }))}
@@ -1702,7 +1780,7 @@ function ExternalAiServicesPanel() {
               />
             </div>
             <div>
-              <label className="block text-xs text-[var(--text-muted)] mb-1">
+              <label className="block text-xs text-(--text-muted) mb-1">
                 API Key {kb.apiKeyConfigured ? `（当前：${kb.apiKeyMasked}）` : ''}
               </label>
               <input
@@ -1715,7 +1793,7 @@ function ExternalAiServicesPanel() {
               />
             </div>
             <div>
-              <label className="block text-xs text-[var(--text-muted)] mb-1">知识库 ID（多个用逗号分隔）</label>
+              <label className="block text-xs text-(--text-muted) mb-1">知识库 ID（多个用逗号分隔）</label>
               <input
                 value={datasetText}
                 onChange={(e) => setDatasetText(e.target.value)}
@@ -1742,7 +1820,7 @@ function ExternalAiServicesPanel() {
         />
         <CardBody className="space-y-3">
           {!capGate ? (
-            <p className="text-xs text-[var(--text-muted)]">暂未获取能力门禁快照</p>
+            <p className="text-xs text-(--text-muted)">暂未获取能力门禁快照</p>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1752,7 +1830,7 @@ function ExternalAiServicesPanel() {
                     className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--text-primary)]">{entry.label}</span>
+                      <span className="text-xs font-semibold text-(--text-primary)">{entry.label}</span>
                       <Badge
                         variant={
                           entry.state === 'active'
@@ -1765,20 +1843,20 @@ function ExternalAiServicesPanel() {
                         {entry.state}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                    <div className="flex items-center gap-2 text-[11px] text-(--text-muted)">
                       <span className="font-mono">{entry.key}</span>
                       <Badge variant={entry.enforcement === 'strict' ? 'danger' : 'info'}>
                         {entry.enforcement}
                       </Badge>
                     </div>
                     {entry.reason && (
-                      <p className="text-[11px] text-[var(--text-muted)] leading-snug">{entry.reason}</p>
+                      <p className="text-[11px] text-(--text-muted) leading-snug">{entry.reason}</p>
                     )}
                   </div>
                 ))}
               </div>
               {capGate.warnings.length > 0 && (
-                <div className="rounded-lg border border-orbit-warning/40 bg-orbit-warning/10 px-3 py-2 text-xs text-orbit-warning space-y-0.5">
+                <div className="rounded-lg border border-orbit-warning/40 bg-orbit-warning/10 px-3 py-2 text-xs text-status-warning space-y-0.5">
                   {capGate.warnings.map((w) => (
                     <div key={w.key}>• [{w.key}] {w.message}</div>
                   ))}

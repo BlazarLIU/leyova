@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { DataPage, type ColumnDef } from '@/components/common/DataPage'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { useTable, type TableFetchParams } from '@/components/common/useTable'
 import { api } from '@/services/api'
 
@@ -107,7 +108,7 @@ export function AuditLogsPage() {
         header: '时间',
         sortable: true,
         render: (v) => (
-          <span className="font-mono text-xs text-[var(--text-muted)]">
+          <span className="font-mono text-xs text-(--text-muted)">
             {v ? new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '-'}
           </span>
         ),
@@ -118,13 +119,13 @@ export function AuditLogsPage() {
         render: (_, row) => (
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[var(--text-secondary)] font-medium">
+              <span className="text-(--text-secondary) font-medium">
                 {row.actorRealName || row.actorUsername || `UID:${row.actorUserId ?? 'system'}`}
               </span>
               {row.actorRole && <Badge variant="neutral">{row.actorRole}</Badge>}
             </div>
             {row.actorUsername && (
-              <div className="text-[11px] text-[var(--text-muted)] font-mono">@{row.actorUsername}</div>
+              <div className="text-[11px] text-(--text-muted) font-mono">@{row.actorUsername}</div>
             )}
           </div>
         ),
@@ -143,9 +144,9 @@ export function AuditLogsPage() {
         header: '资源对象',
         render: (v, row) => (
           <div>
-            <span className="text-[var(--text-secondary)] font-mono text-xs">{v}</span>
+            <span className="text-(--text-secondary) font-mono text-xs">{v}</span>
             {row.resourceId && (
-              <span className="ml-1.5 text-xs text-[var(--text-muted)] font-mono">#{row.resourceId}</span>
+              <span className="ml-1.5 text-xs text-(--text-muted) font-mono">#{row.resourceId}</span>
             )}
           </div>
         ),
@@ -153,7 +154,7 @@ export function AuditLogsPage() {
       {
         key: 'ipAddress',
         header: '来源 IP',
-        render: (v) => <span className="font-mono text-xs text-[var(--text-muted)]">{v || '-'}</span>,
+        render: (v) => <span className="font-mono text-xs text-(--text-muted)">{v || '-'}</span>,
       },
       {
         key: 'diff',
@@ -177,8 +178,48 @@ export function AuditLogsPage() {
     []
   )
 
+  const resourceChartData = Object.entries(
+    (table.data || []).reduce<Record<string, number>>((acc, row) => {
+      const key = row.resourceType || '未知资源'
+      acc[key] = (acc[key] || 0) + 1
+      return acc
+    }, {}),
+  ).map(([name, value]) => ({ name, value }))
+
+  const actorChartData = Object.entries(
+    (table.data || []).reduce<Record<string, number>>((acc, row) => {
+      const key = row.actorUsername || row.actorRealName || '系统'
+      acc[key] = (acc[key] || 0) + 1
+      return acc
+    }, {}),
+  )
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10)
+
   return (
     <>
+      {(table.data?.length ?? 0) > 0 && (
+        <div className="px-6 pt-6 grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="审计资源类型分布"
+            variant="stacked"
+            unit="条"
+            data={resourceChartData}
+            caliber={[{ label: '口径', value: '当前页审计日志资源类型统计' }]}
+          />
+          <ComparisonBars
+            title="操作人操作次数 Top 10"
+            subtitle="当前页审计日志按操作人汇总"
+            data={actorChartData}
+            categoryKey="name"
+            series={[{ key: 'count', label: '操作次数' }]}
+            height={240}
+            caliber={[{ label: '口径', value: '当前页审计日志操作人统计' }]}
+          />
+        </div>
+      )}
+
       <DataPage<AuditLogItem>
         title={
           <span className="flex items-center gap-2.5">
@@ -188,7 +229,7 @@ export function AuditLogsPage() {
         }
         subtitle="追踪账号权限变更、代运营对账、平台配置与核心数据修改的不可篡改记录（PostgreSQL RLS 受控）"
         badge={
-          <span className="text-xs px-2 py-0.5 rounded-full bg-orbit-surface2 text-[var(--text-muted)] border border-orbit-border">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-orbit-surface2 text-(--text-muted) border border-orbit-border">
             已接入 DataPage
           </span>
         }
@@ -202,7 +243,7 @@ export function AuditLogsPage() {
             <select
               value={table.filters.resourceType}
               onChange={(e) => table.setFilter('resourceType', e.target.value)}
-              className="h-9 px-3 rounded-lg border border-orbit-border bg-orbit-surface2 text-xs text-[var(--text-secondary)] focus:outline-none focus:border-orbit-primary"
+              className="h-9 px-3 rounded-lg border border-orbit-border bg-orbit-surface2 text-xs text-(--text-secondary) focus:outline-none focus:border-orbit-primary"
             >
               {RESOURCE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -218,7 +259,7 @@ export function AuditLogsPage() {
               className="h-9 text-xs w-36"
               placeholder="开始日期"
             />
-            <span className="text-[var(--text-muted)] text-xs">至</span>
+            <span className="text-(--text-muted) text-xs">至</span>
             <Input
               type="date"
               value={table.filters.to}
@@ -245,37 +286,37 @@ export function AuditLogsPage() {
                 <Badge variant={actionBadgeVariant(selectedLog.action)}>
                   <span className="font-mono">{selectedLog.action}</span>
                 </Badge>
-                <span className="text-sm text-[var(--text-secondary)] font-medium">
+                <span className="text-sm text-(--text-secondary) font-medium">
                   {selectedLog.resourceType}
                   {selectedLog.resourceId ? ` #${selectedLog.resourceId}` : ''}
                 </span>
-                <span className="text-xs text-[var(--text-muted)] font-mono">
+                <span className="text-xs text-(--text-muted) font-mono">
                   {selectedLog.createdAt ? new Date(selectedLog.createdAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : ''}
                 </span>
               </div>
               <button
                 onClick={() => setSelectedLog(null)}
-                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]"
+                className="p-1.5 rounded-lg text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-bg)"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white/[0.02] border border-orbit-border/60 rounded-xl p-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-(--hover-bg3) border border-orbit-border/60 rounded-xl p-3">
                 <div>
-                  <span className="text-[var(--text-muted)]">操作账号：</span>
-                  <span className="text-[var(--text-secondary)] font-mono">
+                  <span className="text-(--text-muted)">操作账号：</span>
+                  <span className="text-(--text-secondary) font-mono">
                     {selectedLog.actorUsername || `UID:${selectedLog.actorUserId ?? 'system'}`} ({selectedLog.actorRole || '-'})
                   </span>
                 </div>
                 <div>
-                  <span className="text-[var(--text-muted)]">来源 IP：</span>
-                  <span className="text-[var(--text-secondary)] font-mono">{selectedLog.ipAddress || '-'}</span>
+                  <span className="text-(--text-muted)">来源 IP：</span>
+                  <span className="text-(--text-secondary) font-mono">{selectedLog.ipAddress || '-'}</span>
                 </div>
                 <div className="truncate">
-                  <span className="text-[var(--text-muted)]">User-Agent：</span>
-                  <span className="text-[var(--text-secondary)] font-mono" title={selectedLog.userAgent || ''}>
+                  <span className="text-(--text-muted)">User-Agent：</span>
+                  <span className="text-(--text-secondary) font-mono" title={selectedLog.userAgent || ''}>
                     {selectedLog.userAgent || '-'}
                   </span>
                 </div>
@@ -284,13 +325,13 @@ export function AuditLogsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <div className="text-xs font-medium text-status-danger">变更前（Before）</div>
-                  <pre className="rounded-xl border border-orbit-danger/20 bg-orbit-surface p-3.5 text-xs font-mono text-[var(--text-muted)] overflow-x-auto max-h-80">
+                  <pre className="rounded-xl border border-orbit-danger/20 bg-orbit-surface p-3.5 text-xs font-mono text-(--text-muted) overflow-x-auto max-h-80">
                     {formatJson(selectedLog.beforeData)}
                   </pre>
                 </div>
                 <div className="space-y-1.5">
                   <div className="text-xs font-medium text-status-success">变更后（After）</div>
-                  <pre className="rounded-xl border border-orbit-success/20 bg-orbit-surface p-3.5 text-xs font-mono text-[var(--text-muted)] overflow-x-auto max-h-80">
+                  <pre className="rounded-xl border border-orbit-success/20 bg-orbit-surface p-3.5 text-xs font-mono text-(--text-muted) overflow-x-auto max-h-80">
                     {formatJson(selectedLog.afterData)}
                   </pre>
                 </div>

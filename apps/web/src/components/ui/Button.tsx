@@ -14,7 +14,7 @@ import { cn } from '@/utils/cn'
  */
 const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold transition-all duration-150 select-none',
+    'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-all duration-150 select-none',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orbit-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-orbit-bg',
     'disabled:pointer-events-none disabled:opacity-40',
   ].join(' '),
@@ -22,17 +22,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-orbit-primary text-white hover:bg-orbit-primary-dark active:translate-y-[1px]',
+          'bg-orbit-primary text-white hover:bg-orbit-primary-dark active:translate-y-px',
         secondary:
-          'bg-orbit-surface3 text-[var(--text-primary)] border border-orbit-border hover:border-orbit-border2 hover:bg-orbit-surface2 active:translate-y-[1px]',
+          'bg-orbit-surface3 text-(--text-primary) border border-orbit-border hover:border-orbit-border2 hover:bg-orbit-surface2 active:translate-y-px',
         ghost:
-          'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]',
+          'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-bg)',
         outline:
-          'border border-orbit-border text-[var(--text-secondary)] hover:border-orbit-primary/45 hover:text-orbit-primary bg-transparent',
+          'border border-orbit-border text-(--text-secondary) hover:border-orbit-primary/45 hover:text-orbit-primary bg-transparent',
         destructive:
           'bg-orbit-danger/10 text-orbit-danger border border-orbit-danger/25 hover:bg-orbit-danger/16',
         accent:
-          'bg-orbit-accent text-orbit-ink hover:bg-orbit-accent-light active:translate-y-[1px]',
+          'bg-orbit-accent text-orbit-ink hover:bg-orbit-accent-light active:translate-y-px',
       },
       size: {
         xs: 'h-7 px-2.5 text-[11px]',

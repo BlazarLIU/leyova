@@ -15,14 +15,14 @@ function renderInline(text: string): ReactNode {
     if (!part) return null
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <strong key={index} className="font-semibold text-[var(--text-primary)]">
+        <strong key={index} className="font-semibold text-(--text-primary)">
           {part.slice(2, -2)}
         </strong>
       )
     }
     if (part.startsWith('`') && part.endsWith('`')) {
       return (
-        <code key={index} className="px-1 py-0.5 rounded bg-orbit-surface3 text-[12px] text-orbit-accent-light">
+        <code key={index} className="px-1 py-0.5 rounded bg-orbit-surface3 text-xs text-status-brand font-medium">
           {part.slice(1, -1)}
         </code>
       )
@@ -35,7 +35,7 @@ function renderInline(text: string): ReactNode {
           href={link[2]}
           target="_blank"
           rel="noreferrer"
-          className="text-orbit-primary-light underline underline-offset-2 hover:text-orbit-primary"
+          className="text-status-brand underline underline-offset-2 hover:text-orbit-primary"
         >
           {link[1]}
         </a>
@@ -49,6 +49,15 @@ function MermaidBlock({ code }: { code: string }) {
   const rawId = useId()
   const hostRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
+  )
+
+  useEffect(() => {
+    const sync = () => setIsDark(document.documentElement.classList.contains('dark'))
+    window.addEventListener('orbit-theme-change', sync)
+    return () => window.removeEventListener('orbit-theme-change', sync)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -60,15 +69,29 @@ function MermaidBlock({ code }: { code: string }) {
           startOnLoad: false,
           securityLevel: 'strict',
           theme: 'base',
-          themeVariables: {
-            primaryColor: '#F42902',
-            primaryTextColor: '#111111',
-            primaryBorderColor: '#F42902',
-            lineColor: '#6b7280',
-            secondaryColor: '#83FD80',
-            tertiaryColor: '#f7f7f7',
-            fontFamily: 'inherit',
-          },
+          themeVariables: isDark
+            ? {
+                primaryColor: '#F42902',
+                primaryTextColor: '#F5F5F1',
+                primaryBorderColor: '#FF5A33',
+                lineColor: '#A3A39E',
+                secondaryColor: '#1D1D1B',
+                tertiaryColor: '#161615',
+                background: '#161615',
+                mainBkg: '#1D1D1B',
+                nodeBorder: '#3D3D38',
+                textColor: '#F5F5F1',
+                fontFamily: 'inherit',
+              }
+            : {
+                primaryColor: '#F42902',
+                primaryTextColor: '#141414',
+                primaryBorderColor: '#F42902',
+                lineColor: '#6b7280',
+                secondaryColor: '#83FD80',
+                tertiaryColor: '#f7f7f7',
+                fontFamily: 'inherit',
+              },
         })
         const { svg } = await mermaid.render(id, code)
         if (!cancelled && hostRef.current) hostRef.current.innerHTML = svg
@@ -80,18 +103,18 @@ function MermaidBlock({ code }: { code: string }) {
     return () => {
       cancelled = true
     }
-  }, [code, rawId])
+  }, [code, rawId, isDark])
 
   if (error) {
     return (
       <div className="my-2 rounded-lg border border-orbit-border bg-orbit-surface2 p-3">
-        <p className="text-[11px] text-[var(--text-muted)] mb-1">Mermaid 渲染失败，已回退代码：</p>
-        <pre className="text-xs overflow-x-auto text-[var(--text-secondary)]">{code}</pre>
+        <p className="text-[11px] text-(--text-muted) mb-1">Mermaid 渲染失败，已回退代码：</p>
+        <pre className="text-xs overflow-x-auto text-(--text-secondary)">{code}</pre>
       </div>
     )
   }
 
-  return <div ref={hostRef} className="my-3 overflow-x-auto rounded-lg border border-orbit-border bg-white p-3" />
+  return <div ref={hostRef} className="my-3 overflow-x-auto rounded-lg border border-orbit-border bg-orbit-surface p-3" />
 }
 
 interface Block {
@@ -203,17 +226,17 @@ export function MarkdownMessage({ content }: { content: string }) {
             const level = block.level || 3
             const cls =
               level <= 2
-                ? 'text-base font-semibold text-[var(--text-primary)] mt-3 mb-1'
+                ? 'text-base font-semibold text-(--text-primary) mt-3 mb-1'
                 : level === 3
-                  ? 'text-sm font-semibold text-[var(--text-primary)] mt-3 mb-1'
-                  : 'text-[13px] font-semibold text-[var(--text-secondary)] mt-2 mb-1'
+                  ? 'text-sm font-semibold text-(--text-primary) mt-3 mb-1'
+                  : 'text-[13px] font-semibold text-(--text-secondary) mt-2 mb-1'
             return <p key={index} className={cls}>{renderInline(block.text || '')}</p>
           }
           case 'list':
             return (
               <ul key={index} className="space-y-1">
                 {block.items?.map((item, j) => (
-                  <li key={j} className="ml-4 text-[var(--text-secondary)] list-disc marker:text-orbit-primary">
+                  <li key={j} className="ml-4 text-(--text-secondary) list-disc marker:text-orbit-primary">
                     {renderInline(item)}
                   </li>
                 ))}
@@ -223,7 +246,7 @@ export function MarkdownMessage({ content }: { content: string }) {
             return (
               <ol key={index} className="space-y-1">
                 {block.items?.map((item, j) => (
-                  <li key={j} className="ml-5 text-[var(--text-secondary)] list-decimal marker:text-orbit-primary">
+                  <li key={j} className="ml-5 text-(--text-secondary) list-decimal marker:text-orbit-primary">
                     {renderInline(item)}
                   </li>
                 ))}
@@ -237,7 +260,7 @@ export function MarkdownMessage({ content }: { content: string }) {
                   <thead>
                     <tr className="border-b border-orbit-border bg-orbit-surface2">
                       {rows[0]?.map((cell, j) => (
-                        <th key={j} className="px-3 py-2 text-left font-semibold text-[var(--text-secondary)]">
+                        <th key={j} className="px-3 py-2 text-left font-semibold text-(--text-secondary)">
                           {cell}
                         </th>
                       ))}
@@ -245,9 +268,9 @@ export function MarkdownMessage({ content }: { content: string }) {
                   </thead>
                   <tbody>
                     {rows.slice(1).map((row, j) => (
-                      <tr key={j} className="border-b border-orbit-border last:border-0 hover:bg-white/2">
+                      <tr key={j} className="border-b border-orbit-border last:border-0 hover:bg-(--hover-bg3)">
                         {row.map((cell, k) => (
-                          <td key={k} className="px-3 py-2 text-[var(--text-muted)]">{renderInline(cell)}</td>
+                          <td key={k} className="px-3 py-2 text-(--text-muted)">{renderInline(cell)}</td>
                         ))}
                       </tr>
                     ))}
@@ -260,7 +283,7 @@ export function MarkdownMessage({ content }: { content: string }) {
             return (
               <blockquote
                 key={index}
-                className="my-2 border-l-2 border-orbit-primary/60 bg-orbit-primary/5 px-3 py-2 rounded-r-lg text-[13px] text-[var(--text-muted)] whitespace-pre-line"
+                className="my-2 border-l-2 border-orbit-primary/60 bg-orbit-primary/5 px-3 py-2 rounded-r-lg text-[13px] text-(--text-muted) whitespace-pre-line"
               >
                 {renderInline(block.text || '')}
               </blockquote>
@@ -271,7 +294,7 @@ export function MarkdownMessage({ content }: { content: string }) {
             return (
               <pre
                 key={index}
-                className="my-2 overflow-x-auto rounded-lg border border-orbit-border bg-orbit-surface2 p-3 text-xs text-[var(--text-secondary)]"
+                className="my-2 overflow-x-auto rounded-lg border border-orbit-border bg-orbit-surface2 p-3 text-xs text-(--text-secondary)"
               >
                 <code>{block.text}</code>
               </pre>
@@ -280,7 +303,7 @@ export function MarkdownMessage({ content }: { content: string }) {
             return <div key={index} className="h-1" />
           default:
             return (
-              <p key={index} className="text-[var(--text-secondary)] leading-relaxed">
+              <p key={index} className="text-(--text-secondary) leading-relaxed">
                 {renderInline(block.text || '')}
               </p>
             )

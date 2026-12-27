@@ -40,12 +40,26 @@ export async function sessionRoutes(app: FastifyInstance) {
         title?: string; roomId?: number; anchorId?: number
         date?: string; startTime?: string; endTime?: string
       }
+      if (!body.roomId || !body.anchorId || !body.date) {
+        return reply.code(400).send({ success: false, message: '请选择直播间、主播并填写开播日期' })
+      }
       const { rows } = await withRlsContext(request, (client) =>
         client.query(
-          `INSERT INTO live_sessions (room_id, anchor_id, date, start_time, end_time, title, status, gmv, orders)
-           VALUES ($1, $2, $3::date, $4::time, $5::time, $6, 'scheduled', 0, 0)
+          `INSERT INTO live_sessions (room_id, anchor_id, date, start_time, end_time, title, status, gmv, orders, platform_code)
+           VALUES (
+             $1,
+             $2,
+             $3::date,
+             $4::time,
+             $5::time,
+             $6,
+             'scheduled',
+             0,
+             0,
+             COALESCE((SELECT platform_code FROM live_rooms WHERE id = $1 LIMIT 1), 'douyin')
+           )
            RETURNING *`,
-          [body.roomId, body.anchorId, body.date, body.startTime, body.endTime, body.title || ''],
+          [body.roomId, body.anchorId, body.date, body.startTime || null, body.endTime || null, body.title || ''],
         ),
       )
       return sendOk(reply, { session: rows[0] }, '场次创建成功')
@@ -53,6 +67,9 @@ export async function sessionRoutes(app: FastifyInstance) {
       request.log.warn({ err }, 'POST /sessions failed')
       if ((err as any)?.code === '23503') {
         return reply.code(400).send({ success: false, message: '房间或主播不存在' })
+      }
+      if ((err as any)?.code === '23505') {
+        return reply.code(409).send({ success: false, message: '同直播间同日期同时段已存在场次' })
       }
       return reply.code(500).send({ success: false, message: '创建失败' })
     }

@@ -57,17 +57,17 @@ function TracePanel({ items, streaming }: { items: string[]; streaming?: boolean
     <div className="mb-2">
       <button
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+        className="flex items-center gap-1.5 text-[11px] text-(--text-muted) hover:text-(--text-primary) transition-colors"
       >
         {open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-        <Wrench className={cn('w-3 h-3', streaming && 'animate-pulse text-orbit-primary-light')} />
+        <Wrench className={cn('w-3 h-3', streaming && 'animate-pulse text-status-brand')} />
         <span>{streaming ? `正在执行：${latest}` : `推理与工具轨迹 · ${items.length} 步`}</span>
       </button>
       {open && (
         <ol className="mt-2 ml-4 space-y-1 border-l border-orbit-border pl-3">
           {items.map((item, index) => (
-            <li key={`${index}-${item}`} className="flex items-start gap-2 text-[12px] text-[var(--text-muted)]">
-              <span className="mt-1 w-1.5 h-1.5 rounded-full bg-orbit-primary/70 flex-shrink-0" />
+            <li key={`${index}-${item}`} className="flex items-start gap-2 text-xs text-(--text-muted)">
+              <span className="mt-1 w-1.5 h-1.5 rounded-full bg-orbit-primary/70 shrink-0" />
               <span>{item}</span>
             </li>
           ))}
@@ -90,36 +90,36 @@ function ConversationItem({
 }) {
   return (
     <div className={cn(
-      'group relative w-full text-left px-4 py-3 transition-colors hover:bg-[var(--hover-bg)] border-b border-orbit-border/50 cursor-pointer',
+      'group relative w-full text-left px-4 py-3 transition-colors hover:bg-(--hover-bg) border-b border-orbit-border/50 cursor-pointer',
       isActive && 'bg-orbit-primary/10 border-l-2 border-l-orbit-primary'
     )} onClick={onSelect}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <MessageSquare className={cn(
-            'w-4 h-4 flex-shrink-0',
-            isActive ? 'text-orbit-primary-light' : 'text-[var(--text-primary)]'
+            'w-4 h-4 shrink-0',
+            isActive ? 'text-status-brand' : 'text-(--text-primary)'
           )} />
           <span className={cn(
             'text-sm truncate',
-            isActive ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)]'
+            isActive ? 'text-(--text-primary) font-semibold' : 'text-(--text-secondary)'
           )}>
             {conv.title}
           </span>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-[11px] text-[var(--text-primary)]">{conv.timestamp}</span>
-          {conv.unread && <span className="w-2 h-2 rounded-full bg-orbit-primary flex-shrink-0" />}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] text-(--text-primary)">{conv.timestamp}</span>
+          {conv.unread && <span className="w-2 h-2 rounded-full bg-orbit-primary shrink-0" />}
         </div>
       </div>
       {conv.ownerName && (
-        <p className="text-[11px] text-orbit-accent-light font-medium mt-1 truncate pl-6">
+        <p className="text-[11px] text-status-ai font-medium mt-1 truncate pl-6">
           @{conv.ownerName}
         </p>
       )}
-      <p className="text-[12px] text-[var(--text-muted)] mt-1 truncate pl-6">{conv.lastMessage}</p>
+      <p className="text-xs text-(--text-muted) mt-1 truncate pl-6">{conv.lastMessage}</p>
       <button
         onClick={(e) => { e.stopPropagation(); onDelete() }}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-orbit-danger/20 text-[var(--text-muted)] hover:text-status-danger transition-all"
+        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-orbit-danger/20 text-(--text-muted) hover:text-status-danger transition-all"
         title="删除会话"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -145,6 +145,7 @@ export function ChatPage() {
   const [workflows, setWorkflows] = useState<Array<{ key: string; name: string; description?: string }>>([])
   // 图片 / Excel 附件（图片以 data URL 直传，多模态模型可解析）
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
+  const [feedbackMap, setFeedbackMap] = useState<Record<string, 'up' | 'down'>>({})
   const fileInputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -703,23 +704,23 @@ export function ChatPage() {
 
   return (
     <div className="flex flex-1 min-h-0 h-full overflow-hidden bg-orbit-bg">
-      <div className="w-72 border-r border-orbit-border flex-shrink-0 hidden md:flex flex-col bg-orbit-surface h-full min-h-0">
-        <div className="h-14 border-b border-orbit-border px-4 flex items-center justify-between flex-shrink-0">
-          <h2 className="text-sm font-semibold text-[var(--text-secondary)]">历史会话</h2>
-          <button onClick={handleNewChat} className="p-1.5 rounded-lg hover:bg-[var(--hover-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+      <div className="w-72 border-r border-orbit-border shrink-0 hidden md:flex flex-col bg-orbit-surface h-full min-h-0">
+        <div className="h-14 border-b border-orbit-border px-4 flex items-center justify-between shrink-0">
+          <h2 className="text-sm font-semibold text-(--text-secondary)">历史会话</h2>
+          <button onClick={handleNewChat} className="p-1.5 rounded-lg hover:bg-(--hover-bg) text-(--text-muted) hover:text-(--text-primary) transition-colors">
             <Plus className="w-4 h-4" />
           </button>
         </div>
         <div className="px-4 py-3">
           <div className="flex items-center gap-2 h-8 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs">
-            <Search className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" />
-            <input placeholder="搜索会话..." className="flex-1 bg-transparent text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none" />
+            <Search className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
+            <input placeholder="搜索会话..." className="flex-1 bg-transparent text-(--text-secondary) placeholder:text-(--text-subtle) outline-none" />
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-xs text-(--text-muted)">
                 <div className="w-2 h-2 rounded-full bg-orbit-accent animate-pulse" />
                 加载中...
               </div>
@@ -730,13 +731,13 @@ export function ChatPage() {
                 <button
                   onClick={handleNewChat}
                   className={cn(
-                    'w-full text-left px-4 py-3 transition-colors hover:bg-[var(--hover-bg)] rounded-lg border-b border-orbit-border/50',
+                    'w-full text-left px-4 py-3 transition-colors hover:bg-(--hover-bg) rounded-lg border-b border-orbit-border/50',
                     !selectedConvId && 'bg-orbit-primary/10 border-l-2 border-l-orbit-primary rounded-none'
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <Plus className="w-4 h-4 text-orbit-primary-light" />
-                    <span className={cn('text-sm', !selectedConvId ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-secondary)]')}>
+                    <Plus className="w-4 h-4 text-status-brand" />
+                    <span className={cn('text-sm', !selectedConvId ? 'text-(--text-primary) font-semibold' : 'text-(--text-secondary)')}>
                       新对话
                     </span>
                   </div>
@@ -761,22 +762,22 @@ export function ChatPage() {
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 z-20 md:hidden" onClick={() => setShowConvList(false)} />
             <motion.div initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', damping: 25, stiffness: 300 }} className="fixed left-0 top-0 bottom-0 w-72 z-30 bg-orbit-surface border-r border-orbit-border md:hidden flex flex-col">
-              <div className="h-14 border-b border-orbit-border px-4 flex items-center justify-between flex-shrink-0">
-                <h2 className="text-sm font-semibold text-[var(--text-secondary)]">历史会话</h2>
-                <button onClick={() => setShowConvList(false)} className="p-1.5 rounded-lg hover:bg-[var(--hover-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+              <div className="h-14 border-b border-orbit-border px-4 flex items-center justify-between shrink-0">
+                <h2 className="text-sm font-semibold text-(--text-secondary)">历史会话</h2>
+                <button onClick={() => setShowConvList(false)} className="p-1.5 rounded-lg hover:bg-(--hover-bg) text-(--text-muted) hover:text-(--text-primary) transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="px-4 py-3">
                 <div className="flex items-center gap-2 h-8 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs">
-                  <Search className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0" />
-                  <input placeholder="搜索会话..." className="flex-1 bg-transparent text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none" />
+                  <Search className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
+                  <input placeholder="搜索会话..." className="flex-1 bg-transparent text-(--text-secondary) placeholder:text-(--text-subtle) outline-none" />
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto">
                 <div className="px-2 py-1">
-                  <button onClick={handleNewChat} className="w-full text-left px-4 py-3 transition-colors hover:bg-[var(--hover-bg)] rounded-lg text-sm text-[var(--text-secondary)] flex items-center gap-2">
-                    <Plus className="w-4 h-4 text-orbit-primary-light" />
+                  <button onClick={handleNewChat} className="w-full text-left px-4 py-3 transition-colors hover:bg-(--hover-bg) rounded-lg text-sm text-(--text-secondary) flex items-center gap-2">
+                    <Plus className="w-4 h-4 text-status-brand" />
                     新对话
                   </button>
                 </div>
@@ -796,24 +797,24 @@ export function ChatPage() {
       </AnimatePresence>
 
       <div className="flex-1 min-h-0 flex flex-col min-w-0 h-full overflow-hidden">
-        <div className="h-14 border-b border-orbit-border px-4 flex items-center gap-3 bg-orbit-surface/60 backdrop-blur-xl flex-shrink-0">
-          <button onClick={() => setShowConvList(true)} className="md:hidden p-1.5 rounded-lg hover:bg-[var(--hover-bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+        <div className="h-14 border-b border-orbit-border px-4 flex items-center gap-3 bg-orbit-surface/60 backdrop-blur-xl shrink-0">
+          <button onClick={() => setShowConvList(true)} className="md:hidden p-1.5 rounded-lg hover:bg-(--hover-bg) text-(--text-muted) hover:text-(--text-primary) transition-colors">
             <Menu className="w-4 h-4" />
           </button>
 
-          <div className="w-7 h-7 rounded-lg bg-orbit-primary/15 flex items-center justify-center flex-shrink-0">
-            <Sparkles className="w-4 h-4 text-orbit-primary-light" />
+          <div className="w-7 h-7 rounded-lg bg-orbit-primary/15 flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4 text-status-brand" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--text-secondary)] truncate">{currentConvName}</p>
-            <p className="text-[11px] text-[var(--text-muted)] hidden sm:block">leyova 直播电商 AI 运营助手</p>
+            <p className="text-sm font-semibold text-(--text-secondary) truncate">{currentConvName}</p>
+            <p className="text-[11px] text-(--text-muted) hidden sm:block">leyova 直播电商 AI 运营助手</p>
           </div>
-          <div className="ml-auto flex items-center gap-2 flex-shrink-0">
+          <div className="ml-auto flex items-center gap-2 shrink-0">
             {lastRunId && (
               <Link
                 to={`/ai-ops/runs/${lastRunId}`}
                 title="查看本次 Run 时间线"
-                className="flex items-center gap-1 text-xs px-2 py-1.5 rounded-lg border transition-colors bg-orbit-surface2 border-orbit-border text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="flex items-center gap-1 text-xs px-2 py-1.5 rounded-lg border transition-colors bg-orbit-surface2 border-orbit-border text-(--text-muted) hover:text-(--text-primary)"
               >
                 <Activity className="w-3.5 h-3.5" />
                 <span className="hidden lg:inline">Run 详情</span>
@@ -821,7 +822,7 @@ export function ChatPage() {
             )}
             {/* 旧版日报/巡检弹窗入口已移除（数据接口保留，不在对话页重复暴露） */}
             <div className="relative">
-              <button onClick={() => setShowModelPicker(o => !o)} className="hidden flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-orbit-surface2 px-2.5 py-1.5 rounded-lg border border-orbit-border transition-colors">
+              <button onClick={() => setShowModelPicker(o => !o)} className="hidden flex items-center gap-1.5 text-xs text-(--text-muted) hover:text-(--text-primary) bg-orbit-surface2 px-2.5 py-1.5 rounded-lg border border-orbit-border transition-colors">
                 <div className="w-1.5 h-1.5 rounded-full bg-orbit-accent animate-pulse" />
                 <span className="hidden sm:inline">{model || '模型未配置'}</span>
                 <span className="sm:hidden">Model</span>
@@ -836,7 +837,7 @@ export function ChatPage() {
                         <button
                           key={m.id}
                           onClick={() => { setModel(m.id); setShowModelPicker(false) }}
-                          className={cn('w-full text-left px-4 py-2.5 text-xs transition-colors hover:bg-[var(--hover-bg)]', m.id === model ? 'text-orbit-primary-light font-medium' : 'text-[var(--text-muted)]')}
+                          className={cn('w-full text-left px-4 py-2.5 text-xs transition-colors hover:bg-(--hover-bg)', m.id === model ? 'text-status-brand font-medium' : 'text-(--text-muted)')}
                         >
                           {m.label || m.id}
                         </button>
@@ -853,16 +854,16 @@ export function ChatPage() {
           {messages.length === 0 && (
             <div className="flex flex-col items-center py-10 text-center">
               <div className="w-16 h-16 rounded-2xl bg-orbit-primary/10 flex items-center justify-center mb-4">
-                <Sparkles className="w-8 h-8 text-orbit-primary-light" />
+                <Sparkles className="w-8 h-8 text-status-brand" />
               </div>
-              <h2 className="text-xl font-semibold text-[var(--text-secondary)] mb-2">leyova 直播电商 AI 运营助手</h2>
-              <p className="text-sm text-[var(--text-muted)] mb-8 max-w-md">您可以向我询问关于直播电商运营数据的任何问题，我将为您提供智能分析</p>
+              <h2 className="text-xl font-semibold text-(--text-secondary) mb-2">leyova 直播电商 AI 运营助手</h2>
+              <p className="text-sm text-(--text-muted) mb-8 max-w-md">您可以向我询问关于直播电商运营数据的任何问题，我将为您提供智能分析</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
                 {suggestions.map((suggestion, i) => (
                   <button
                     key={i}
                     onClick={() => handleSend(suggestion)}
-                    className="text-left text-sm text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border rounded-xl px-4 py-3 hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] transition-colors"
+                    className="text-left text-sm text-(--text-muted) bg-orbit-surface2 border border-orbit-border rounded-xl px-4 py-3 hover:bg-(--hover-bg) hover:text-(--text-primary) transition-colors"
                   >
                     {suggestion}
                   </button>
@@ -870,14 +871,14 @@ export function ChatPage() {
               </div>
               {workflows.length > 0 && (
                 <div className="mt-6 max-w-2xl">
-                  <p className="text-xs text-[var(--text-subtle)] mb-2">一键闭环工作流</p>
+                  <p className="text-xs text-(--text-subtle) mb-2">一键闭环工作流</p>
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {workflows.map((wf) => (
                       <button
                         key={wf.key}
                         onClick={() => void handleRunWorkflow(wf.key, wf.name)}
                         disabled={isTyping}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-orbit-primary/35 bg-orbit-primary/10 px-3.5 py-2 text-xs font-medium text-orbit-primary-light hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-orbit-primary/35 bg-orbit-primary/10 px-3.5 py-2 text-xs font-medium text-status-brand hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
                       >
                         <Play className="w-3.5 h-3.5" />
                         {wf.name}
@@ -900,11 +901,11 @@ export function ChatPage() {
             return (
               <motion.div key={msg.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('flex gap-3', msg.role === 'user' && 'flex-row-reverse')}>
                 {msg.role === 'assistant' ? (
-                  <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+                  <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles className="w-4 h-4 text-(--text-primary)" />
                   </div>
                 ) : (
-                  <Avatar initials="我" size="sm" className="mt-0.5 flex-shrink-0" />
+                  <Avatar initials="我" size="sm" className="mt-0.5 shrink-0" />
                 )}
 
                 <div className={cn('max-w-2xl min-w-0', msg.role === 'user' && 'items-end flex flex-col')}>
@@ -950,16 +951,16 @@ export function ChatPage() {
                   </div>
 
                   <div className={cn('flex items-center gap-2 mt-1.5', msg.role === 'user' && 'flex-row-reverse')}>
-                    <span className="text-[11px] text-[var(--text-primary)]">{msg.timestamp === '__streaming__' ? '生成中…' : msg.timestamp}</span>
+                    <span className="text-[11px] text-(--text-primary)">{msg.timestamp === '__streaming__' ? '生成中…' : msg.timestamp}</span>
 
                     {msg.role === 'assistant' && variants.length > 1 && (
-                      <div className="flex items-center gap-0.5 text-[11px] text-[var(--text-muted)]">
+                      <div className="flex items-center gap-0.5 text-[11px] text-(--text-muted)">
                         <button
                           onClick={() => setMessages(prev => prev.map(item => item.id === msg.id
                             ? { ...item, activeVariant: Math.max(0, activeVariant - 1) }
                             : item))}
                           disabled={activeVariant === 0}
-                          className="p-0.5 rounded hover:text-[var(--text-primary)] disabled:opacity-30"
+                          className="p-0.5 rounded hover:text-(--text-primary) disabled:opacity-30"
                           title="上一条分支"
                         >
                           <ChevronLeft className="w-3 h-3" />
@@ -973,7 +974,7 @@ export function ChatPage() {
                             ? { ...item, activeVariant: Math.min(variants.length - 1, activeVariant + 1) }
                             : item))}
                           disabled={activeVariant === variants.length - 1}
-                          className="p-0.5 rounded hover:text-[var(--text-primary)] disabled:opacity-30"
+                          className="p-0.5 rounded hover:text-(--text-primary) disabled:opacity-30"
                           title="下一条分支"
                         >
                           <ChevronRight className="w-3 h-3" />
@@ -985,21 +986,47 @@ export function ChatPage() {
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => { navigator.clipboard?.writeText(shown.content).catch(() => toast.error('复制失败，请稍后重试')) }}
-                          className="p-1 text-[var(--text-primary)] hover:text-[var(--text-muted)] transition-colors rounded"
+                          className="p-1 text-(--text-primary) hover:text-(--text-muted) transition-colors rounded"
                           title="复制"
                         >
                           <Copy className="w-3 h-3" />
                         </button>
-                        <button className="p-1 text-[var(--text-primary)] hover:text-[var(--text-muted)] transition-colors rounded" title="有帮助">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedbackMap(prev => ({ ...prev, [msg.id]: 'up' }))
+                            toast.success('已收到正面反馈')
+                          }}
+                          className={cn(
+                            'p-1 transition-colors rounded',
+                            feedbackMap[msg.id] === 'up'
+                              ? 'text-status-success bg-orbit-success/10'
+                              : 'text-(--text-primary) hover:text-(--text-muted)'
+                          )}
+                          title="有帮助"
+                        >
                           <ThumbsUp className="w-3 h-3" />
                         </button>
-                        <button className="p-1 text-[var(--text-primary)] hover:text-[var(--text-muted)] transition-colors rounded" title="无帮助">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedbackMap(prev => ({ ...prev, [msg.id]: 'down' }))
+                            toast.info('已记录反馈，将持续改进回答质量')
+                          }}
+                          className={cn(
+                            'p-1 transition-colors rounded',
+                            feedbackMap[msg.id] === 'down'
+                              ? 'text-status-danger bg-orbit-danger/10'
+                              : 'text-(--text-primary) hover:text-(--text-muted)'
+                          )}
+                          title="无帮助"
+                        >
                           <ThumbsDown className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => handleRegenerate(msg)}
                           disabled={isTyping || streaming}
-                          className="p-1 text-[var(--text-primary)] hover:text-[var(--text-muted)] transition-colors rounded disabled:opacity-30"
+                          className="p-1 text-(--text-primary) hover:text-(--text-muted) transition-colors rounded disabled:opacity-30"
                           title="重新生成（生成新分支）"
                         >
                           <RefreshCw className="w-3 h-3" />
@@ -1008,7 +1035,7 @@ export function ChatPage() {
                           <button
                             onClick={() => void handleReplayRun(msg.runId!)}
                             disabled={isTyping || streaming}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-orbit-primary-light hover:underline disabled:opacity-30"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-status-brand hover:underline disabled:opacity-30"
                             title="从 Checkpoint 断点重放"
                           >
                             <RotateCcw className="w-3 h-3" />
@@ -1025,11 +1052,11 @@ export function ChatPage() {
 
           {activeTools.length > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+              <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-(--text-primary)" />
               </div>
-              <div className="flex items-center gap-2 bg-orbit-surface2 border border-orbit-border rounded-2xl rounded-tl-sm px-4 py-2.5 text-xs text-[var(--text-muted)]">
-                <Wrench className="w-3.5 h-3.5 text-orbit-primary-light animate-pulse" />
+              <div className="flex items-center gap-2 bg-orbit-surface2 border border-orbit-border rounded-2xl rounded-tl-sm px-4 py-2.5 text-xs text-(--text-muted)">
+                <Wrench className="w-3.5 h-3.5 text-status-brand animate-pulse" />
                 <span className="max-w-md truncate">正在执行：{activeTools[activeTools.length - 1]}</span>
               </div>
             </motion.div>
@@ -1037,8 +1064,8 @@ export function ChatPage() {
 
           {isTyping && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-              <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-4 h-4 text-[var(--text-primary)]" />
+              <div className="w-8 h-8 rounded-lg bg-orbit-primary flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-(--text-primary)" />
               </div>
               <div className="bg-orbit-surface2 border border-orbit-border rounded-2xl rounded-tl-sm px-4 py-3">
                 <TypingIndicator />
@@ -1048,23 +1075,23 @@ export function ChatPage() {
           <div ref={bottomRef} />
         </div>
 
-        <div className="border-t border-orbit-border p-4 bg-orbit-surface/60 backdrop-blur-xl flex-shrink-0">
+        <div className="border-t border-orbit-border p-4 bg-orbit-surface/60 backdrop-blur-xl shrink-0">
           {attachments.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-2">
               {attachments.map((attachment, index) => (
                 <span
                   key={`${attachment.name}-${index}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1.5 text-[11px] text-[var(--text-muted)]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1.5 text-[11px] text-(--text-muted)"
                 >
                   {attachment.mimeType.startsWith('image/') ? (
-                    <ImageIcon className="w-3.5 h-3.5 text-orbit-primary-light" />
+                    <ImageIcon className="w-3.5 h-3.5 text-status-brand" />
                   ) : (
                     <FileSpreadsheet className="w-3.5 h-3.5 text-status-success" />
                   )}
                   <span className="max-w-40 truncate">{attachment.name}</span>
                   <button
                     onClick={() => setAttachments(prev => prev.filter((_, i) => i !== index))}
-                    className="text-[var(--text-subtle)] hover:text-status-danger"
+                    className="text-(--text-subtle) hover:text-status-danger"
                     title="移除附件"
                   >
                     <X className="w-3 h-3" />
@@ -1087,7 +1114,7 @@ export function ChatPage() {
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors mb-0.5"
+              className="text-(--text-muted) hover:text-(--text-primary) transition-colors mb-0.5"
               title="上传图片或 Excel 表格"
             >
               <Paperclip className="w-4 h-4" />
@@ -1103,25 +1130,25 @@ export function ChatPage() {
               }}
               placeholder="输入您的问题，如：本场 GMV 是多少？"
               rows={1}
-              className="flex-1 bg-transparent text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none resize-none leading-relaxed max-h-32 overflow-y-auto"
+              className="flex-1 bg-transparent text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none resize-none leading-relaxed max-h-32 overflow-y-auto"
               style={{ minHeight: '20px' }}
             />
             <button
               onClick={() => handleSend()}
               disabled={(!input.trim() && attachments.length === 0) || isTyping}
               className={cn(
-                'p-2 rounded-xl transition-all flex-shrink-0',
+                'p-2 rounded-xl transition-all shrink-0',
                 (input.trim() || attachments.length > 0) && !isTyping
                   ? 'bg-orbit-primary text-white hover:bg-orbit-primary-light shadow-sm shadow-orbit-primary/30'
-                  : 'bg-orbit-surface3 text-[var(--text-primary)]'
+                  : 'bg-orbit-surface3 text-(--text-primary)'
               )}
             >
               <Send className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-[11px] text-[var(--text-primary)] text-center mt-2 hidden sm:block">
-            按 <kbd className="px-1 py-0.5 bg-orbit-surface3 rounded text-[var(--text-muted)] text-[10px]">Enter</kbd> 发送，{' '}
-            <kbd className="px-1 py-0.5 bg-orbit-surface3 rounded text-[var(--text-muted)] text-[10px]">Shift+Enter</kbd> 换行
+          <p className="text-[11px] text-(--text-primary) text-center mt-2 hidden sm:block">
+            按 <kbd className="px-1 py-0.5 bg-orbit-surface3 rounded text-(--text-muted) text-[10px]">Enter</kbd> 发送，{' '}
+            <kbd className="px-1 py-0.5 bg-orbit-surface3 rounded text-(--text-muted) text-[10px]">Shift+Enter</kbd> 换行
           </p>
         </div>
 

@@ -3,6 +3,7 @@ import { api } from '@/services/api'
 import { motion } from 'framer-motion'
 import { Target, Calendar, AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { GaugeRing } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/utils/cn'
 
@@ -39,7 +40,7 @@ const statusConfig: Record<string, { variant: 'success' | 'primary' | 'danger'; 
 }
 
 const categoryColors: Record<string, string> = {
-  '营收': 'bg-orbit-primary/15 text-orbit-primary-light',
+  '营收': 'bg-orbit-primary/15 text-status-brand',
   '效率': 'bg-orbit-warning/15 text-status-warning',
   '增长': 'bg-orbit-success/15 text-status-success',
   '流量': 'bg-orbit-accent/15 text-status-ai',
@@ -75,13 +76,13 @@ export function GoalTrackingPage() {
   )
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">目标达成</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">目标完成情况跟踪</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">目标达成</h1>
+            <p className="text-(--text-muted) text-sm mt-1">目标完成情况跟踪</p>
           </div>
           {/* Time range selector */}
           <div className="flex items-center gap-1.5 bg-orbit-surface rounded-lg border border-orbit-border p-1">
@@ -92,8 +93,8 @@ export function GoalTrackingPage() {
                 className={cn(
                   'px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5',
                   timeRange === t.value
-                    ? 'bg-orbit-primary/15 text-orbit-primary-light'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'bg-orbit-primary/15 text-status-brand'
+                    : 'text-(--text-muted) hover:text-(--text-primary)'
                 )}
               >
                 <Calendar className="w-3 h-3" />
@@ -112,11 +113,14 @@ export function GoalTrackingPage() {
       >
         <Card>
           <CardBody>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <p className="text-xs text-[var(--text-muted)] font-medium">综合目标达成进度</p>
-                <p className="text-lg font-bold text-[var(--text-primary)]">{overallProgress}%</p>
-              </div>
+            <div className="flex items-center gap-6 mb-3">
+              <GaugeRing value={overallProgress} label="综合达成" sublabel={`${overallProgress}%`} size={112} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <p className="text-xs text-(--text-muted) font-medium">综合目标达成进度</p>
+                    <p className="text-lg font-bold text-(--text-primary)">{overallProgress}%</p>
+                  </div>
               <div className={cn(
                 'px-3 py-1.5 rounded-lg text-xs font-medium',
                 overallProgress >= 80 ? 'bg-orbit-success/10 text-status-success' :
@@ -139,10 +143,12 @@ export function GoalTrackingPage() {
                 )}
               />
             </div>
-            <p className="text-xs text-[var(--text-primary)] mt-2">
-              已完成 {goals.filter((g) => g.status === 'achieved').length} 个目标，
-              {goals.filter((g) => g.status === 'behind').length} 个滞后
-            </p>
+                <p className="text-xs text-(--text-primary) mt-2">
+                  已完成 {goals.filter((g) => g.status === 'achieved').length} 个目标，
+                  {goals.filter((g) => g.status === 'behind').length} 个滞后
+                </p>
+              </div>
+            </div>
           </CardBody>
         </Card>
       </motion.div>
@@ -165,12 +171,12 @@ export function GoalTrackingPage() {
                   {/* Header */}
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className={cn('p-2 rounded-lg', categoryColors[goal.category] || 'bg-orbit-surface2 text-[var(--text-muted)]')}>
+                      <div className={cn('p-2 rounded-lg', categoryColors[goal.category] || 'bg-orbit-surface2 text-(--text-muted)')}>
                         <Target className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-[var(--text-secondary)]">{goal.name}</h3>
-                        <p className="text-[10px] text-[var(--text-primary)]">{goal.category}</p>
+                        <h3 className="text-sm font-semibold text-(--text-secondary)">{goal.name}</h3>
+                        <p className="text-[10px] text-(--text-primary)">{goal.category}</p>
                       </div>
                     </div>
                     <Badge variant={status.variant} dot>
@@ -183,10 +189,10 @@ export function GoalTrackingPage() {
 
                   {/* Values */}
                   <div className="flex items-baseline gap-1 mb-1">
-                    <span className="text-2xl font-bold text-[var(--text-primary)]">
+                    <span className="text-2xl font-bold text-(--text-primary)">
                       {goal.current.toLocaleString()}
                     </span>
-                    <span className="text-xs text-[var(--text-muted)]">/ {goal.target.toLocaleString()} {goal.unit}</span>
+                    <span className="text-xs text-(--text-muted)">/ {goal.target.toLocaleString()} {goal.unit}</span>
                   </div>
 
                   {/* Progress bar */}
@@ -240,7 +246,7 @@ export function GoalTrackingPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-orbit-border text-[var(--text-muted)] text-xs">
+                  <tr className="border-b border-orbit-border text-(--text-muted) text-xs">
                     <th className="text-left py-3 px-5 font-medium">目标名称</th>
                     <th className="text-right py-3 px-5 font-medium">目标值</th>
                     <th className="text-right py-3 px-5 font-medium">当前值</th>
@@ -256,7 +262,7 @@ export function GoalTrackingPage() {
                       <tr
                         key={goal.id}
                         className={cn(
-                          'border-b border-orbit-border transition-colors hover:bg-white/[0.02]',
+                          'border-b border-orbit-border transition-colors hover:bg-(--hover-bg3)',
                           i === goals.length - 1 && 'border-b-0'
                         )}
                       >
@@ -266,15 +272,15 @@ export function GoalTrackingPage() {
                               <Target className="w-3 h-3" />
                             </div>
                             <div>
-                              <p className="text-sm font-medium text-[var(--text-secondary)]">{goal.name}</p>
-                              <p className="text-[10px] text-[var(--text-primary)]">{goal.category}</p>
+                              <p className="text-sm font-medium text-(--text-secondary)">{goal.name}</p>
+                              <p className="text-[10px] text-(--text-primary)">{goal.category}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-5 text-right text-[var(--text-secondary)] font-medium">
+                        <td className="py-3.5 px-5 text-right text-(--text-secondary) font-medium">
                           {goal.target.toLocaleString()} {goal.unit}
                         </td>
-                        <td className="py-3.5 px-5 text-right text-[var(--text-secondary)] font-medium">
+                        <td className="py-3.5 px-5 text-right text-(--text-secondary) font-medium">
                           {goal.current.toLocaleString()} {goal.unit}
                         </td>
                         <td className="py-3.5 px-5 text-center">

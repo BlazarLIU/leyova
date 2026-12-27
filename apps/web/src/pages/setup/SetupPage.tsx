@@ -271,7 +271,7 @@ export function SetupPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text-secondary)]">
+      <div className="flex min-h-screen items-center justify-center bg-orbit-bg text-(--text-secondary)">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> 正在检测系统状态
       </div>
     )
@@ -279,11 +279,11 @@ export function SetupPage() {
 
   if (status?.initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-orbit-bg p-6">
+        <div className="w-full max-w-md rounded-2xl border border-orbit-border bg-orbit-surface p-8 text-center">
           <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-orbit-primary" />
-          <h1 className="text-xl font-semibold text-[var(--text-primary)]">系统已完成初始化</h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">安装入口已永久关闭。</p>
+          <h1 className="text-xl font-semibold text-(--text-primary)">系统已完成初始化</h1>
+          <p className="mt-2 text-sm text-(--text-secondary)">安装入口已永久关闭。</p>
           <Button className="mt-6 w-full" onClick={() => navigate('/sign-in')}>
             前往登录
           </Button>
@@ -293,12 +293,12 @@ export function SetupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-6">
-      <div className="w-full max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8">
+    <div className="flex min-h-screen items-center justify-center bg-orbit-bg p-6">
+      <div className="w-full max-w-3xl rounded-2xl border border-orbit-border bg-orbit-surface p-8">
         <div className="mb-6">
-          <p className="text-xs uppercase tracking-widest text-[var(--text-tertiary)]">Leyova Setup</p>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--text-primary)]">初始化你的运营系统</h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+          <p className="text-xs uppercase tracking-widest text-(--text-tertiary)">Leyova Setup</p>
+          <h1 className="mt-1 text-2xl font-semibold text-(--text-primary)">初始化你的运营系统</h1>
+          <p className="mt-2 text-sm text-(--text-secondary)">
             安装凭证可在服务端启动日志中找到；已有部署请直接登录。
           </p>
         </div>
@@ -312,7 +312,7 @@ export function SetupPage() {
                   ? 'border-orbit-primary text-orbit-primary'
                   : index < step
                     ? 'border-emerald-500/40 text-emerald-600'
-                    : 'border-[var(--border)] text-[var(--text-tertiary)]'
+                    : 'border-orbit-border text-(--text-tertiary)'
               }`}
             >
               {index < step ? <Check className="h-3 w-3" /> : <span>{index + 1}</span>}
@@ -339,11 +339,11 @@ export function SetupPage() {
                 autoComplete="off"
               />
             </div>
-            <p className="text-xs text-[var(--text-tertiary)]">
+            <p className="text-xs text-(--text-tertiary)">
               凭证 24 小时有效、单次初始化后失效。生产环境可通过 LEYOVA_SETUP_TOKEN 预先指定。
             </p>
             <div>
-              <p className="mb-2 text-sm font-medium text-[var(--text-primary)]">配置方式</p>
+              <p className="mb-2 text-sm font-medium text-(--text-primary)">配置方式</p>
               <div className="grid gap-3 md:grid-cols-2">
                 {[
                   { key: 'manual' as const, title: '手动配置', desc: '自己选择模块与平台，适合已明确业务边界的团队' },
@@ -356,11 +356,11 @@ export function SetupPage() {
                     className={`rounded-xl border p-4 text-left transition ${
                       mode === item.key
                         ? 'border-orbit-primary bg-orbit-primary/5'
-                        : 'border-[var(--border)] hover:border-orbit-primary/40'
+                        : 'border-orbit-border hover:border-orbit-primary/40'
                     }`}
                   >
-                    <p className="text-sm font-medium text-[var(--text-primary)]">{item.title}</p>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.desc}</p>
+                    <p className="text-sm font-medium text-(--text-primary)">{item.title}</p>
+                    <p className="mt-1 text-xs text-(--text-secondary)">{item.desc}</p>
                   </button>
                 ))}
               </div>
@@ -455,16 +455,16 @@ export function SetupPage() {
             {mode === 'ai' && (
               <div className="space-y-4 rounded-xl border border-orbit-primary/30 bg-orbit-primary/5 p-4">
                 <div>
-                  <p className="text-sm font-medium text-[var(--text-primary)]">AI 业务画像</p>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="text-sm font-medium text-(--text-primary)">AI 业务画像</p>
+                  <p className="mt-1 text-xs text-(--text-secondary)">
                     回答后生成可解释的模块与平台方案；推荐结果仍可手动调整。
                   </p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
-                  <label className="text-sm text-[var(--text-secondary)]">
+                  <label className="text-sm text-(--text-secondary)">
                     主体类型
                     <select
-                      className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={entityType}
                       onChange={(e) => setEntityType(e.target.value)}
                     >
@@ -474,10 +474,10 @@ export function SetupPage() {
                       <option value="individual">个人/小团队</option>
                     </select>
                   </label>
-                  <label className="text-sm text-[var(--text-secondary)]">
+                  <label className="text-sm text-(--text-secondary)">
                     主要渠道
                     <select
-                      className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={channel}
                       onChange={(e) => setChannel(e.target.value)}
                     >
@@ -486,20 +486,20 @@ export function SetupPage() {
                       <option value="both">直播 + 短视频</option>
                     </select>
                   </label>
-                  <label className="text-sm text-[var(--text-secondary)]">
+                  <label className="text-sm text-(--text-secondary)">
                     团队人数
                     <input
                       type="number"
                       min={1}
-                      className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={teamSize}
                       onChange={(e) => setTeamSize(Number(e.target.value) || 1)}
                     />
                   </label>
-                  <label className="text-sm text-[var(--text-secondary)]">
+                  <label className="text-sm text-(--text-secondary)">
                     目标 GMV 区间
                     <select
-                      className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={targetGmvBand}
                       onChange={(e) => setTargetGmvBand(e.target.value)}
                     >
@@ -509,23 +509,23 @@ export function SetupPage() {
                       <option value="above_3000w">3000 万以上</option>
                     </select>
                   </label>
-                  <label className="text-sm text-[var(--text-secondary)]">
+                  <label className="text-sm text-(--text-secondary)">
                     主营品类（可选）
                     <input
-                      className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       placeholder="例如：女装、食品、美妆"
                     />
                   </label>
-                  <label className="flex items-center gap-2 self-end text-sm text-[var(--text-secondary)]">
+                  <label className="flex items-center gap-2 self-end text-sm text-(--text-secondary)">
                     <input type="checkbox" checked={crossBorder} onChange={(e) => setCrossBorder(e.target.checked)} />
                     涉及跨境业务
                   </label>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm text-[var(--text-secondary)]">当前痛点</p>
+                  <p className="mb-2 text-sm text-(--text-secondary)">当前痛点</p>
                   <div className="flex flex-wrap gap-3">
                     {[
                       ['low_traffic', '流量不足'],
@@ -537,7 +537,7 @@ export function SetupPage() {
                       ['staff', '人效/排班'],
                       ['compliance', '合规风险'],
                     ].map(([key, label]) => (
-                      <label key={key} className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                      <label key={key} className="flex items-center gap-2 text-sm text-(--text-secondary)">
                         <input
                           type="checkbox"
                           checked={painPoints.includes(key)}
@@ -558,31 +558,31 @@ export function SetupPage() {
                 </Button>
 
                 {narrative && (
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+                  <div className="rounded-lg border border-orbit-border bg-orbit-surface px-4 py-3 text-sm text-(--text-secondary)">
                     {narrative}
                   </div>
                 )}
 
-                <details className="rounded-lg border border-[var(--border)] p-3">
-                  <summary className="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+                <details className="rounded-lg border border-orbit-border p-3">
+                  <summary className="cursor-pointer text-sm font-medium text-(--text-primary)">
                     配置大模型（可选）
                   </summary>
                   <div className="mt-3 grid gap-3 md:grid-cols-3">
                     <input
-                      className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={modelBaseUrl}
                       onChange={(e) => setModelBaseUrl(e.target.value)}
                       placeholder="Base URL（如 https://api.example.com/v1）"
                     />
                     <input
-                      className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={modelName}
                       onChange={(e) => setModelName(e.target.value)}
                       placeholder="模型 ID"
                     />
                     <input
                       type="password"
-                      className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                      className="rounded-md border border-orbit-border bg-orbit-surface px-3 py-2 text-sm"
                       value={modelApiKey}
                       onChange={(e) => setModelApiKey(e.target.value)}
                       placeholder="API Key"
@@ -592,9 +592,9 @@ export function SetupPage() {
                   <div className="mt-3 flex items-center gap-3">
                     <Button variant="outline" onClick={testModel}>测试连接</Button>
                     <Button variant="outline" onClick={saveModel}>保存配置</Button>
-                    {modelTest && <span className="text-xs text-[var(--text-secondary)]">{modelTest}</span>}
+                    {modelTest && <span className="text-xs text-(--text-secondary)">{modelTest}</span>}
                   </div>
-                  <p className="mt-2 text-xs text-[var(--text-tertiary)]">
+                  <p className="mt-2 text-xs text-(--text-tertiary)">
                     兼容 OpenAI 协议的第三方或自建模型服务；密钥加密存储，不回显，也可在登录后进入「系统配置与 AI」再行配置。
                   </p>
                 </details>
@@ -602,13 +602,13 @@ export function SetupPage() {
             )}
 
             <div>
-              <p className="mb-2 text-sm font-medium text-[var(--text-primary)]">启用业务模块</p>
-              <div className="grid max-h-56 grid-cols-2 gap-2 overflow-auto rounded-lg border border-[var(--border)] p-3 md:grid-cols-3">
+              <p className="mb-2 text-sm font-medium text-(--text-primary)">启用业务模块</p>
+              <div className="grid max-h-56 grid-cols-2 gap-2 overflow-auto rounded-lg border border-orbit-border p-3 md:grid-cols-3">
                 {optionalModules.length === 0 && (
-                  <p className="col-span-full text-xs text-[var(--text-tertiary)]">暂无可选模块</p>
+                  <p className="col-span-full text-xs text-(--text-tertiary)">暂无可选模块</p>
                 )}
                 {optionalModules.map((m) => (
-                  <label key={m.code} className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                  <label key={m.code} className="flex items-center gap-2 text-sm text-(--text-secondary)">
                     <input
                       type="checkbox"
                       checked={selectedModules.includes(m.code)}
@@ -622,16 +622,16 @@ export function SetupPage() {
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-[var(--text-tertiary)]">
+              <p className="mt-2 text-xs text-(--text-tertiary)">
                 系统必需模块已默认启用；关闭模块只隐藏入口，不影响事实数据入库。
               </p>
             </div>
 
             <div>
-              <p className="mb-2 text-sm font-medium text-[var(--text-primary)]">启用平台</p>
+              <p className="mb-2 text-sm font-medium text-(--text-primary)">启用平台</p>
               <div className="flex flex-wrap gap-3">
                 {platforms.map((p) => (
-                  <label key={p.platform_code} className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                  <label key={p.platform_code} className="flex items-center gap-2 text-sm text-(--text-secondary)">
                     <input
                       type="checkbox"
                       checked={selectedPlatforms.includes(p.platform_code)}
@@ -649,16 +649,16 @@ export function SetupPage() {
               </div>
             </div>
 
-            <details className="rounded-lg border border-[var(--border)] p-3">
+            <details className="rounded-lg border border-orbit-border p-3">
               <summary
-                className="cursor-pointer text-sm font-medium text-[var(--text-primary)]"
+                className="cursor-pointer text-sm font-medium text-(--text-primary)"
                 onClick={() => {
                   if (!aiSvcStatus && token.trim().length >= 8) void checkAiServices()
                 }}
               >
                 检测与可选非 Docker 部署外部 AI 引擎（OpenViking 记忆 / WeKnora 知识库）
               </summary>
-              <div className="mt-3 space-y-3 text-xs text-[var(--text-secondary)]">
+              <div className="mt-3 space-y-3 text-xs text-(--text-secondary)">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" size="sm" disabled={aiSvcLoading} onClick={checkAiServices}>
                     {aiSvcLoading ? '检测中…' : '重新检测外部 AI 引擎'}
@@ -667,11 +667,11 @@ export function SetupPage() {
                 </div>
                 {aiSvcStatus && (
                   <div className="grid gap-3 md:grid-cols-2">
-                    <div className="rounded border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
-                      <div className="font-medium text-[var(--text-primary)]">
+                    <div className="rounded border border-orbit-border bg-orbit-surface p-3 space-y-2">
+                      <div className="font-medium text-(--text-primary)">
                         OpenViking 语义记忆：{aiSvcStatus.openviking?.healthy ? '已就绪' : '未就绪'}
                       </div>
-                      <div className="text-[var(--text-tertiary)]">
+                      <div className="text-(--text-tertiary)">
                         {aiSvcStatus.openviking?.baseUrl || 'http://127.0.0.1:1933'}
                         {aiSvcStatus.openviking?.error ? `（${aiSvcStatus.openviking.error}）` : ''}
                       </div>
@@ -686,11 +686,11 @@ export function SetupPage() {
                         </Button>
                       )}
                     </div>
-                    <div className="rounded border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2">
-                      <div className="font-medium text-[var(--text-primary)]">
+                    <div className="rounded border border-orbit-border bg-orbit-surface p-3 space-y-2">
+                      <div className="font-medium text-(--text-primary)">
                         Tencent WeKnora 知识库：{aiSvcStatus.weknora?.healthy ? '在线' : '未部署'}
                       </div>
-                      <div className="text-[var(--text-tertiary)]">
+                      <div className="text-(--text-tertiary)">
                         {aiSvcStatus.weknora?.baseUrl || 'http://127.0.0.1:18080'}
                       </div>
                       {!aiSvcStatus.weknora?.healthy && (

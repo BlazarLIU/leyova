@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { ShareChart, ProgressChart } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
 import { DataPage, type ColumnDef } from '@/components/common/DataPage'
@@ -408,14 +409,14 @@ export function InventoryCenterPage() {
         render: (_, item) => (
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-[var(--text-primary)]">{item.productName}</span>
+              <span className="font-medium text-(--text-primary)">{item.productName}</span>
               {item.isLowStock && (
                 <Badge variant="danger" dot>
                   低库存
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            <p className="text-xs text-(--text-muted) mt-0.5">
               {item.spuCode} / {item.skuCode} · {item.category}
             </p>
           </div>
@@ -425,7 +426,7 @@ export function InventoryCenterPage() {
         key: 'warehouseName',
         header: '仓库',
         render: (_, item) => (
-          <span className="text-xs text-[var(--text-secondary)]">{item.warehouseName}</span>
+          <span className="text-xs text-(--text-secondary)">{item.warehouseName}</span>
         ),
       },
       {
@@ -435,10 +436,10 @@ export function InventoryCenterPage() {
         sortable: true,
         render: (_, item) => (
           <span className="tabular-nums">
-            <span className="text-[var(--text-secondary)]">{item.onHandQty}</span>
-            <span className="text-[var(--text-muted)] mx-1">/</span>
+            <span className="text-(--text-secondary)">{item.onHandQty}</span>
+            <span className="text-(--text-muted) mx-1">/</span>
             <span className="text-status-warning">{item.lockedQty}</span>
-            <span className="text-[var(--text-muted)] mx-1">/</span>
+            <span className="text-(--text-muted) mx-1">/</span>
             <span
               className={`font-semibold ${
                 item.isLowStock ? 'text-status-danger' : 'text-status-success'
@@ -454,7 +455,7 @@ export function InventoryCenterPage() {
         header: '安全线 / 在途',
         align: 'right',
         render: (_, item) => (
-          <span className="text-xs text-[var(--text-muted)] tabular-nums">
+          <span className="text-xs text-(--text-muted) tabular-nums">
             安全 {item.safetyStock} / 在途 {item.inTransitQty}
           </span>
         ),
@@ -465,9 +466,9 @@ export function InventoryCenterPage() {
         align: 'right',
         render: (_, item) => (
           <span className="text-xs tabular-nums">
-            <span className="text-[var(--text-muted)]">¥{item.unitCost.toFixed(0)}</span>
-            <span className="text-[var(--text-primary)] mx-1">/</span>
-            <span className="text-[var(--text-secondary)]">¥{item.retailPrice.toFixed(0)}</span>
+            <span className="text-(--text-muted)">¥{item.unitCost.toFixed(0)}</span>
+            <span className="text-(--text-primary) mx-1">/</span>
+            <span className="text-(--text-secondary)">¥{item.retailPrice.toFixed(0)}</span>
           </span>
         ),
       },
@@ -477,7 +478,7 @@ export function InventoryCenterPage() {
         render: (_, item) => (
           <div className="flex flex-wrap gap-1">
             {item.skuMappings.length === 0 ? (
-              <span className="text-xs text-[var(--text-muted)]">未映射</span>
+              <span className="text-xs text-(--text-muted)">未映射</span>
             ) : (
               item.skuMappings.map((m) => (
                 <Badge key={m.id} variant="info">
@@ -516,8 +517,8 @@ export function InventoryCenterPage() {
         sortable: true,
         render: (_, item) => (
           <div>
-            <span className="font-medium text-[var(--text-primary)]">{item.productName}</span>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">{item.skuCode}</p>
+            <span className="font-medium text-(--text-primary)">{item.productName}</span>
+            <p className="text-xs text-(--text-muted) mt-0.5">{item.skuCode}</p>
           </div>
         ),
       },
@@ -526,8 +527,8 @@ export function InventoryCenterPage() {
         header: '销售渠道 / 店铺',
         render: (_, item) => (
           <div className="text-xs">
-            <span className="font-medium text-[var(--text-secondary)]">{item.platformName}</span>
-            <span className="text-[var(--text-muted)] block">{item.shopName}</span>
+            <span className="font-medium text-(--text-secondary)">{item.platformName}</span>
+            <span className="text-(--text-muted) block">{item.shopName}</span>
           </div>
         ),
       },
@@ -535,7 +536,7 @@ export function InventoryCenterPage() {
         key: 'channelSkuId',
         header: '渠道平台 SKU',
         render: (_, item) => (
-          <span className="font-mono text-xs text-[var(--text-secondary)]">{item.channelSkuId}</span>
+          <span className="font-mono text-xs text-(--text-secondary)">{item.channelSkuId}</span>
         ),
       },
       {
@@ -548,8 +549,8 @@ export function InventoryCenterPage() {
             <span className="text-status-success font-semibold">
               ¥{item.channelPrice.toFixed(2)}
             </span>
-            <span className="text-[var(--text-primary)] mx-1">/</span>
-            <span className="text-[var(--text-muted)]">¥{item.baseRetailPrice.toFixed(2)}</span>
+            <span className="text-(--text-primary) mx-1">/</span>
+            <span className="text-(--text-muted)">¥{item.baseRetailPrice.toFixed(2)}</span>
           </div>
         ),
       },
@@ -560,10 +561,10 @@ export function InventoryCenterPage() {
         sortable: true,
         render: (_, item) => (
           <span className="tabular-nums">
-            <span className="text-[var(--text-secondary)]">{item.allocatedStock}</span>
-            <span className="text-[var(--text-muted)] mx-1">/</span>
+            <span className="text-(--text-secondary)">{item.allocatedStock}</span>
+            <span className="text-(--text-muted) mx-1">/</span>
             <span className="text-status-warning">{item.reservedStock}</span>
-            <span className="text-[var(--text-muted)] mx-1">/</span>
+            <span className="text-(--text-muted) mx-1">/</span>
             <span
               className={`font-semibold ${
                 item.availableChannelStock <= item.safetyStock
@@ -581,7 +582,7 @@ export function InventoryCenterPage() {
         header: '安全线',
         align: 'right',
         render: (_, item) => (
-          <span className="text-xs text-[var(--text-muted)] tabular-nums">{item.safetyStock}</span>
+          <span className="text-xs text-(--text-muted) tabular-nums">{item.safetyStock}</span>
         ),
       },
       {
@@ -622,10 +623,10 @@ export function InventoryCenterPage() {
         sortable: true,
         render: (_, item) => (
           <div>
-            <span className="font-mono font-semibold text-xs text-[var(--text-secondary)]">
+            <span className="font-mono font-semibold text-xs text-(--text-secondary)">
               {item.reservationNo}
             </span>
-            <p className="text-xs text-[var(--text-muted)] font-mono mt-0.5">{item.orderNo}</p>
+            <p className="text-xs text-(--text-muted) font-mono mt-0.5">{item.orderNo}</p>
           </div>
         ),
       },
@@ -634,8 +635,8 @@ export function InventoryCenterPage() {
         header: '商品 / SKU',
         render: (_, item) => (
           <div>
-            <span className="font-medium text-[var(--text-primary)]">{item.productName}</span>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">{item.skuCode}</p>
+            <span className="font-medium text-(--text-primary)">{item.productName}</span>
+            <p className="text-xs text-(--text-muted) mt-0.5">{item.skuCode}</p>
           </div>
         ),
       },
@@ -644,8 +645,8 @@ export function InventoryCenterPage() {
         header: '渠道平台 / 店铺',
         render: (_, item) => (
           <div className="text-xs">
-            <span className="text-[var(--text-secondary)] font-medium">{item.platformName}</span>
-            <span className="text-[var(--text-muted)] block">{item.shopName}</span>
+            <span className="text-(--text-secondary) font-medium">{item.platformName}</span>
+            <span className="text-(--text-muted) block">{item.shopName}</span>
           </div>
         ),
       },
@@ -671,7 +672,7 @@ export function InventoryCenterPage() {
         key: 'expiresAt',
         header: '到期时间 / 释放原因',
         render: (_, item) => (
-          <div className="text-xs text-[var(--text-muted)]">
+          <div className="text-xs text-(--text-muted)">
             <div>到期: {new Date(item.expiresAt).toLocaleTimeString('zh-CN', { timeZone: 'Asia/Shanghai' })}</div>
             {item.releaseReason && (
               <span className="text-status-danger block mt-0.5">原因: {item.releaseReason}</span>
@@ -684,7 +685,7 @@ export function InventoryCenterPage() {
         header: '操作',
         align: 'right',
         render: (_, item) => {
-          if (item.status !== 'reserved') return <span className="text-xs text-[var(--text-muted)]">-</span>
+          if (item.status !== 'reserved') return <span className="text-xs text-(--text-muted)">-</span>
           return (
             <div className="flex items-center justify-end gap-1.5">
               <Button
@@ -719,7 +720,7 @@ export function InventoryCenterPage() {
         header: '变动时间',
         sortable: true,
         render: (_, row) => (
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="text-xs text-(--text-muted)">
             {new Date(row.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
           </span>
         ),
@@ -728,7 +729,7 @@ export function InventoryCenterPage() {
         key: 'sku_code',
         header: 'SKU / 商品名称',
         render: (_, row) => (
-          <span className="text-xs text-[var(--text-secondary)]">
+          <span className="text-xs text-(--text-secondary)">
             {row.sku_code} · {row.product_name}
           </span>
         ),
@@ -764,7 +765,7 @@ export function InventoryCenterPage() {
         header: '在库前后',
         align: 'right',
         render: (_, row) => (
-          <span className="text-xs text-[var(--text-muted)] tabular-nums">
+          <span className="text-xs text-(--text-muted) tabular-nums">
             {row.before_on_hand} → {row.after_on_hand}
           </span>
         ),
@@ -773,7 +774,7 @@ export function InventoryCenterPage() {
         key: 'operator_name',
         header: '操作人 / 备注',
         render: (_, row) => (
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="text-xs text-(--text-muted)">
             {row.operator_name || '系统'} {row.remark ? `· ${row.remark}` : ''}
           </span>
         ),
@@ -786,9 +787,9 @@ export function InventoryCenterPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[var(--text-primary)]">商品主数据与全渠道库存中心</h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            统一维护 SPU/SKU 主档、跨 7 大平台铺货映射、可用/锁定库存快照与不可篡改出入库流水
+          <h1 className="text-2xl font-semibold text-(--text-primary)">商品主数据与全渠道库存中心</h1>
+          <p className="mt-1 text-sm text-(--text-muted)">
+            统一维护 SPU/SKU 主档、跨平台铺货映射、可用/锁定库存快照与不可篡改出入库流水
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -821,16 +822,16 @@ export function InventoryCenterPage() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <Card>
             <CardBody className="p-4">
-              <p className="text-xs text-[var(--text-muted)]">SPU / SKU 总数</p>
-              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              <p className="text-xs text-(--text-muted)">SPU / SKU 总数</p>
+              <p className="mt-1 text-2xl font-bold text-(--text-primary)">
                 {overview.totalSpus} / {overview.totalSkus}
               </p>
             </CardBody>
           </Card>
           <Card>
             <CardBody className="p-4">
-              <p className="text-xs text-[var(--text-muted)]">物理在库 / 锁定</p>
-              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              <p className="text-xs text-(--text-muted)">物理在库 / 锁定</p>
+              <p className="mt-1 text-2xl font-bold text-(--text-primary)">
                 {overview.totalOnHand} /{' '}
                 <span className="text-status-warning">{overview.totalLocked}</span>
               </p>
@@ -838,7 +839,7 @@ export function InventoryCenterPage() {
           </Card>
           <Card>
             <CardBody className="p-4">
-              <p className="text-xs text-[var(--text-muted)]">可用可售库存</p>
+              <p className="text-xs text-(--text-muted)">可用可售库存</p>
               <p className="mt-1 text-2xl font-bold text-status-success">
                 {overview.totalAvailable}
               </p>
@@ -846,10 +847,10 @@ export function InventoryCenterPage() {
           </Card>
           <Card>
             <CardBody className="p-4">
-              <p className="text-xs text-[var(--text-muted)]">缺货预警 SKU</p>
+              <p className="text-xs text-(--text-muted)">缺货预警 SKU</p>
               <p
                 className={`mt-1 text-2xl font-bold ${
-                  overview.lowStockCount > 0 ? 'text-status-danger' : 'text-[var(--text-primary)]'
+                  overview.lowStockCount > 0 ? 'text-status-danger' : 'text-(--text-primary)'
                 }`}
               >
                 {overview.lowStockCount}
@@ -858,12 +859,43 @@ export function InventoryCenterPage() {
           </Card>
           <Card>
             <CardBody className="p-4">
-              <p className="text-xs text-[var(--text-muted)]">库存总货值</p>
+              <p className="text-xs text-(--text-muted)">库存总货值</p>
               <p className="mt-1 text-2xl font-bold text-status-ai">
                 ¥{overview.totalStockValue.toLocaleString()}
               </p>
             </CardBody>
           </Card>
+        </div>
+      )}
+
+      {overview && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="库存构成"
+            subtitle="可用可售 / 锁定 / 在途库存占比"
+            variant="stacked"
+            unit="件"
+            data={[
+              { name: '可用可售', value: overview.totalAvailable },
+              { name: '锁定', value: overview.totalLocked },
+              { name: '在途', value: overview.totalInTransit },
+            ]}
+            caliber={[{ label: '口径', value: '按库存状态汇总数量' }]}
+          />
+          <ProgressChart
+            title="低库存 SKU 占比"
+            subtitle="低于安全库存阈值的 SKU 数量"
+            items={[
+              {
+                label: '低库存预警 SKU',
+                value: overview.lowStockCount,
+                max: Math.max(overview.totalSkus, 1),
+                display: `${overview.lowStockCount} / ${overview.totalSkus} 个`,
+                tone: overview.lowStockCount > 0 ? 'warning' : 'success',
+              },
+            ]}
+            caliber={[{ label: '口径', value: '低库存 SKU / 总 SKU' }]}
+          />
         </div>
       )}
 
@@ -873,8 +905,8 @@ export function InventoryCenterPage() {
           onClick={() => setActiveTab('products')}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'products'
-              ? 'border-orbit-primary text-orbit-primary-light font-semibold'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              ? 'border-orbit-primary text-status-brand font-semibold'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           }`}
         >
           <Package className="w-4 h-4" />
@@ -884,8 +916,8 @@ export function InventoryCenterPage() {
           onClick={() => setActiveTab('channels')}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'channels'
-              ? 'border-orbit-primary text-orbit-primary-light font-semibold'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              ? 'border-orbit-primary text-status-brand font-semibold'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           }`}
         >
           <Tag className="w-4 h-4" />
@@ -895,8 +927,8 @@ export function InventoryCenterPage() {
           onClick={() => setActiveTab('reservations')}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'reservations'
-              ? 'border-orbit-primary text-orbit-primary-light font-semibold'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              ? 'border-orbit-primary text-status-brand font-semibold'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -906,8 +938,8 @@ export function InventoryCenterPage() {
           onClick={() => setActiveTab('ledger')}
           className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'ledger'
-              ? 'border-orbit-primary text-orbit-primary-light font-semibold'
-              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              ? 'border-orbit-primary text-status-brand font-semibold'
+              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -1039,7 +1071,7 @@ export function InventoryCenterPage() {
       {showNewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-lg rounded-xl border border-orbit-border bg-orbit-surface p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-[var(--text-primary)]">新增商品 SKU 主档</h3>
+            <h3 className="text-lg font-semibold text-(--text-primary)">新增商品 SKU 主档</h3>
             <form onSubmit={handleCreateProduct} className="space-y-4 text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -1047,14 +1079,14 @@ export function InventoryCenterPage() {
                   placeholder="SPU 编码 (如 CLOTH-001)"
                   value={newForm.spuCode}
                   onChange={(e) => setNewForm({ ...newForm, spuCode: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
                 <input
                   required
                   placeholder="SKU 编码 (如 CLOTH-001-BLK-M)"
                   value={newForm.skuCode}
                   onChange={(e) => setNewForm({ ...newForm, skuCode: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
               <input
@@ -1062,14 +1094,14 @@ export function InventoryCenterPage() {
                 placeholder="商品全称"
                 value={newForm.productName}
                 onChange={(e) => setNewForm({ ...newForm, productName: e.target.value })}
-                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
                   placeholder="类目"
                   value={newForm.category}
                   onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
                 <input
                   required
@@ -1077,7 +1109,7 @@ export function InventoryCenterPage() {
                   placeholder="采购成本价"
                   value={newForm.unitCost}
                   onChange={(e) => setNewForm({ ...newForm, unitCost: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -1087,7 +1119,7 @@ export function InventoryCenterPage() {
                   placeholder="建议零售价"
                   value={newForm.retailPrice}
                   onChange={(e) => setNewForm({ ...newForm, retailPrice: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
                 <input
                   required
@@ -1095,7 +1127,7 @@ export function InventoryCenterPage() {
                   placeholder="安全库存线"
                   value={newForm.safetyStock}
                   onChange={(e) => setNewForm({ ...newForm, safetyStock: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
                 <input
                   required
@@ -1103,7 +1135,7 @@ export function InventoryCenterPage() {
                   placeholder="期初库存"
                   value={newForm.initialQty}
                   onChange={(e) => setNewForm({ ...newForm, initialQty: e.target.value })}
-                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                  className="h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
@@ -1121,10 +1153,10 @@ export function InventoryCenterPage() {
       {adjustTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-xl border border-orbit-border bg-orbit-surface p-5 space-y-4">
-            <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+            <h3 className="text-lg font-semibold text-(--text-primary)">
               库存调账 / 出入库 · {adjustTarget.skuCode}
             </h3>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               {adjustTarget.productName} (当前可用: {adjustTarget.availableQty} / 在库:{' '}
               {adjustTarget.onHandQty})
             </p>
@@ -1134,7 +1166,7 @@ export function InventoryCenterPage() {
                 onChange={(e) =>
                   setAdjustForm({ ...adjustForm, changeType: e.target.value as any })
                 }
-                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
               >
                 <option value="inbound">采购入库 (+)</option>
                 <option value="return_in">退货入库 (+)</option>
@@ -1149,14 +1181,14 @@ export function InventoryCenterPage() {
                 placeholder="变动数量 (支持正负数)"
                 value={adjustForm.qty}
                 onChange={(e) => setAdjustForm({ ...adjustForm, qty: e.target.value })}
-                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
               />
               <input
                 placeholder="调账原因 / 关联单号 (必填)"
                 required
                 value={adjustForm.remark}
                 onChange={(e) => setAdjustForm({ ...adjustForm, remark: e.target.value })}
-                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)]"
+                className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary)"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="ghost" onClick={() => setAdjustTarget(null)}>
@@ -1173,15 +1205,15 @@ export function InventoryCenterPage() {
       {selectedListing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-xl border border-orbit-border bg-orbit-surface p-5 space-y-4">
-            <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+            <h3 className="text-lg font-semibold text-(--text-primary)">
               调整渠道专享定价与配额 · {selectedListing.platformName}
             </h3>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               {selectedListing.productName} ({selectedListing.skuCode})
             </p>
             <form onSubmit={handleUpdateListing} className="space-y-3 text-sm">
               <div>
-                <label className="text-xs text-[var(--text-muted)] block mb-1">
+                <label className="text-xs text-(--text-muted) block mb-1">
                   渠道专享售价 (主档价: ¥{selectedListing.baseRetailPrice.toFixed(2)})
                 </label>
                 <input
@@ -1190,11 +1222,11 @@ export function InventoryCenterPage() {
                   step="0.01"
                   value={listingEditPrice}
                   onChange={(e) => setListingEditPrice(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)] font-mono"
+                  className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary) font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[var(--text-muted)] block mb-1">
+                <label className="text-xs text-(--text-muted) block mb-1">
                   独占库存配额 (当前已预留: {selectedListing.reservedStock})
                 </label>
                 <input
@@ -1202,7 +1234,7 @@ export function InventoryCenterPage() {
                   type="number"
                   value={listingEditAlloc}
                   onChange={(e) => setListingEditAlloc(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-[var(--text-primary)] font-mono"
+                  className="w-full h-9 px-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-(--text-primary) font-mono"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">

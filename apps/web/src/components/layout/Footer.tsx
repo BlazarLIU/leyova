@@ -6,8 +6,8 @@ export function Footer() {
   const currentYear = Number(shanghaiToday(0).slice(0, 4))
 
   return (
-    <footer className="flex-shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-6 py-2">
-      <div className="flex flex-col items-center justify-between gap-1 text-[11px] text-[var(--text-subtle)] sm:flex-row">
+    <footer className="shrink-0 border-t border-orbit-border bg-orbit-surface px-6 py-2">
+      <div className="flex flex-col items-center justify-between gap-1 text-[11px] text-(--text-subtle) sm:flex-row">
         <p className="flex items-center gap-1.5">
           <BrandLogo variant="mark" size={12} />
           <span>© {currentYear} Leyova · 全渠道电商数字化运营中枢</span>

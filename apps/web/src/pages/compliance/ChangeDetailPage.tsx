@@ -16,6 +16,7 @@ import { api } from '../../services/api'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { ProgressChart } from '../../components/charts'
 
 interface ChangeDetail {
   id: number
@@ -122,7 +123,7 @@ export function ChangeDetailPage() {
 
   if (loading) {
     return (
-      <div className="py-24 text-center text-[var(--text-muted)]">
+      <div className="py-24 text-center text-(--text-muted)">
         <Sparkles className="w-8 h-8 animate-spin text-orbit-primary mx-auto mb-3" />
         加载合规变更及 AI 风险评估中...
       </div>
@@ -146,7 +147,7 @@ export function ChangeDetailPage() {
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate('/compliance/rules')}
-          className="flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          className="flex items-center gap-2 text-sm text-(--text-muted) hover:text-(--text-primary) transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           返回合规风控雷达
@@ -173,16 +174,16 @@ export function ChangeDetailPage() {
       </div>
 
       {/* Main Header Card */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-orbit-surface to-orbit-surface/60 border border-orbit-border space-y-4">
+      <div className="p-6 rounded-2xl bg-linear-to-r from-orbit-surface to-orbit-surface/60 border border-orbit-border space-y-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="px-2.5 py-1 rounded text-xs font-bold bg-orbit-primary/20 text-orbit-primary border border-orbit-primary/30">
             {change.platform_name || change.platform_code}
           </span>
           {getSeverityBadge(change.severity)}
-          <span className="text-xs px-2.5 py-1 rounded bg-orbit-surface2 text-[var(--text-secondary)] font-mono">
+          <span className="text-xs px-2.5 py-1 rounded bg-orbit-surface2 text-(--text-secondary) font-mono">
             {change.change_type === 'new' ? '全新发布' : change.change_type === 'revised' ? '规则修订' : '废止'}
           </span>
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="text-xs text-(--text-muted)">
             检出时间: {new Date(change.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
           </span>
         </div>
@@ -195,14 +196,14 @@ export function ChangeDetailPage() {
                 href={change.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--text-muted)] hover:text-orbit-primary text-sm font-normal inline-flex items-center gap-1"
+                className="text-(--text-muted) hover:text-orbit-primary text-sm font-normal inline-flex items-center gap-1"
               >
                 平台原文
                 <ExternalLink className="w-4 h-4" />
               </a>
             )}
           </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-2 font-mono">
+          <p className="text-sm text-(--text-secondary) mt-2 font-mono">
             外部编号: {change.external_id} | 类目分类: {change.rule_category} | 预计生效时间:{' '}
             {change.effective_at ? new Date(change.effective_at).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '即时生效'}
           </p>
@@ -213,6 +214,28 @@ export function ChangeDetailPage() {
           {change.diff_summary}
         </div>
       </div>
+
+      <ProgressChart
+        title="风险处置进度"
+        subtitle="规则已读确认与 AI 风险研判完成情况"
+        items={[
+          {
+            label: '规则已读确认',
+            value: change.is_read ? 1 : 0,
+            max: 1,
+            display: change.is_read ? '已完成' : '待确认',
+            tone: change.is_read ? 'success' : 'warning',
+          },
+          {
+            label: 'AI 风险研判',
+            value: assessment ? 1 : 0,
+            max: 1,
+            display: assessment ? '已完成' : '待生成',
+            tone: assessment ? 'success' : 'warning',
+          },
+        ]}
+        caliber={[{ label: '口径', value: '规则确认状态 + AI 研判结果存在性' }]}
+      />
 
       {/* Two Column Layout: Left = Full Text / Right = AI Risk Assessment */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -226,7 +249,7 @@ export function ChangeDetailPage() {
               </h3>
             </div>
 
-            <div className="text-xs text-[var(--text-secondary)] font-mono bg-orbit-surface2/60 p-4 rounded-xl border border-orbit-border/40 whitespace-pre-wrap leading-relaxed max-h-[550px] overflow-y-auto">
+            <div className="text-xs text-(--text-secondary) font-mono bg-orbit-surface2/60 p-4 rounded-xl border border-orbit-border/40 whitespace-pre-wrap leading-relaxed max-h-137.5 overflow-y-auto">
               {change.content_text}
             </div>
           </Card>
@@ -256,7 +279,7 @@ export function ChangeDetailPage() {
                   .map((asset, idx) => (
                     <div key={`chg-vid-${idx}`} className="rounded-lg overflow-hidden border border-orbit-border bg-black">
                       <video src={asset.url} controls preload="metadata" className="w-full h-32 object-cover" />
-                      <div className="px-2 py-1 text-[10px] text-[var(--text-primary)]/75 flex items-center gap-1">
+                      <div className="px-2 py-1 text-[10px] text-(--text-primary)/75 flex items-center gap-1">
                         <Video className="w-3 h-3" />
                         {asset.durationSeconds ? `${asset.durationSeconds}s` : '原件视频'}
                       </div>
@@ -277,7 +300,7 @@ export function ChangeDetailPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-orbit-text">AI 风险与运营影响智能研判</h3>
-                  <div className="text-xs text-[var(--text-muted)]">
+                  <div className="text-xs text-(--text-muted)">
                     评估引擎: {assessment?.assessed_by || 'AI_RISK_ENGINE'}
                   </div>
                 </div>
@@ -288,7 +311,7 @@ export function ChangeDetailPage() {
               <div className="space-y-4">
                 {/* Risk Summary */}
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-muted) flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-status-warning" />
                     核心风险摘要
                   </h4>
@@ -299,18 +322,18 @@ export function ChangeDetailPage() {
 
                 {/* Operational Impact */}
                 <div className="space-y-1.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-muted) flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-orbit-info" />
                     对业务与排班的实质影响
                   </h4>
-                  <p className="text-sm text-[var(--text-secondary)] bg-orbit-surface2/40 p-3.5 rounded-xl border border-orbit-border/40 leading-relaxed">
+                  <p className="text-sm text-(--text-secondary) bg-orbit-surface2/40 p-3.5 rounded-xl border border-orbit-border/40 leading-relaxed">
                     {assessment.operational_impact}
                   </p>
                 </div>
 
                 {/* Recommended Actions */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-(--text-muted) flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-status-success" />
                     建议应对闭环措施 (Checklist)
                   </h4>
@@ -318,9 +341,9 @@ export function ChangeDetailPage() {
                     {assessment.recommended_actions?.map((act, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-lg bg-orbit-surface2/60 border border-orbit-border/50 text-xs text-[var(--text-secondary)] flex items-start gap-2.5"
+                        className="p-3 rounded-lg bg-orbit-surface2/60 border border-orbit-border/50 text-xs text-(--text-secondary) flex items-start gap-2.5"
                       >
-                        <span className="flex-shrink-0 w-4 h-4 rounded-full bg-orbit-success/20 text-status-success flex items-center justify-center font-bold text-[10px] mt-0.5">
+                        <span className="shrink-0 w-4 h-4 rounded-full bg-orbit-success/20 text-status-success flex items-center justify-center font-bold text-[10px] mt-0.5">
                           {idx + 1}
                         </span>
                         <span>{act}</span>
@@ -331,7 +354,7 @@ export function ChangeDetailPage() {
 
                 {/* Evidence citation */}
                 {assessment.evidence_refs && assessment.evidence_refs.length > 0 && (
-                  <div className="text-xs text-[var(--text-muted)] pt-2 border-t border-orbit-border flex items-center gap-2">
+                  <div className="text-xs text-(--text-muted) pt-2 border-t border-orbit-border flex items-center gap-2">
                     <span>证据链原文引用:</span>
                     {assessment.evidence_refs.map((ref, idx) => (
                       <span key={idx} className="font-mono text-orbit-primary">
@@ -342,7 +365,7 @@ export function ChangeDetailPage() {
                 )}
               </div>
             ) : (
-              <div className="py-8 text-center text-[var(--text-muted)]">
+              <div className="py-8 text-center text-(--text-muted)">
                 暂无专门生成的 AI 风险评估记录
               </div>
             )}
@@ -362,7 +385,7 @@ export function ChangeDetailPage() {
                   <h4 className="text-sm font-semibold text-orbit-text group-hover:text-orbit-primary">
                     去多因子 AI 选品
                   </h4>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  <p className="text-xs text-(--text-muted) mt-0.5">
                     基于合规红线过滤不可售/违禁品类
                   </p>
                 </div>
@@ -381,7 +404,7 @@ export function ChangeDetailPage() {
                   <h4 className="text-sm font-semibold text-orbit-text group-hover:text-orbit-primary">
                     话术模板库合规校验
                   </h4>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  <p className="text-xs text-(--text-muted) mt-0.5">
                     核验话术模板中的违禁词与合规规范
                   </p>
                 </div>

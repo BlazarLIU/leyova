@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Users, Home, Compass, Info, TrendingUp } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ShareChart } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
 import { usePlatform } from '@/hooks/usePlatform'
@@ -61,16 +62,16 @@ export function KsTrafficSplitPage() {
       <motion.div {...fadeIn}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">公私域流量分析</h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
+            <h1 className="text-2xl font-semibold text-(--text-primary)">公私域流量分析</h1>
+            <p className="mt-1 text-sm text-(--text-muted)">
               {currentShop ? currentShop.name : '未选择店铺'} · 快手「先关注后成交」的私域电商
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-orbit-border p-0.5">
             {[7, 30, 90].map((d) => (
               <button key={d} onClick={() => setDays(d)}
                 className={`rounded px-3 py-1.5 text-xs transition ${
-                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-(--text-muted) hover:text-(--text-primary)'
                 }`}>近 {d} 天</button>
             ))}
           </div>
@@ -91,17 +92,33 @@ export function KsTrafficSplitPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-sm text-[var(--text-muted)]">加载中…</div>
+        <div className="py-20 text-center text-sm text-(--text-muted)">加载中…</div>
       ) : !hasData ? (
         <Card><CardBody>
           <div className="py-14 text-center">
-            <Users className="mx-auto h-10 w-10 text-[var(--text-primary)]" />
-            <p className="mt-3 text-sm text-[var(--text-muted)]">该店铺在选定周期内暂无数据</p>
-            <p className="mt-1 text-xs text-[var(--text-primary)]">需从快手小店生意通导出数据后导入</p>
+            <Users className="mx-auto h-10 w-10 text-(--text-primary)" />
+            <p className="mt-3 text-sm text-(--text-muted)">该店铺在选定周期内暂无数据</p>
+            <p className="mt-1 text-xs text-(--text-primary)">需从快手小店生意通导出数据后导入</p>
           </div>
         </CardBody></Card>
       ) : (
         <>
+          <motion.div {...fadeIn}>
+            <ShareChart
+              title="公私域成交结构占比"
+              subtitle="关注页私域 / 发现页公域 / 其他渠道"
+              variant="stacked"
+              unit="元"
+              data={[
+                { name: '私域（关注页）', value: data!.privateTraffic.gmv },
+                { name: '公域（发现页+搜索）', value: data!.publicTraffic.gmv },
+                { name: '其他', value: data!.otherTraffic.gmv },
+              ]}
+              caliber={[{ label: '口径', value: '按流量来源归类汇总成交金额' }]}
+              timeWindow={`近 ${days} 天`}
+            />
+          </motion.div>
+
           {/* 公私域占比可视化 */}
           <motion.div {...fadeIn}>
             <Card>
@@ -131,7 +148,7 @@ export function KsTrafficSplitPage() {
                   )}
                   {(data!.otherTraffic.share ?? 0) > 0 && (
                     <div
-                      className="flex items-center justify-center bg-orbit-surface text-xs text-orbit-snow"
+                      className="flex items-center justify-center bg-orbit-surface3 text-xs font-medium text-(--text-secondary)"
                       style={{ width: `${data!.otherTraffic.share}%` }}
                     >
                       {(data!.otherTraffic.share ?? 0) >= 12 && `其他 ${data!.otherTraffic.share}%`}
@@ -166,8 +183,8 @@ export function KsTrafficSplitPage() {
                 </div>
 
                 <div className="mt-3 rounded-lg bg-orbit-surface2 px-3 py-2 text-xs">
-                  <span className="text-[var(--text-muted)]">总成交：</span>
-                  <span className="font-mono text-[var(--text-secondary)]">{fmt(data!.totalGmv)} 元</span>
+                  <span className="text-(--text-muted)">总成交：</span>
+                  <span className="font-mono text-(--text-secondary)">{fmt(data!.totalGmv)} 元</span>
                 </div>
               </CardBody>
             </Card>
@@ -193,8 +210,8 @@ export function KsTrafficSplitPage() {
                         {privatePct >= 50 ? '健康' : privatePct >= 30 ? '一般' : '薄弱'}
                       </Badge>
                     </div>
-                    <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{data!.healthAssessment}</p>
-                    <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+                    <p className="mt-1.5 text-sm text-(--text-secondary)">{data!.healthAssessment}</p>
+                    <p className="mt-2 text-[11px] text-(--text-muted)">
                       评估标准：私域占比 ≥50% 为健康，30-50% 为一般，&lt;30% 为薄弱。
                       该标准基于行业普遍认知，非快手官方口径，供参考。
                     </p>

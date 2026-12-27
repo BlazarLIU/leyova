@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Settings, ShieldCheck, Target, User, Globe, Radio, Sliders, ArrowRight, Bot, Plus, Brain, Check, X, Server, Cpu } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ShareChart, ProgressChart } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
@@ -394,12 +395,12 @@ export function SystemConfigPage() {
   const currentTab = visibleTabs.some(t => t.key === activeTab) ? activeTab : (visibleTabs[0]?.key || 'module_params')
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">系统配置与 AI</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">业务模块参数、指标阈值规则、目标模板与大模型/记忆中心</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">系统配置与 AI</h1>
+            <p className="text-(--text-muted) text-sm mt-1">业务模块参数、指标阈值规则、目标模板与大模型/记忆中心</p>
           </div>
         </div>
       </motion.div>
@@ -415,13 +416,13 @@ export function SystemConfigPage() {
               <User className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-semibold text-[var(--text-secondary)] group-hover:text-orbit-primary transition-colors">
+              <div className="text-xs font-semibold text-(--text-secondary) group-hover:text-orbit-primary transition-colors">
                 账号与权限中心
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">统一维护系统操作员、登录口令与数据权限</div>
+              <div className="text-[11px] text-(--text-muted)">统一维护系统操作员、登录口令与数据权限</div>
             </div>
           </div>
-          <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-orbit-primary transition-colors" />
+          <ArrowRight className="w-4 h-4 text-(--text-muted) group-hover:text-orbit-primary transition-colors" />
         </Link>
 
         <Link
@@ -433,13 +434,13 @@ export function SystemConfigPage() {
               <Globe className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-semibold text-[var(--text-secondary)] group-hover:text-orbit-primary transition-colors">
+              <div className="text-xs font-semibold text-(--text-secondary) group-hover:text-orbit-primary transition-colors">
                 平台与渠道管理
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">抖音、快手、视频号三平台开关与授权状态</div>
+              <div className="text-[11px] text-(--text-muted)">抖音、快手、视频号三平台开关与授权状态</div>
             </div>
           </div>
-          <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-orbit-primary transition-colors" />
+          <ArrowRight className="w-4 h-4 text-(--text-muted) group-hover:text-orbit-primary transition-colors" />
         </Link>
 
         <Link
@@ -451,13 +452,13 @@ export function SystemConfigPage() {
               <Radio className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-semibold text-[var(--text-secondary)] group-hover:text-status-success transition-colors">
+              <div className="text-xs font-semibold text-(--text-secondary) group-hover:text-status-success transition-colors">
                 直播间与机位
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">自建与多平台直播间物理档案与绑定状态</div>
+              <div className="text-[11px] text-(--text-muted)">自建与多平台直播间物理档案与绑定状态</div>
             </div>
           </div>
-          <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-status-success transition-colors" />
+          <ArrowRight className="w-4 h-4 text-(--text-muted) group-hover:text-status-success transition-colors" />
         </Link>
       </div>
 
@@ -474,8 +475,8 @@ export function SystemConfigPage() {
                 setSearchParams(tab.key === 'module_params' ? {} : { tab: tab.key }, { replace: true })
               }}
               className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${currentTab === tab.key
-                ? 'bg-orbit-primary/15 text-orbit-primary-light border border-orbit-primary/30'
-                : 'text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border hover:text-[var(--text-primary)]'
+                ? 'bg-orbit-primary/15 text-status-brand border border-orbit-primary/30'
+                : 'text-(--text-muted) bg-orbit-surface2 border border-orbit-border hover:text-(--text-primary)'
                 }`}>
               <Icon className="w-4 h-4" />{tab.label}
             </button>
@@ -490,35 +491,66 @@ export function SystemConfigPage() {
             <CardHeader title="阈值规则管理" subtitle="配置各项业务指标的告警阈值（接入后端告警规则引擎）"
               actions={<Button size="sm" variant="primary" onClick={openCreateRuleModal}><Settings className="w-3.5 h-3.5" />新增规则</Button>} />
             <CardBody className="px-0">
+              {rules.length > 0 && (
+                <div className="px-5 pb-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <ShareChart
+                    title="告警规则严重程度分布"
+                    variant="stacked"
+                    unit="条"
+                    data={Object.entries(
+                      rules.reduce<Record<string, number>>((acc, r) => {
+                        const key = r.severity || '未分级'
+                        acc[key] = (acc[key] || 0) + 1
+                        return acc
+                      }, {}),
+                    ).map(([name, value]) => ({ name, value }))}
+                    caliber={[{ label: '口径', value: '阈值告警规则按严重程度统计' }]}
+                  />
+                  <ProgressChart
+                    title="规则启用率"
+                    subtitle="已启用规则数 / 规则总数"
+                    items={[
+                      {
+                        label: '已启用规则',
+                        value: rules.filter((r) => r.isActive).length,
+                        max: Math.max(rules.length, 1),
+                        display: `${rules.filter((r) => r.isActive).length} / ${rules.length} 条`,
+                        tone: rules.some((r) => !r.isActive) ? 'warning' : 'success',
+                      },
+                    ]}
+                    caliber={[{ label: '口径', value: '启用规则数 / 规则总数' }]}
+                  />
+                </div>
+              )}
               {ruleError && <p className="px-5 pb-3 text-xs text-orbit-danger">{ruleError}</p>}
               {rulesLoading ? (
-                <p className="px-5 py-8 text-sm text-[var(--text-muted)]">加载阈值规则中…</p>
+                <p className="px-5 py-8 text-sm text-(--text-muted)">加载阈值规则中…</p>
               ) : rules.length === 0 ? (
-                <p className="px-5 py-10 text-center text-sm text-[var(--text-muted)]">暂无阈值告警规则，点击右上角「新增规则」添加</p>
+                <p className="px-5 py-10 text-center text-sm text-(--text-muted)">暂无阈值告警规则，点击右上角「新增规则」添加</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-orbit-border">
-                        {['规则名称', '指标', '触发条件', '阈值', '严重程度', '启用', '操作'].map(h => <th key={h} className="text-left text-xs text-[var(--text-muted)] font-medium px-5 py-3">{h}</th>)}
+                        {['规则名称', '指标', '触发条件', '阈值', '严重程度', '启用', '操作'].map(h => <th key={h} className="text-left text-xs text-(--text-muted) font-medium px-5 py-3">{h}</th>)}
                       </tr>
                     </thead>
                     <tbody>
                       {rules.map((rule) => (
-                        <tr key={rule.id} className="border-b border-orbit-border hover:bg-[var(--hover-bg)] transition-colors">
-                          <td className="px-5 py-3.5 text-[var(--text-secondary)] font-medium">{rule.ruleName}</td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-[var(--text-secondary)]">{rule.metricCode}</td>
-                          <td className="px-5 py-3.5 text-[var(--text-secondary)]">{CONDITION_LABELS[rule.condition] || rule.condition}</td>
-                          <td className="px-5 py-3.5 font-mono text-[var(--text-secondary)]">{rule.threshold}</td>
+                        <tr key={rule.id} className="border-b border-orbit-border hover:bg-(--hover-bg) transition-colors">
+                          <td className="px-5 py-3.5 text-(--text-secondary) font-medium">{rule.ruleName}</td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-(--text-secondary)">{rule.metricCode}</td>
+                          <td className="px-5 py-3.5 text-(--text-secondary)">{CONDITION_LABELS[rule.condition] || rule.condition}</td>
+                          <td className="px-5 py-3.5 font-mono text-(--text-secondary)">{rule.threshold}</td>
                           <td className="px-5 py-3.5"><Badge variant={severityColorMap[rule.severity] || 'warning'}>{rule.severity}</Badge></td>
                           <td className="px-5 py-3.5">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${rule.isActive ? 'bg-orbit-success/10 text-status-success' : 'bg-[var(--surface3)] text-[var(--text-muted)]'}`}>
-                              <span className={`w-1.5 h-1.5 rounded-full ${rule.isActive ? 'bg-orbit-success' : 'bg-[var(--text-subtle)]'}`} />{rule.isActive ? '已启用' : '已禁用'}
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${rule.isActive ? 'bg-orbit-success/10 text-status-success' : 'bg-orbit-surface3 text-(--text-muted)'}`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${rule.isActive ? 'bg-orbit-success' : 'bg-(--text-subtle)'}`} />{rule.isActive ? '已启用' : '已禁用'}
                             </span>
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-2">
-                              <button className="text-xs text-orbit-primary-light hover:text-orbit-accent transition-colors"
+                              <button className="text-xs text-status-brand hover:text-orbit-accent transition-colors"
                                 onClick={() => {
                                   setEditingRule(rule)
                                   setRuleError('')
@@ -532,7 +564,7 @@ export function SystemConfigPage() {
                                   })
                                   setShowRuleModal(true)
                                 }}>编辑</button>
-                              <button className="text-xs text-[var(--text-muted)] hover:text-orbit-danger transition-colors"
+                              <button className="text-xs text-(--text-muted) hover:text-orbit-danger transition-colors"
                                 onClick={() => { setRuleError(''); setDeletingRule(rule) }}>删除</button>
                             </div>
                           </td>
@@ -552,52 +584,52 @@ export function SystemConfigPage() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={() => setShowRuleModal(false)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-lg mx-4" onClick={e => e.stopPropagation()}>
             <div className="px-6 py-4 border-b border-orbit-border">
-              <h3 className="text-base font-semibold text-[var(--text-secondary)]">{editingRule ? '编辑规则' : '新增规则'}</h3>
+              <h3 className="text-base font-semibold text-(--text-secondary)">{editingRule ? '编辑规则' : '新增规则'}</h3>
             </div>
             <div className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">规则名称</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">规则名称</label>
                   <input value={ruleForm.ruleName} onChange={e => setRuleForm(p => ({ ...p, ruleName: e.target.value }))}
                     placeholder="如：全店退款率超标告警"
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">指标代码</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">指标代码</label>
                   <input value={ruleForm.metricCode} onChange={e => setRuleForm(p => ({ ...p, metricCode: e.target.value }))}
                     disabled={Boolean(editingRule)}
                     placeholder="refund_rate / session_gmv"
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 disabled:opacity-60" />
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 disabled:opacity-60" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">触发条件</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">触发条件</label>
                   <select value={ruleForm.condition} onChange={e => setRuleForm(p => ({ ...p, condition: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                     <option value="gt">大于 (&gt;)</option>
                     <option value="lt">小于 (&lt;)</option>
                     <option value="eq">等于 (=)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">阈值数值</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">阈值数值</label>
                   <input type="number" step="any" value={ruleForm.threshold} onChange={e => setRuleForm(p => ({ ...p, threshold: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">严重程度</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">严重程度</label>
                   <select value={ruleForm.severity} onChange={e => setRuleForm(p => ({ ...p, severity: e.target.value }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                     <option value="严重">严重</option><option value="警告">警告</option><option value="提示">提示</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">启用</label>
+                  <label className="block text-xs font-medium text-(--text-muted) mb-1.5">启用</label>
                   <select value={ruleForm.isActive ? '1' : '0'} onChange={e => setRuleForm(p => ({ ...p, isActive: e.target.value === '1' }))}
-                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                    className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                     <option value="1">启用</option><option value="0">禁用</option>
                   </select>
                 </div>
@@ -626,43 +658,59 @@ export function SystemConfigPage() {
             <CardBody>
               {targetTemplates.length === 0 ? (
                 <div className="py-14 text-center">
-                  <Target className="w-10 h-10 mx-auto text-[var(--text-primary)] mb-3" />
-                  <p className="text-sm text-[var(--text-muted)]">暂无目标，点击右上角「新增目标」创建</p>
+                  <Target className="w-10 h-10 mx-auto text-(--text-primary) mb-3" />
+                  <p className="text-sm text-(--text-muted)">暂无目标，点击右上角「新增目标」创建</p>
                 </div>
               ) : (
+                <>
+                <div className="mb-4">
+                  <ShareChart
+                    title="目标模板周期分布"
+                    subtitle="按月度 / 季度 / 年度模板数量"
+                    variant="stacked"
+                    unit="个"
+                    data={[
+                      { name: '月度', value: targetTemplates.filter((t) => t.period === 'monthly').length },
+                      { name: '季度', value: targetTemplates.filter((t) => t.period === 'quarterly').length },
+                      { name: '年度', value: targetTemplates.filter((t) => t.period === 'yearly').length },
+                    ]}
+                    caliber={[{ label: '口径', value: '目标模板按周期统计' }]}
+                  />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {targetTemplates.map((tmpl) => (
                     <div key={tmpl.id} className="p-4 rounded-xl bg-orbit-surface2 border border-orbit-border hover:border-orbit-border2 transition-colors">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-semibold text-[var(--text-secondary)]">{tmpl.name}</h4>
+                          <h4 className="text-sm font-semibold text-(--text-secondary)">{tmpl.name}</h4>
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-orbit-accent/10 text-status-ai shrink-0">{PERIOD_LABELS[tmpl.period] || '月度'}</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <button className="text-xs text-orbit-primary-light hover:text-orbit-accent transition-colors"
+                          <button className="text-xs text-status-brand hover:text-orbit-accent transition-colors"
                             onClick={() => { setEditingTemplate(tmpl); setTemplateForm({ name: tmpl.name, period: tmpl.period || 'monthly', metrics: (tmpl.metrics || []).map((m: any) => ({ ...m })) }); setTemplateError(''); setShowTemplateModal(true) }}>编辑</button>
-                          <button className="text-xs text-[var(--text-muted)] hover:text-orbit-danger transition-colors"
+                          <button className="text-xs text-(--text-muted) hover:text-orbit-danger transition-colors"
                             onClick={() => { setDeletingTemplate(tmpl); setDeleteTemplateError('') }}>删除</button>
                         </div>
                       </div>
                       <div className="mt-2 space-y-1.5">
                         {(tmpl.metrics || []).length === 0 ? (
-                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface3)] text-[var(--text-muted)]">未配置指标</span>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-orbit-surface3 text-(--text-muted)">未配置指标</span>
                         ) : tmpl.metrics.map((m: any) => (
                           <div key={m.metric} className="flex items-center gap-2">
-                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-orbit-primary/10 text-orbit-primary-light shrink-0">{m.metric}</span>
-                            <span className="text-xs text-[var(--text-secondary)] font-medium">{m.target ?? '-'}<span className="text-[var(--text-muted)] font-normal"> {m.unit || ''}</span></span>
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-orbit-primary/10 text-status-brand shrink-0">{m.metric}</span>
+                            <span className="text-xs text-(--text-secondary) font-medium">{m.target ?? '-'}<span className="text-(--text-muted) font-normal"> {m.unit || ''}</span></span>
                           </div>
                         ))}
                       </div>
                       <div className="flex items-center gap-2 mt-3">
-                        <button className="text-xs px-2.5 py-1 rounded-lg bg-orbit-primary/10 text-orbit-primary-light border border-orbit-primary/30 hover:bg-orbit-primary/20 transition-colors"
+                        <button className="text-xs px-2.5 py-1 rounded-lg bg-orbit-primary/10 text-status-brand border border-orbit-primary/30 hover:bg-orbit-primary/20 transition-colors"
                           onClick={() => { setApplyingTemplate(tmpl); setApplyError('') }}>应用到目标达成</button>
-                        <span className="text-xs text-[var(--text-muted)]">更新于 {tmpl.updatedAt}</span>
+                        <span className="text-xs text-(--text-muted)">更新于 {tmpl.updatedAt}</span>
                       </div>
                     </div>
                   ))}
                 </div>
+                </>
               )}
             </CardBody>
           </Card>
@@ -674,55 +722,55 @@ export function SystemConfigPage() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={() => setShowTemplateModal(false)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-lg mx-4" onClick={e => e.stopPropagation()}>
             <div className="px-6 py-4 border-b border-orbit-border">
-              <h3 className="text-base font-semibold text-[var(--text-secondary)]">{editingTemplate ? '编辑目标' : '新增目标'}</h3>
+              <h3 className="text-base font-semibold text-(--text-secondary)">{editingTemplate ? '编辑目标' : '新增目标'}</h3>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">目标名称</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">目标名称</label>
                 <input value={templateForm.name} onChange={e => setTemplateForm(p => ({ ...p, name: e.target.value }))} placeholder="如：Q3 运营目标"
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">目标周期</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">目标周期</label>
                 <div className="flex items-center gap-1.5 bg-orbit-surface rounded-lg border border-orbit-border p-1">
                   {([['monthly', '月度'], ['quarterly', '季度'], ['yearly', '年度']] as const).map(([v, label]) => (
                     <button key={v} type="button"
-                      className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors ${templateForm.period === v ? 'bg-orbit-primary/15 text-orbit-primary-light' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                      className={`flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors ${templateForm.period === v ? 'bg-orbit-primary/15 text-status-brand' : 'text-(--text-muted) hover:text-(--text-primary)'}`}
                       onClick={() => setTemplateForm(p => ({ ...p, period: v }))}>{label}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">指标（可多选）</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">指标（可多选）</label>
                 <div className="flex flex-wrap gap-1.5">
                   {METRIC_OPTIONS.map((m) => (
                     <button key={m} type="button"
-                      className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${templateForm.metrics.some(x => x.metric === m) ? 'bg-orbit-primary/15 text-orbit-primary-light border-orbit-primary/40' : 'bg-orbit-surface2 text-[var(--text-muted)] border-orbit-border hover:text-[var(--text-primary)]'}`}
+                      className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${templateForm.metrics.some(x => x.metric === m) ? 'bg-orbit-primary/15 text-status-brand border-orbit-primary/40' : 'bg-orbit-surface2 text-(--text-muted) border-orbit-border hover:text-(--text-primary)'}`}
                       onClick={() => toggleMetric(m)}>{m}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">自定义指标</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">自定义指标</label>
                 <div className="flex items-center gap-2">
                   <input value={templateCustomMetric} onChange={e => setTemplateCustomMetric(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomMetric() } }} placeholder="输入指标名，回车添加"
-                    className="flex-1 h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary" />
+                    className="flex-1 h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary" />
                   <Button size="sm" variant="ghost" onClick={addCustomMetric}>添加</Button>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">目标值设定（每个指标填写目标数值与单位）</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">目标值设定（每个指标填写目标数值与单位）</label>
                 <div className="space-y-2">
                   {templateForm.metrics.length === 0 ? (
-                    <p className="text-xs text-[var(--text-primary)] py-1">请先在上方选择指标</p>
+                    <p className="text-xs text-(--text-primary) py-1">请先在上方选择指标</p>
                   ) : templateForm.metrics.map((it) => (
                     <div key={it.metric} className="flex items-center gap-2 bg-orbit-surface2 border border-orbit-border rounded-lg px-2.5 py-2">
-                      <span className="text-xs font-medium text-orbit-primary-light shrink-0 w-28 truncate">{it.metric}</span>
+                      <span className="text-xs font-medium text-status-brand shrink-0 w-28 truncate">{it.metric}</span>
                       <input value={it.target ?? ''} onChange={e => updateMetric(it.metric, 'target', e.target.value)} placeholder="目标值"
-                        className="flex-1 min-w-0 h-8 rounded-md border border-orbit-border bg-orbit-surface px-2 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary" />
+                        className="flex-1 min-w-0 h-8 rounded-md border border-orbit-border bg-orbit-surface px-2 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary" />
                       <input value={it.unit || ''} onChange={e => updateMetric(it.metric, 'unit', e.target.value)} placeholder="单位"
-                        className="w-20 h-8 rounded-md border border-orbit-border bg-orbit-surface px-2 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary" />
-                      <button className="text-[var(--text-muted)] hover:text-orbit-danger transition-colors shrink-0 text-sm" onClick={() => toggleMetric(it.metric)}>×</button>
+                        className="w-20 h-8 rounded-md border border-orbit-border bg-orbit-surface px-2 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary" />
+                      <button className="text-(--text-muted) hover:text-orbit-danger transition-colors shrink-0 text-sm" onClick={() => toggleMetric(it.metric)}>×</button>
                     </div>
                   ))}
                 </div>
@@ -751,9 +799,9 @@ export function SystemConfigPage() {
               />
               <CardBody className="space-y-2">
                 {memoryLoading ? (
-                  <p className="text-sm text-[var(--text-muted)]">加载中…</p>
+                  <p className="text-sm text-(--text-muted)">加载中…</p>
                 ) : memoryItems.length === 0 ? (
-                  <p className="text-sm text-[var(--text-muted)]">暂无待处理记忆</p>
+                  <p className="text-sm text-(--text-muted)">暂无待处理记忆</p>
                 ) : (
                   memoryItems.map((item) => (
                     <div key={item.id} className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-3">
@@ -765,9 +813,9 @@ export function SystemConfigPage() {
                           {item.status === 'pending' ? '待审核' : '已生效'}
                         </Badge>
                         {item.role_key && (
-                          <span className="font-mono text-[var(--text-muted)]">{item.role_key}</span>
+                          <span className="font-mono text-(--text-muted)">{item.role_key}</span>
                         )}
-                        <span className="font-mono text-[var(--text-muted)]">{item.memory_key}</span>
+                        <span className="font-mono text-(--text-muted)">{item.memory_key}</span>
                         {item.status === 'pending' && (
                           <div className="ml-auto flex items-center gap-1.5">
                             <Button
@@ -789,8 +837,8 @@ export function SystemConfigPage() {
                           </div>
                         )}
                       </div>
-                      <p className="mt-2 text-sm text-[var(--text-secondary)] break-words">{item.content}</p>
-                      <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-2 text-sm text-(--text-secondary) break-words">{item.content}</p>
+                      <p className="mt-1 text-[11px] text-(--text-muted)">
                         来源 {item.source_type || '未知'}
                         {item.source_id ? ` · ${item.source_id}` : ''}
                       </p>
@@ -813,23 +861,23 @@ export function SystemConfigPage() {
               <CardBody className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">记忆范围</label>
+                    <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">记忆范围</label>
                     <select
                       value={memoryForm.scope}
                       onChange={(e) => setMemoryForm((f) => ({ ...f, scope: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-[var(--text-primary)] focus:outline-none focus:border-status-ai"
+                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-(--text-primary) focus:outline-none focus:border-status-ai"
                     >
                       <option value="role">角色记忆（需审核）</option>
                       <option value="org">组织术语（直接生效）</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">角色</label>
+                    <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">角色</label>
                     <select
                       value={memoryForm.roleKey}
                       disabled={memoryForm.scope === 'org'}
                       onChange={(e) => setMemoryForm((f) => ({ ...f, roleKey: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-[var(--text-primary)] focus:outline-none focus:border-status-ai disabled:opacity-50"
+                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-(--text-primary) focus:outline-none focus:border-status-ai disabled:opacity-50"
                     >
                       {MEMORY_ROLE_OPTIONS.map((role) => (
                         <option key={role.key} value={role.key}>{role.label}（{role.key}）</option>
@@ -837,23 +885,23 @@ export function SystemConfigPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Memory Key（可选）</label>
+                    <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">Memory Key（可选）</label>
                     <input
                       value={memoryForm.memoryKey}
                       onChange={(e) => setMemoryForm((f) => ({ ...f, memoryKey: e.target.value }))}
                       placeholder="如 term:gmv"
-                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm font-mono text-[var(--text-primary)] focus:outline-none focus:border-status-ai"
+                      className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm font-mono text-(--text-primary) focus:outline-none focus:border-status-ai"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">记忆内容</label>
+                  <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">记忆内容</label>
                   <textarea
                     value={memoryForm.content}
                     onChange={(e) => setMemoryForm((f) => ({ ...f, content: e.target.value }))}
                     rows={3}
                     placeholder="如：本店 GMV 口径为支付成功订单金额，不含退款。"
-                    className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-[var(--text-primary)] focus:outline-none focus:border-status-ai resize-none"
+                    className="w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-(--text-primary) focus:outline-none focus:border-status-ai resize-none"
                   />
                 </div>
                 <div className="flex justify-end">
@@ -886,8 +934,8 @@ export function SystemConfigPage() {
       {applyingTemplate !== null && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={() => setApplyingTemplate(null)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-base font-semibold text-[var(--text-secondary)] mb-2">应用到目标达成</h3>
-            <p className="text-sm text-[var(--text-muted)] mb-4">将目标「{applyingTemplate.name}」的
+            <h3 className="text-base font-semibold text-(--text-secondary) mb-2">应用到目标达成</h3>
+            <p className="text-sm text-(--text-muted) mb-4">将目标「{applyingTemplate.name}」的
               {(applyingTemplate.metrics || []).length} 个指标目标（周期：{PERIOD_LABELS[applyingTemplate.period] || '月度'}）写入目标追踪表？</p>
             {applyError && <p className="text-xs text-orbit-danger mb-4">{applyError}</p>}
             <div className="flex items-center justify-end gap-3">
@@ -902,8 +950,8 @@ export function SystemConfigPage() {
       {deletingTemplate !== null && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={() => setDeletingTemplate(null)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-base font-semibold text-[var(--text-secondary)] mb-2">确认删除</h3>
-            <p className="text-sm text-[var(--text-muted)] mb-6">确定要删除目标「{deletingTemplate.name}」吗？此操作不可撤销。</p>
+            <h3 className="text-base font-semibold text-(--text-secondary) mb-2">确认删除</h3>
+            <p className="text-sm text-(--text-muted) mb-6">确定要删除目标「{deletingTemplate.name}」吗？此操作不可撤销。</p>
             {deleteTemplateError && <p className="text-xs text-orbit-danger mb-4">{deleteTemplateError}</p>}
             <div className="flex items-center justify-end gap-3">
               <Button variant="ghost" onClick={() => setDeletingTemplate(null)}>取消</Button>
@@ -917,8 +965,8 @@ export function SystemConfigPage() {
       {deletingRule !== null && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center" onClick={() => setDeletingRule(null)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h3 className="text-base font-semibold text-[var(--text-secondary)] mb-2">确认删除</h3>
-            <p className="text-sm text-[var(--text-muted)] mb-6">确定要删除规则「{deletingRule.ruleName}」吗？此操作不可撤销。</p>
+            <h3 className="text-base font-semibold text-(--text-secondary) mb-2">确认删除</h3>
+            <p className="text-sm text-(--text-muted) mb-6">确定要删除规则「{deletingRule.ruleName}」吗？此操作不可撤销。</p>
             {ruleError && <p className="text-xs text-orbit-danger mb-4">{ruleError}</p>}
             <div className="flex items-center justify-end gap-3">
               <Button variant="ghost" onClick={() => setDeletingRule(null)}>取消</Button>

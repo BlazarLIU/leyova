@@ -63,9 +63,9 @@ export function HeatmapChart({
         <table className="w-full border-collapse text-[11px]">
           <thead>
             <tr>
-              <th className="py-1.5 pr-3 text-left font-medium text-[var(--text-muted)]" />
+              <th className="py-1.5 pr-3 text-left font-medium text-(--text-muted)" />
               {cols.map((col) => (
-                <th key={col} className="px-1.5 py-1.5 text-center font-medium text-[var(--text-muted)]">
+                <th key={col} className="px-1.5 py-1.5 text-center font-medium text-(--text-muted)">
                   {col}
                 </th>
               ))}
@@ -74,7 +74,7 @@ export function HeatmapChart({
           <tbody>
             {rows.map((row) => (
               <tr key={row}>
-                <td className="whitespace-nowrap py-1 pr-3 font-medium text-[var(--text-secondary)]">{row}</td>
+                <td className="whitespace-nowrap py-1 pr-3 font-medium text-(--text-secondary)">{row}</td>
                 {cols.map((col) => {
                   const cell = map.get(`${row}::${col}`)
                   const val = cell?.value ?? 0
@@ -85,7 +85,7 @@ export function HeatmapChart({
                       <div
                         title={`${row} / ${col}: ${val}${unit}`}
                         style={{ backgroundColor: `rgba(244, 41, 2, ${alpha.toFixed(2)})` }}
-                        className="flex h-7 items-center justify-center rounded border border-orbit-border/40 px-1.5 tabular-nums font-medium text-[var(--text-primary)]"
+                        className="flex h-7 items-center justify-center rounded border border-orbit-border/40 px-1.5 tabular-nums font-medium text-(--text-primary)"
                       >
                         {cell?.label || (val > 0 ? `${val.toLocaleString('zh-CN')}${unit}` : '—')}
                       </div>

@@ -4,6 +4,7 @@ import {
   Server, Plus, Trash2, CheckCircle, XCircle, RefreshCw, BookOpen, Save, Plug,
 } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ShareChart, ProgressChart } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
@@ -127,10 +128,10 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
   return (
     <div className="space-y-6">
       <motion.div {...fadeIn}>
-        <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
+        <h1 className="text-2xl font-semibold text-(--text-primary)">
           {mode === 'knowledge' ? '外部知识库' : '内容中心配置'}
         </h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
+        <p className="mt-1 text-sm text-(--text-muted)">
           {mode === 'knowledge'
             ? '接入 RAGFlow / MaxKB，供 AI 助手检索企业资料'
             : '配置视频生成服务（ComfyUI）与企业知识库（RAGFlow / MaxKB）'}
@@ -155,17 +156,44 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
             </div>
           </CardHeader>
           <CardBody className="space-y-4">
+            {providers.length > 0 && (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <ShareChart
+                  title="生成服务启用状态"
+                  variant="stacked"
+                  unit="个"
+                  data={[
+                    { name: '已启用', value: providers.filter((p) => p.is_enabled).length },
+                    { name: '已停用', value: providers.filter((p) => !p.is_enabled).length },
+                  ]}
+                  caliber={[{ label: '口径', value: '视频生成服务按启用状态统计' }]}
+                />
+                <ShareChart
+                  title="生成服务类型分布"
+                  variant="stacked"
+                  unit="个"
+                  data={Object.entries(
+                    providers.reduce<Record<string, number>>((acc, p) => {
+                      const key = p.provider_type === 'mock' ? 'Mock 服务' : p.provider_type
+                      acc[key] = (acc[key] || 0) + 1
+                      return acc
+                    }, {}),
+                  ).map(([name, value]) => ({ name, value }))}
+                  caliber={[{ label: '口径', value: '按生成服务类型统计' }]}
+                />
+              </div>
+            )}
             <div className="grid gap-2 sm:grid-cols-4">
               <input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="名称，如：本地 ComfyUI"
-                className="rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                className="rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
               />
               <select
                 value={form.providerType}
                 onChange={(e) => setForm({ ...form, providerType: e.target.value })}
-                className="rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                className="rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
               >
                 <option value="comfyui">ComfyUI</option>
                 <option value="mock">Mock（演示用）</option>
@@ -174,7 +202,7 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
                 value={form.baseUrl}
                 onChange={(e) => setForm({ ...form, baseUrl: e.target.value })}
                 placeholder="http://192.168.1.10:8188"
-                className="rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                className="rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
               />
               <Button onClick={addProvider}>
                 <Plus className="mr-1 h-4 w-4" /> 添加
@@ -182,7 +210,7 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
             </div>
 
             {providers.length === 0 ? (
-              <p className="py-6 text-center text-xs text-[var(--text-muted)]">
+              <p className="py-6 text-center text-xs text-(--text-muted)">
                 尚未配置生成服务 · 可在本地部署 ComfyUI 后填入地址接入
               </p>
             ) : (
@@ -190,11 +218,11 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
                 {providers.map((p) => {
                   const tr = testResults[p.id]
                   return (
-                    <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] bg-orbit-surface2 px-3 py-2">
-                      <span className="text-sm font-medium text-[var(--text-secondary)]">{p.name}</span>
+                    <div key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2">
+                      <span className="text-sm font-medium text-(--text-secondary)">{p.name}</span>
                       <Badge variant={p.provider_type === 'mock' ? 'warning' : 'info'}>{p.provider_type}</Badge>
                       {p.is_default && <Badge variant="success">默认</Badge>}
-                      <span className="font-mono text-xs text-[var(--text-muted)]">{p.base_url}</span>
+                      <span className="font-mono text-xs text-(--text-muted)">{p.base_url}</span>
                       <div className="ml-auto flex items-center gap-2">
                         {tr && (
                           <span className={cn('flex items-center gap-1 text-xs', tr.ok ? 'text-status-success' : 'text-status-danger')}>
@@ -230,8 +258,32 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
             </div>
           </CardHeader>
           <CardBody className="space-y-3">
-            <div className="rounded-lg border border-[var(--border)] bg-orbit-surface2 p-3 text-xs text-[var(--text-muted)]">
-              推荐使用腾讯开源 <strong className="text-[var(--text-secondary)]">WeKnora</strong> 作为企业知识库（同时兼容 RAGFlow / MaxKB）。
+            <ProgressChart
+              title="知识库配置完整度"
+              subtitle="知识库类型 / 服务地址 / API Key / 数据集"
+              items={[
+                {
+                  label: '已完成配置项',
+                  value: [
+                    kbDraft.provider !== 'none',
+                    Boolean(kbDraft.baseUrl),
+                    Boolean(kb?.apiKeyConfigured || kbDraft.apiKey),
+                    Boolean(kbDraft.datasetIds),
+                  ].filter(Boolean).length,
+                  max: 4,
+                  display: `${[
+                    kbDraft.provider !== 'none',
+                    Boolean(kbDraft.baseUrl),
+                    Boolean(kb?.apiKeyConfigured || kbDraft.apiKey),
+                    Boolean(kbDraft.datasetIds),
+                  ].filter(Boolean).length} / 4 项`,
+                  tone: kbDraft.provider !== 'none' && kbDraft.baseUrl ? 'success' : 'warning',
+                },
+              ]}
+              caliber={[{ label: '口径', value: '知识库关键配置项完成数 / 4' }]}
+            />
+            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 p-3 text-xs text-(--text-muted)">
+              推荐使用腾讯开源 <strong className="text-(--text-secondary)">WeKnora</strong> 作为企业知识库（同时兼容 RAGFlow / MaxKB）。
               可在「系统配置 → AI 服务与依赖」检测并选择一键非 Docker 部署 WeKnora，或在下方填入已有实例地址与 API Key。
               <br />
               未配置时，AI 助手自动结合本地合规规则库与当前页面上下文作答。
@@ -239,11 +291,11 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-[var(--text-muted)]">知识库类型</label>
+                <label className="mb-1 block text-xs text-(--text-muted)">知识库类型</label>
                 <select
                   value={kbDraft.provider}
                   onChange={(e) => setKbDraft({ ...kbDraft, provider: e.target.value })}
-                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                 >
                   <option value="none">未启用</option>
                   <option value="weknora">WeKnora（推荐 · 腾讯开源）</option>
@@ -252,33 +304,33 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[var(--text-muted)]">服务地址</label>
+                <label className="mb-1 block text-xs text-(--text-muted)">服务地址</label>
                 <input
                   value={kbDraft.baseUrl}
                   onChange={(e) => setKbDraft({ ...kbDraft, baseUrl: e.target.value })}
                   placeholder="http://127.0.0.1:18080"
-                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[var(--text-muted)]">
-                  API Key {kb?.apiKeyConfigured && <span className="text-[var(--text-muted)]">（已配置 {kb.apiKeyMasked}，留空则不修改）</span>}
+                <label className="mb-1 block text-xs text-(--text-muted)">
+                  API Key {kb?.apiKeyConfigured && <span className="text-(--text-muted)">（已配置 {kb.apiKeyMasked}，留空则不修改）</span>}
                 </label>
                 <input
                   type="password"
                   value={kbDraft.apiKey}
                   onChange={(e) => setKbDraft({ ...kbDraft, apiKey: e.target.value })}
                   placeholder={kb?.apiKeyConfigured ? '••••••••（留空保持不变）' : 'WeKnora X-API-Key / Bearer Token'}
-                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[var(--text-muted)]">知识库 / 数据集 ID（多个用逗号分隔）</label>
+                <label className="mb-1 block text-xs text-(--text-muted)">知识库 / 数据集 ID（多个用逗号分隔）</label>
                 <input
                   value={kbDraft.datasetIds}
                   onChange={(e) => setKbDraft({ ...kbDraft, datasetIds: e.target.value })}
                   placeholder="kb_xxx,kb_yyy（留空检索全部）"
-                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                 />
               </div>
             </div>
@@ -305,7 +357,7 @@ export function ContentCenterConfigPage({ mode = 'all' }: { mode?: 'all' | 'know
                 <Badge variant={kb.configured ? 'success' : 'neutral'}>
                   {kb.configured ? '已接入' : '未接入'}
                 </Badge>
-                <span className="text-[var(--text-muted)]">
+                <span className="text-(--text-muted)">
                   {kb.configured
                     ? `当前使用 ${kb.provider}，检索 TopK=${kb.topK}`
                     : 'AI 助手将仅使用当前对话上下文'}

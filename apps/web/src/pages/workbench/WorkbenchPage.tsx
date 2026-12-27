@@ -15,6 +15,7 @@ import { api } from '@/services/api'
 import { useAuth } from '@/hooks/useAuth'
 import { roleLabel } from '@/constants/roles'
 import { PageHeader, BentoGrid, EmptyState } from '@/components/ui'
+import { ShareChart } from '@/components/charts'
 import { useCopilotPageContext } from '@/contexts/CopilotContext'
 import { cn } from '@/utils/cn'
 
@@ -89,27 +90,27 @@ function WidgetCard({ widget }: { widget: WorkbenchWidget }) {
       className={cn(
         'group h-full rounded-2xl border p-5 flex flex-col gap-3 transition-all duration-150 shadow-[0_1px_2px_rgba(20,20,20,0.03),0_8px_24px_-22px_rgba(20,20,20,0.14)]',
         isAi
-          ? 'border-orbit-accent-deep/45 bg-orbit-accent/[0.08] hover:border-orbit-accent-deep hover:-translate-y-[1px]'
-          : 'border-orbit-border bg-orbit-surface hover:border-orbit-primary/45 hover:-translate-y-[1px]',
+          ? 'border-orbit-accent-deep/45 bg-orbit-accent/[0.08] hover:border-orbit-accent-deep hover:-translate-y-px'
+          : 'border-orbit-border bg-orbit-surface hover:border-orbit-primary/45 hover:-translate-y-px',
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           {isAi && (
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-orbit-ink text-orbit-accent flex-shrink-0">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-orbit-ink text-orbit-accent shrink-0">
               <Sparkles className="w-3.5 h-3.5" />
             </span>
           )}
-          <h3 className="text-[14px] font-bold tracking-tight text-[var(--text-primary)] truncate">{widget.title}</h3>
+          <h3 className="text-sm font-bold tracking-tight text-(--text-primary) truncate">{widget.title}</h3>
         </div>
-        <span className={cn('px-2 py-0.5 rounded-[5px] text-[10px] font-bold flex-shrink-0', badge.className)}>
+        <span className={cn('px-2 py-0.5 rounded-[5px] text-[10px] font-bold shrink-0', badge.className)}>
           {badge.label}
         </span>
       </div>
       {widget.description && (
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">{widget.description}</p>
+        <p className="text-xs text-(--text-muted) leading-relaxed">{widget.description}</p>
       )}
-      <div className="mt-auto flex items-center justify-between border-t border-orbit-border/60 pt-2.5 text-xs text-[var(--text-subtle)]">
+      <div className="mt-auto flex items-center justify-between border-t border-orbit-border/60 pt-2.5 text-xs text-(--text-subtle)">
         <span className="font-mono text-[10.5px] truncate">{widget.moduleCode || '公共'}</span>
         {widget.route && (
           <span className="inline-flex items-center gap-1 font-semibold text-orbit-primary transition-transform group-hover:translate-x-0.5">
@@ -205,7 +206,7 @@ export function WorkbenchPage() {
   const wb = payload?.workbench
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 max-w-400">
       <motion.div {...fadeIn}>
         <PageHeader
           tone="ink"
@@ -229,6 +230,38 @@ export function WorkbenchPage() {
       {error && (
         <div className="rounded-xl border border-orbit-danger/30 bg-orbit-danger/10 px-4 py-3 text-sm text-status-danger">
           {error}
+        </div>
+      )}
+
+      {widgets.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="工作台组件类型分布"
+            variant="stacked"
+            unit="个"
+            data={Object.entries(
+              widgets.reduce<Record<string, number>>((acc, w) => {
+                const key = TYPE_BADGE[w.widgetType]?.label || w.widgetType
+                acc[key] = (acc[key] || 0) + 1
+                return acc
+              }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            caliber={[{ label: '口径', value: '当前角色可用工作台组件按类型统计' }]}
+          />
+          {mine.length > 0 && (
+            <ShareChart
+              title="我的权限申请状态分布"
+              variant="stacked"
+              unit="条"
+              data={[
+                { name: '待审批', value: mine.filter((r) => r.status === 'pending').length },
+                { name: '已通过', value: mine.filter((r) => r.status === 'approved').length },
+                { name: '已拒绝', value: mine.filter((r) => r.status === 'rejected').length },
+                { name: '已撤回', value: mine.filter((r) => r.status === 'cancelled').length },
+              ]}
+              caliber={[{ label: '口径', value: '当前账号权限申请按状态统计' }]}
+            />
+          )}
         </div>
       )}
 
@@ -258,11 +291,11 @@ export function WorkbenchPage() {
       {/* 我的权限申请 */}
       <motion.section {...fadeIn} className="bento-card p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Inbox className="w-4 h-4 text-[var(--text-subtle)]" />
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">我的权限申请</h2>
+          <Inbox className="w-4 h-4 text-(--text-subtle)" />
+          <h2 className="text-sm font-semibold text-(--text-primary)">我的权限申请</h2>
         </div>
         {mine.length === 0 ? (
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-(--text-muted)">
             暂无申请。遇到 403 页面时可直接点击「申请权限」。
           </p>
         ) : (
@@ -273,11 +306,11 @@ export function WorkbenchPage() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orbit-border/70 px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-sm text-[var(--text-primary)]">
+                  <p className="text-sm text-(--text-primary)">
                     {r.module_name || r.module_code}
-                    <span className="ml-2 font-mono text-[11px] text-[var(--text-subtle)]">{r.module_code}</span>
+                    <span className="ml-2 font-mono text-[11px] text-(--text-subtle)">{r.module_code}</span>
                   </p>
-                  {r.reason && <p className="text-xs text-[var(--text-muted)] truncate">{r.reason}</p>}
+                  {r.reason && <p className="text-xs text-(--text-muted) truncate">{r.reason}</p>}
                 </div>
                 <span
                   className={cn(
@@ -285,7 +318,7 @@ export function WorkbenchPage() {
                     r.status === 'pending' && 'bg-orbit-warning/15 text-status-warning',
                     r.status === 'approved' && 'bg-orbit-success/15 text-status-success',
                     r.status === 'rejected' && 'bg-orbit-danger/15 text-status-danger',
-                    r.status === 'cancelled' && 'bg-orbit-border text-[var(--text-subtle)]',
+                    r.status === 'cancelled' && 'bg-orbit-border text-(--text-subtle)',
                   )}
                 >
                   {r.status === 'pending' ? '待审批' : r.status === 'approved' ? '已通过' : r.status === 'rejected' ? '已驳回' : '已取消'}
@@ -300,14 +333,14 @@ export function WorkbenchPage() {
       {canReview && (
         <motion.section {...fadeIn} className="bento-card p-5">
           <div className="flex items-center gap-2 mb-3">
-            <ClipboardCheck className="w-4 h-4 text-[var(--text-subtle)]" />
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">权限申请审批</h2>
+            <ClipboardCheck className="w-4 h-4 text-(--text-subtle)" />
+            <h2 className="text-sm font-semibold text-(--text-primary)">权限申请审批</h2>
             <span className="px-1.5 py-0.5 rounded bg-orbit-primary/15 text-orbit-primary text-[10px]">
               {pending.length}
             </span>
           </div>
           {pending.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">没有待审批的申请。</p>
+            <p className="text-xs text-(--text-muted)">没有待审批的申请。</p>
           ) : (
             <div className="space-y-2">
               {pending.map((r) => (
@@ -316,13 +349,13 @@ export function WorkbenchPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orbit-border/70 px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm text-[var(--text-primary)]">
+                    <p className="text-sm text-(--text-primary)">
                       <span className="font-medium">{r.user_name || r.user_id}</span>
-                      <span className="mx-1.5 text-[var(--text-subtle)]">申请</span>
+                      <span className="mx-1.5 text-(--text-subtle)">申请</span>
                       {r.module_name || r.module_code}
-                      <span className="ml-2 font-mono text-[11px] text-[var(--text-subtle)]">{r.module_code}</span>
+                      <span className="ml-2 font-mono text-[11px] text-(--text-subtle)">{r.module_code}</span>
                     </p>
-                    {r.reason && <p className="text-xs text-[var(--text-muted)] truncate">{r.reason}</p>}
+                    {r.reason && <p className="text-xs text-(--text-muted) truncate">{r.reason}</p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <button

@@ -35,9 +35,9 @@ export function EmptyState({ icon, title, description, action, className }: Empt
         className,
       )}
     >
-      {icon && <div className="mb-2.5 text-[var(--text-subtle)]">{icon}</div>}
-      <p className="text-[13px] font-semibold text-[var(--text-secondary)]">{title}</p>
-      {description && <p className="mt-1 max-w-md text-[11.5px] text-[var(--text-muted)]">{description}</p>}
+      {icon && <div className="mb-2.5 text-(--text-subtle)">{icon}</div>}
+      <p className="text-[13px] font-semibold text-(--text-secondary)">{title}</p>
+      {description && <p className="mt-1 max-w-md text-[11.5px] text-(--text-muted)">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )

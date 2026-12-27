@@ -16,16 +16,16 @@ function LeyovaLogo({ collapsed }: { collapsed: boolean }) {
     <div
       onClick={() => navigate('/')}
       className={cn(
-        'flex h-16 cursor-pointer items-center border-b border-white/[0.08] transition-colors hover:bg-white/[0.04]',
+        'flex h-16 cursor-pointer items-center border-b border-(--sidebar-border) transition-colors hover:bg-(--hover-bg)',
         collapsed ? 'justify-center px-2' : 'px-4'
       )}
     >
       {collapsed ? (
-        <BrandLogo variant="mark" size={30} inverted />
+        <BrandLogo variant="mark" size={30} />
       ) : (
         <div className="flex w-full items-center justify-between gap-2">
-          <BrandLogo variant="full" size={24} inverted />
-          <span className="rounded-[4px] border border-orbit-accent/40 bg-orbit-accent/15 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wider text-orbit-accent">
+          <BrandLogo variant="full" size={24} />
+          <span className="rounded-[4px] border border-status-ai/35 bg-orbit-accent/25 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wider text-status-ai dark:border-orbit-accent/40 dark:bg-orbit-accent/15 dark:text-orbit-accent">
             AI OS
           </span>
         </div>
@@ -57,17 +57,17 @@ function NavItemLink({
         <button
           onClick={() => setOpen(o => !o)}
           className={cn(
-            'group flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] font-medium transition-colors duration-150',
+            'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors duration-150',
             isChildActive
-              ? 'bg-white/[0.08] text-white'
-              : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-(--hover-bg2) text-(--text-primary)'
+              : 'text-(--text-secondary) hover:bg-(--hover-bg) hover:text-(--text-primary)'
           )}
         >
           {item.icon && (
             <item.icon
               className={cn(
-                'h-[17px] w-[17px] flex-shrink-0 transition-colors',
-                isChildActive ? 'text-orbit-primary-light' : 'text-white/45 group-hover:text-white'
+                'h-4.25 w-4.25 shrink-0 transition-colors',
+                isChildActive ? 'text-status-brand' : 'text-(--text-muted) group-hover:text-(--text-primary)'
               )}
             />
           )}
@@ -85,7 +85,7 @@ function NavItemLink({
           </AnimatePresence>
           {!collapsed && (
             <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
-              <ChevronDown className="h-3.5 w-3.5 text-white/45" />
+              <ChevronDown className="h-3.5 w-3.5 text-(--text-subtle)" />
             </motion.div>
           )}
         </button>
@@ -99,7 +99,7 @@ function NavItemLink({
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <div className="ml-[19px] mt-0.5 space-y-0.5 border-l border-white/10 pb-1 pl-2.5">
+              <div className="ml-4.75 mt-0.5 space-y-0.5 border-l border-(--sidebar-border) pb-1 pl-2.5">
                 {item.children!.map(child => (
                   <NavLink
                     key={child.href}
@@ -107,10 +107,10 @@ function NavItemLink({
                     onClick={onNavClick}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2 rounded-[7px] px-2 py-[7px] text-[12.5px] transition-colors',
+                        'flex items-center gap-2 rounded-[7px] px-2 py-1.75 text-[12.5px] transition-colors',
                         isActive
-                          ? 'bg-orbit-primary/20 font-semibold text-white'
-                          : 'text-white/60 hover:bg-white/[0.06] hover:text-white'
+                          ? 'bg-orbit-primary/12 font-semibold text-status-brand dark:bg-orbit-primary/20 dark:text-white'
+                          : 'text-(--text-muted) hover:bg-(--hover-bg) hover:text-(--text-primary)'
                       )
                     }
                   >
@@ -133,10 +133,10 @@ function NavItemLink({
       className={({ isActive: routerActive }) => {
         const active = routerActive || isActive
         return cn(
-          'group relative flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] transition-all duration-150',
+          'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-150',
           active
-            ? 'bg-orbit-primary font-semibold text-white shadow-[0_8px_20px_-10px_rgba(244,41,2,0.85)]'
-            : 'font-medium text-white/70 hover:bg-white/[0.06] hover:text-white'
+            ? 'bg-orbit-primary font-semibold text-white shadow-[0_8px_20px_-10px_rgba(244,41,2,0.55)]'
+            : 'font-medium text-(--text-secondary) hover:bg-(--hover-bg) hover:text-(--text-primary)'
         )
       }}
     >
@@ -147,10 +147,10 @@ function NavItemLink({
             {item.icon && (
               <item.icon
                 className={cn(
-                  'h-[17px] w-[17px] flex-shrink-0 transition-colors',
+                  'h-4.25 w-4.25 shrink-0 transition-colors',
                   active
                     ? 'text-white'
-                    : 'text-white/45 group-hover:text-white'
+                    : 'text-(--text-muted) group-hover:text-(--text-primary)'
                 )}
               />
             )}
@@ -277,7 +277,7 @@ export function Sidebar({ user }: { user?: { username: string; realName: string;
         x: isMobile && !mobileOpen ? '-100%' : 0,
       }}
       transition={{ duration: 0.25, ease: 'easeInOut' }}
-      className="fixed left-0 top-0 z-40 flex h-screen flex-col overflow-hidden border-r border-white/[0.08] bg-[var(--sidebar-bg)] text-white"
+      className="fixed left-0 top-0 z-40 flex h-screen flex-col overflow-hidden border-r border-(--sidebar-border) bg-(--sidebar-bg) text-(--text-primary)"
     >
       <LeyovaLogo collapsed={collapsed && !isMobile} />
 
@@ -297,7 +297,7 @@ export function Sidebar({ user }: { user?: { username: string; realName: string;
                   <button
                     type="button"
                     onClick={() => toggleSection(section.title, section.defaultCollapsed)}
-                    className="mb-1.5 flex w-full items-center justify-between px-2.5 text-[9.5px] font-bold uppercase tracking-[0.18em] text-white/40 hover:text-white/75 transition-colors cursor-pointer"
+                    className="mb-1.5 flex w-full items-center justify-between px-2.5 text-[9.5px] font-bold uppercase tracking-[0.18em] text-(--text-subtle) hover:text-(--text-secondary) transition-colors cursor-pointer"
                   >
                     <span>{section.title}</span>
                     <motion.div animate={{ rotate: isCollapsed ? -90 : 0 }} transition={{ duration: 0.15 }}>
@@ -331,15 +331,15 @@ export function Sidebar({ user }: { user?: { username: string; realName: string;
         })}
       </nav>
 
-      <div className="relative border-t border-white/[0.08] p-2.5" ref={userAreaRef}>
+      <div className="relative border-t border-(--sidebar-border) p-2.5" ref={userAreaRef}>
         <div
           className={cn(
-            'flex cursor-pointer items-center gap-2.5 rounded-[10px] p-1.5 transition-colors hover:bg-white/[0.06]',
+            'flex cursor-pointer items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-(--hover-bg)',
             collapsed && !isMobile && 'justify-center'
           )}
           onClick={() => setShowLogout(v => !v)}
         >
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[9px] bg-orbit-primary text-xs font-extrabold text-white shadow-sm">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-orbit-primary text-xs font-extrabold text-white shadow-sm">
             {avatarLetter}
           </div>
           <AnimatePresence>
@@ -350,8 +350,8 @@ export function Sidebar({ user }: { user?: { username: string; realName: string;
                 exit={{ opacity: 0 }}
                 className="min-w-0 flex-1"
               >
-                <p className="truncate text-[12.5px] font-semibold text-white">{displayName}</p>
-                <p className="truncate text-[10.5px] text-white/50">{roleLabel}</p>
+                <p className="truncate text-[12.5px] font-semibold text-(--text-primary)">{displayName}</p>
+                <p className="truncate text-[10.5px] text-(--text-muted)">{roleLabel}</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -367,7 +367,7 @@ export function Sidebar({ user }: { user?: { username: string; realName: string;
             >
               <button
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 rounded-[10px] border border-white/15 bg-[#1B1B1A] px-3 py-2 text-[12.5px] font-medium text-white/75 transition-colors hover:border-orbit-danger/50 hover:text-orbit-danger"
+                className="flex w-full items-center gap-2 rounded-lg border border-orbit-border bg-orbit-surface px-3 py-2 text-[12.5px] font-medium text-(--text-secondary) shadow-md transition-colors hover:border-orbit-danger/50 hover:text-status-danger"
               >
                 <LogOut className="h-4 w-4" />
                 <span>退出登录</span>

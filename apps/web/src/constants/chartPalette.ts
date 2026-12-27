@@ -5,14 +5,14 @@
  */
 export const CHART_SERIES = [
   '#F42902', // Orange Red — 主指标
-  '#4FD64B', // Yellow Punk（深化）— AI / 增长
-  '#E0A008', // Amber — 预警 / 次指标
+  '#15803D', // Deep Emerald — AI / 增长（深浅底均高对比）
+  '#B45309', // Warm Amber — 预警 / 次指标
   '#2563EB', // Blue — 对照渠道
-  '#0EA5A5', // Teal — 辅助维度
-  '#9B9B96', // Stone — 中性基准
+  '#0F766E', // Teal — 辅助维度
+  '#6B6B65', // Stone — 中性基准
   '#C2410C', // 深橙 — 扩展维度
-  '#5B7A00', // 橄榄 — 扩展维度
-  '#B45309', // 焦糖 — 扩展维度
+  '#4D7C0F', // 橄榄 — 扩展维度
+  '#9333EA', // Violet — 扩展维度
   '#1D4ED8', // 深蓝 — 扩展维度
 ] as const
 

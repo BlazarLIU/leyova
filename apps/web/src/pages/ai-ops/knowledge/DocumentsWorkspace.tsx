@@ -362,7 +362,7 @@ export function DocumentsWorkspace({
               {isSuperAdmin && (
                 <Link
                   to="/system/config?tab=ai"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-orbit-border px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-orbit-primary/45 hover:text-orbit-primary"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-orbit-border px-3 text-xs font-semibold text-(--text-secondary) transition-colors hover:border-orbit-primary/45 hover:text-orbit-primary"
                 >
                   <Bot className="h-3.5 w-3.5 text-status-ai" />
                   <span>向量模型统一配置</span>
@@ -377,7 +377,7 @@ export function DocumentsWorkspace({
         />
         <CardBody>
           {collections.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">暂无知识集合</p>
+            <p className="text-xs text-(--text-muted)">暂无知识集合</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {collections.map((col) => {
@@ -401,8 +401,8 @@ export function DocumentsWorkspace({
                         ) : (
                           <Database className="h-4 w-4 text-status-ai" />
                         )}
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">{col.name}</span>
-                        <code className="rounded bg-orbit-surface2 px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                        <span className="text-sm font-semibold text-(--text-primary)">{col.name}</span>
+                        <code className="rounded bg-orbit-surface2 px-1.5 py-0.5 text-[10px] text-(--text-muted)">
                           {col.code}
                         </code>
                         <Badge variant="info">{DOMAIN_LABEL[col.domain] || col.domain}</Badge>
@@ -421,22 +421,22 @@ export function DocumentsWorkspace({
                       </div>
                     </div>
 
-                    <p className="mt-1.5 line-clamp-2 text-[11px] text-[var(--text-muted)]">
+                    <p className="mt-1.5 line-clamp-2 text-[11px] text-(--text-muted)">
                       {col.description || '暂无领域描述'}
                     </p>
 
                     <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
                       {isRuleOnly ? (
                         <>
-                          <span className="text-[var(--text-secondary)]">DFA 确定性匹配规则库</span>
+                          <span className="text-(--text-secondary)">DFA 确定性匹配规则库</span>
                           <Badge variant="info">规则引擎（无需向量模型）</Badge>
                         </>
                       ) : (
                         <>
-                          <span className="text-[var(--text-secondary)]">
+                          <span className="text-(--text-secondary)">
                             {col.documentCount} 文档 / {col.chunkCount} 切片
                           </span>
-                          <span className="text-[var(--text-subtle)]">
+                          <span className="text-(--text-subtle)">
                             分块 {col.chunkSize}/{col.chunkOverlap}
                           </span>
                           {col.embeddingModel ? (
@@ -479,8 +479,8 @@ export function DocumentsWorkspace({
         <CardBody className="space-y-3">
           {/* 筛选栏 */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-subtle)]" />
+            <div className="relative min-w-55 flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-(--text-subtle)" />
               <input
                 placeholder="搜索标题、业务键（如 SPU）或来源文件名…"
                 value={docSearch}
@@ -522,7 +522,7 @@ export function DocumentsWorkspace({
           <div className="overflow-x-auto rounded-lg border border-orbit-border">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-[var(--text-muted)]">
+                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-(--text-muted)">
                   <th className="px-3 py-2 font-semibold">文档标题</th>
                   <th className="px-3 py-2 font-semibold">所属集合</th>
                   <th className="px-3 py-2 font-semibold">业务键</th>
@@ -536,7 +536,7 @@ export function DocumentsWorkspace({
               <tbody className="divide-y divide-orbit-border/60">
                 {documents.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-3 py-8 text-center text-xs text-[var(--text-muted)]">
+                    <td colSpan={8} className="px-3 py-8 text-center text-xs text-(--text-muted)">
                       暂无匹配的知识文档，点击右上角「上传文件入库」或「手动录入」新增。
                     </td>
                   </tr>
@@ -549,23 +549,23 @@ export function DocumentsWorkspace({
                           <button
                             type="button"
                             onClick={() => void openDocDetail(doc)}
-                            className="text-left font-medium text-[var(--text-primary)] hover:text-orbit-primary hover:underline"
+                            className="text-left font-medium text-(--text-primary) hover:text-orbit-primary hover:underline"
                           >
                             {doc.title}
                           </button>
                           {doc.docVersion && (
-                            <span className="text-[10px] text-[var(--text-subtle)]">v{doc.docVersion}</span>
+                            <span className="text-[10px] text-(--text-subtle)">v{doc.docVersion}</span>
                           )}
                         </div>
                         {doc.sourceRef && (
-                          <p className="mt-0.5 truncate pl-5 text-[10px] text-[var(--text-subtle)]">{doc.sourceRef}</p>
+                          <p className="mt-0.5 truncate pl-5 text-[10px] text-(--text-subtle)">{doc.sourceRef}</p>
                         )}
                       </td>
                       <td className="px-3 py-2.5">
                         <Badge variant="info">{doc.collectionName || doc.collectionCode}</Badge>
                       </td>
-                      <td className="px-3 py-2.5 text-[var(--text-secondary)]">{doc.businessKey || '—'}</td>
-                      <td className="px-3 py-2.5 text-[var(--text-muted)]">
+                      <td className="px-3 py-2.5 text-(--text-secondary)">{doc.businessKey || '—'}</td>
+                      <td className="px-3 py-2.5 text-(--text-muted)">
                         {SOURCE_TYPE_LABEL[doc.sourceType || 'text'] || doc.sourceType || '手动文本'}
                       </td>
                       <td className="px-3 py-2.5">
@@ -573,8 +573,8 @@ export function DocumentsWorkspace({
                           {doc.status}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2.5 text-[var(--text-secondary)]">{doc.chunkCount}</td>
-                      <td className="px-3 py-2.5 text-[11px] text-[var(--text-subtle)]">
+                      <td className="px-3 py-2.5 text-(--text-secondary)">{doc.chunkCount}</td>
+                      <td className="px-3 py-2.5 text-[11px] text-(--text-subtle)">
                         {formatTime(doc.updatedAt || doc.createdAt)}
                       </td>
                       <td className="px-3 py-2.5 text-right">
@@ -606,7 +606,7 @@ export function DocumentsWorkspace({
           </DialogHeader>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">集合名称 *</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">集合名称 *</label>
               <input
                 placeholder="例如：售后话术与客诉案例"
                 value={createColForm.name}
@@ -616,7 +616,7 @@ export function DocumentsWorkspace({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">集合标识 code（选填）</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">集合标识 code（选填）</label>
                 <input
                   placeholder="留空自动生成，如 after_sales"
                   value={createColForm.code}
@@ -625,7 +625,7 @@ export function DocumentsWorkspace({
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">业务领域</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">业务领域</label>
                 <select
                   value={createColForm.domain}
                   onChange={(e) => setCreateColForm((p) => ({ ...p, domain: e.target.value }))}
@@ -641,7 +641,7 @@ export function DocumentsWorkspace({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">分块长度 (100–4000)</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">分块长度 (100–4000)</label>
                 <input
                   type="number"
                   min={100}
@@ -652,7 +652,7 @@ export function DocumentsWorkspace({
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">分块重叠 (0–2000)</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">分块重叠 (0–2000)</label>
                 <input
                   type="number"
                   min={0}
@@ -664,7 +664,7 @@ export function DocumentsWorkspace({
               </div>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">描述</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">描述</label>
               <textarea
                 rows={2}
                 placeholder="描述该集合收纳的知识范围与用途"
@@ -701,7 +701,7 @@ export function DocumentsWorkspace({
           <div className="space-y-3 text-xs">
             <div className={editColTarget && isRuleOnlyCollection(editColTarget) ? '' : 'grid grid-cols-2 gap-3'}>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">集合名称</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">集合名称</label>
                 <input
                   value={editColForm.name}
                   onChange={(e) => setEditColForm((p) => ({ ...p, name: e.target.value }))}
@@ -710,7 +710,7 @@ export function DocumentsWorkspace({
               </div>
               {editColTarget && !isRuleOnlyCollection(editColTarget) && (
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">业务领域</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">业务领域</label>
                   <select
                     value={editColForm.domain}
                     onChange={(e) => setEditColForm((p) => ({ ...p, domain: e.target.value }))}
@@ -727,7 +727,7 @@ export function DocumentsWorkspace({
             {editColTarget && !isRuleOnlyCollection(editColTarget) && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">分块长度</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">分块长度</label>
                   <input
                     type="number"
                     min={100}
@@ -738,7 +738,7 @@ export function DocumentsWorkspace({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">分块重叠</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">分块重叠</label>
                   <input
                     type="number"
                     min={0}
@@ -751,7 +751,7 @@ export function DocumentsWorkspace({
               </div>
             )}
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">描述</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">描述</label>
               <textarea
                 rows={2}
                 value={editColForm.description}
@@ -761,19 +761,19 @@ export function DocumentsWorkspace({
             </div>
 
             {editColTarget && isRuleOnlyCollection(editColTarget) ? (
-              <div className="rounded-lg border border-orbit-info/30 bg-orbit-info/10 p-3 text-[11px] text-[var(--text-secondary)]">
-                <p className="font-semibold text-[var(--text-primary)]">DFA 确定性合规规则引擎</p>
-                <p className="mt-1 text-[var(--text-muted)]">
+              <div className="rounded-lg border border-orbit-info/30 bg-orbit-info/10 p-3 text-[11px] text-(--text-secondary)">
+                <p className="font-semibold text-(--text-primary)">DFA 确定性合规规则引擎</p>
+                <p className="mt-1 text-(--text-muted)">
                   违禁词校验走确定性 Aho-Corasick 自动机，支持全半角与分隔符绕过识别，无需且不支持配置 AI 向量模型。词条增删改与批量导入请在「违禁词规则中心」页签中操作。
                 </p>
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-orbit-border bg-orbit-surface2/40 p-3 text-[11px]">
                 <div className="space-y-0.5">
-                  <p className="font-semibold text-[var(--text-primary)]">
+                  <p className="font-semibold text-(--text-primary)">
                     当前向量模型：{editColTarget?.embeddingModel || '未配置（仅关键词检索）'}
                   </p>
-                  <p className="text-[var(--text-muted)]">
+                  <p className="text-(--text-muted)">
                     AI 大模型、Embedding 供应商密钥与集合向量绑定已统一集中管理。
                   </p>
                 </div>
@@ -853,15 +853,15 @@ export function DocumentsWorkspace({
               <Upload className="mb-2 h-6 w-6 text-status-ai" />
               {uploadFile ? (
                 <div className="space-y-1">
-                  <p className="font-semibold text-[var(--text-primary)]">{uploadFile.name}</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="font-semibold text-(--text-primary)">{uploadFile.name}</p>
+                  <p className="text-[11px] text-(--text-muted)">
                     {(uploadFile.size / 1024).toFixed(1)} KB · 点击可重新选择
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <p className="font-medium text-[var(--text-primary)]">点击选择或拖拽文件到此处</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">支持 .pdf / .docx / .xlsx / .xls / .txt / .md / .csv</p>
+                  <p className="font-medium text-(--text-primary)">点击选择或拖拽文件到此处</p>
+                  <p className="text-[11px] text-(--text-muted)">支持 .pdf / .docx / .xlsx / .xls / .txt / .md / .csv</p>
                 </div>
               )}
               <input
@@ -878,7 +878,7 @@ export function DocumentsWorkspace({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">目标集合</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">目标集合</label>
                 <select
                   value={uploadForm.collectionCode}
                   onChange={(e) => setUploadForm((p) => ({ ...p, collectionCode: e.target.value }))}
@@ -892,7 +892,7 @@ export function DocumentsWorkspace({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">业务键（可选）</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">业务键（可选）</label>
                 <input
                   placeholder="如 SPU 编码、活动代号"
                   value={uploadForm.businessKey}
@@ -903,7 +903,7 @@ export function DocumentsWorkspace({
             </div>
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">文档标题（留空默认文件名）</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">文档标题（留空默认文件名）</label>
               <input
                 placeholder="自定义文档标题"
                 value={uploadForm.title}
@@ -939,7 +939,7 @@ export function DocumentsWorkspace({
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">目标集合</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">目标集合</label>
                 <select
                   value={manualForm.collectionCode}
                   onChange={(e) => setManualForm((p) => ({ ...p, collectionCode: e.target.value }))}
@@ -953,7 +953,7 @@ export function DocumentsWorkspace({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">文档标题 *</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">文档标题 *</label>
                 <input
                   placeholder="例如：秋季羽绒服卖点卡"
                   value={manualForm.title}
@@ -962,7 +962,7 @@ export function DocumentsWorkspace({
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">业务键（可选）</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">业务键（可选）</label>
                 <input
                   placeholder="如 SPU 编码"
                   value={manualForm.businessKey}
@@ -972,7 +972,7 @@ export function DocumentsWorkspace({
               </div>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">文档正文 *</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">文档正文 *</label>
               <textarea
                 rows={10}
                 placeholder="粘贴文档正文；PDF 纯文本可用换页符 \f 保留页码"
@@ -1014,12 +1014,12 @@ export function DocumentsWorkspace({
           </DialogHeader>
 
           {loadingDetail ? (
-            <p className="py-8 text-center text-xs text-[var(--text-muted)]">正在加载文档正文与切片明细…</p>
+            <p className="py-8 text-center text-xs text-(--text-muted)">正在加载文档正文与切片明细…</p>
           ) : docDetail ? (
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">所属集合</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">所属集合</label>
                   <select
                     value={docEditForm.collectionCode}
                     onChange={(e) => setDocEditForm((p) => ({ ...p, collectionCode: e.target.value }))}
@@ -1033,7 +1033,7 @@ export function DocumentsWorkspace({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">文档标题 *</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">文档标题 *</label>
                   <input
                     value={docEditForm.title}
                     onChange={(e) => setDocEditForm((p) => ({ ...p, title: e.target.value }))}
@@ -1041,7 +1041,7 @@ export function DocumentsWorkspace({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-[var(--text-secondary)]">业务键</label>
+                  <label className="mb-1 block font-medium text-(--text-secondary)">业务键</label>
                   <input
                     value={docEditForm.businessKey}
                     onChange={(e) => setDocEditForm((p) => ({ ...p, businessKey: e.target.value }))}
@@ -1051,7 +1051,7 @@ export function DocumentsWorkspace({
               </div>
 
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">完整正文</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">完整正文</label>
                 <textarea
                   rows={9}
                   value={docEditForm.content}
@@ -1062,11 +1062,11 @@ export function DocumentsWorkspace({
 
               <div className="space-y-2 rounded-lg border border-orbit-border bg-orbit-surface2/30 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                  <span className="flex items-center gap-1.5 font-semibold text-(--text-primary)">
                     <Layers className="h-3.5 w-3.5 text-status-ai" />
                     当前分块切片明细（共 {docDetail.chunks?.length ?? 0} 个）
                   </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">
+                  <span className="text-[11px] text-(--text-muted)">
                     最近更新：{formatTime(docDetail.updatedAt)}
                   </span>
                 </div>
@@ -1074,7 +1074,7 @@ export function DocumentsWorkspace({
                   <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                     {docDetail.chunks.map((chunk) => (
                       <div key={chunk.id} className="rounded border border-orbit-border bg-orbit-surface2 p-2">
-                        <div className="mb-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                        <div className="mb-1 flex flex-wrap items-center gap-2 text-[10px] text-(--text-muted)">
                           <Badge variant="neutral">#{chunk.seq}</Badge>
                           <span>{chunk.tokenCount} tokens</span>
                           {chunk.pageNo !== null && <span>第 {chunk.pageNo} 页</span>}
@@ -1084,14 +1084,14 @@ export function DocumentsWorkspace({
                             </span>
                           )}
                         </div>
-                        <p className="whitespace-pre-wrap text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                        <p className="whitespace-pre-wrap text-[11px] leading-relaxed text-(--text-secondary)">
                           {chunk.content}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[var(--text-muted)]">暂无切片</p>
+                  <p className="text-[11px] text-(--text-muted)">暂无切片</p>
                 )}
               </div>
             </div>

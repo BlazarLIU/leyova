@@ -72,17 +72,17 @@ export function AiOpsReviewPage() {
     report.payGmv != null && report.targetGmv ? (report.payGmv / report.targetGmv) * 100 : null
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
       {/* 头部导航与操作 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orbit-success/20 text-status-ai border border-orbit-success/30">
               工作面 2 · 场次台
             </span>
-            <span className="text-xs text-[var(--text-muted)] font-mono">归因引擎 · 确定性漏斗分解</span>
+            <span className="text-xs text-(--text-muted) font-mono">归因引擎 · 确定性漏斗分解</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) flex items-center gap-2">
             单场复盘归因报告
             <span
               className={cn(
@@ -95,7 +95,7 @@ export function AiOpsReviewPage() {
               {isMathClosed ? '闭环数学检验 verified' : '归因数据不足'}
             </span>
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <p className="text-sm text-(--text-muted) mt-0.5">
             {report.sessionTitle}（主播：{report.anchor} · {report.date}）
           </p>
         </div>
@@ -110,7 +110,7 @@ export function AiOpsReviewPage() {
           <button
             onClick={handleSyncActions}
             disabled={report.insufficient || report.actionItems.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orbit-success to-orbit-success text-white text-xs font-bold shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-orbit-success to-orbit-success text-white text-xs font-bold shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Send className="w-3.5 h-3.5" />
             <span>行动项生成决策案 (闭环)</span>
@@ -124,7 +124,7 @@ export function AiOpsReviewPage() {
             <AlertTriangle className="w-4 h-4" />
             <span>数据不足，无法给出可信归因（不做兜底估算）</span>
           </div>
-          <ul className="mt-2 list-disc pl-6 text-xs text-[var(--text-secondary)] space-y-1">
+          <ul className="mt-2 list-disc pl-6 text-xs text-(--text-secondary) space-y-1">
             {report.insufficientReasons.map((r, i) => (
               <li key={i}>{r}</li>
             ))}
@@ -133,7 +133,7 @@ export function AiOpsReviewPage() {
       )}
 
       {report.dataQualityWarnings && report.dataQualityWarnings.length > 0 && (
-        <div className="rounded-2xl border border-orbit-warning/30 bg-orbit-warning/[0.06] p-4 text-xs text-[var(--text-secondary)]">
+        <div className="rounded-2xl border border-orbit-warning/30 bg-orbit-warning/[0.06] p-4 text-xs text-(--text-secondary)">
           <span className="font-bold text-status-warning">口径提示：</span>
           {report.dataQualityWarnings.join('；')}
         </div>
@@ -141,9 +141,9 @@ export function AiOpsReviewPage() {
 
       {/* 金额与目标差额卡片 */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-orbit-surface border border-[var(--border)] backdrop-blur-xl">
-          <p className="text-xs text-[var(--text-muted)]">下单 GMV（口径未接入）</p>
-          <p className="text-xl font-bold font-mono text-[var(--text-secondary)] mt-1">—</p>
+        <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-border backdrop-blur-xl">
+          <p className="text-xs text-(--text-muted)">下单 GMV（口径未接入）</p>
+          <p className="text-xl font-bold font-mono text-(--text-secondary) mt-1">—</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-success/30 backdrop-blur-xl shadow-[0_0_15px_rgba(6,182,212,0.1)]">
@@ -151,9 +151,9 @@ export function AiOpsReviewPage() {
           <p className="text-2xl font-extrabold font-mono text-status-ai mt-1">{wan(report.payGmv)}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-orbit-surface border border-[var(--border)] backdrop-blur-xl">
-          <p className="text-xs text-[var(--text-muted)]">预估结算 GMV（扣退款）</p>
-          <p className="text-xl font-bold font-mono text-[var(--text-secondary)] mt-1">{wan(report.settleGmv)}</p>
+        <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-border backdrop-blur-xl">
+          <p className="text-xs text-(--text-muted)">预估结算 GMV（扣退款）</p>
+          <p className="text-xl font-bold font-mono text-(--text-secondary) mt-1">{wan(report.settleGmv)}</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-orbit-surface border border-orbit-danger/30 backdrop-blur-xl">
@@ -161,7 +161,7 @@ export function AiOpsReviewPage() {
           <p className="text-xl font-bold font-mono text-status-danger mt-1">
             {report.deltaGmv == null ? '未设目标' : `${report.deltaGmv >= 0 ? '+' : '-'}${wan(Math.abs(report.deltaGmv))}`}
             {achievementPct != null && (
-              <span className="ml-2 text-xs font-normal text-[var(--text-muted)]">
+              <span className="ml-2 text-xs font-normal text-(--text-muted)">
                 (目标 {wan(report.targetGmv)} · 达成 {achievementPct.toFixed(1)}%)
               </span>
             )}
@@ -187,14 +187,14 @@ export function AiOpsReviewPage() {
       />
 
       {/* 归因分解 */}
-      <div className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="rounded-2xl border border-orbit-border bg-orbit-surface p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-orbit-border pb-3">
           <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <h3 className="text-base font-bold text-(--text-primary) flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-status-ai" />
               <span>三段归因分解（流量 × 转化 × 客单，支付口径）</span>
             </h3>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            <p className="text-xs text-(--text-muted) mt-0.5">
               目标隐含访客按历史基线反推，三项之和严格等于目标差额，禁止固定占比。分项可相互抵消，占比可能超过 100%。
             </p>
           </div>
@@ -216,7 +216,7 @@ export function AiOpsReviewPage() {
         </div>
 
         {report.attributions.length === 0 ? (
-          <div className="rounded-xl border border-[var(--border)] bg-orbit-surface2 p-6 text-center text-sm text-[var(--text-muted)]">
+          <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-6 text-center text-sm text-(--text-muted)">
             数据不足，未生成归因项。
             {report.baseline == null && '（缺同范围历史基线）'}
           </div>
@@ -229,30 +229,30 @@ export function AiOpsReviewPage() {
                   key={attr.stage}
                   className={cn(
                     'p-4 rounded-xl border flex flex-col justify-between gap-3 backdrop-blur-md',
-                    isNegative ? 'border-[var(--border)] bg-orbit-surface' : 'border-orbit-success/20 bg-orbit-success/15',
+                    isNegative ? 'border-orbit-border bg-orbit-surface' : 'border-orbit-success/20 bg-orbit-success/15',
                   )}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-[var(--text-primary)]">{attr.stageName}</span>
+                      <span className="text-xs font-bold text-(--text-primary)">{attr.stageName}</span>
                       <span className={cn('text-xs font-mono font-bold', isNegative ? 'text-status-danger' : 'text-status-success')}>
                         {isNegative ? '-' : '+'}¥{Math.abs(attr.delta).toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)] mb-2">
+                    <div className="flex items-center gap-1 text-[11px] text-(--text-muted) mb-2">
                       <span>解释度贡献：</span>
-                      <span className="font-mono text-[var(--text-secondary)]">
+                      <span className="font-mono text-(--text-secondary)">
                         {Math.abs(attr.share) <= 1
                           ? `${(attr.share * 100).toFixed(1)}%`
                           : `反向抵消 ${Math.abs(attr.share).toFixed(1)}×`}
                       </span>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed border-t border-[var(--border)] pt-2">
+                    <p className="text-xs text-(--text-muted) leading-relaxed border-t border-orbit-border pt-2">
                       {attr.diagnosis}
                     </p>
                   </div>
 
-                  <div className="text-[10px] font-mono bg-orbit-surface2 border border-orbit-border p-2 rounded border border-[var(--border)] text-[var(--text-muted)]">
+                  <div className="text-[10px] font-mono bg-orbit-surface2 border border-orbit-border p-2 rounded border border-orbit-border text-(--text-muted)">
                     <span className="text-status-ai font-semibold block mb-0.5">证据来源：</span>
                     {attr.evidence}
                   </div>
@@ -266,46 +266,46 @@ export function AiOpsReviewPage() {
           <div className="rounded-xl border border-orbit-warning/30 bg-orbit-warning/[0.06] p-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-status-warning">退款影响（单独列示，不计入支付差额）</span>
-              <span className="font-mono text-[var(--text-secondary)]">
+              <span className="font-mono text-(--text-secondary)">
                 实际退款 ¥{report.refund.actualRefund.toLocaleString()} · 退款率 {(report.refund.actualRefundRate * 100).toFixed(2)}% ·
                 较基线影响 {report.refund.delta >= 0 ? '+' : '-'}¥{Math.abs(report.refund.delta).toLocaleString()}
               </span>
             </div>
-            <p className="mt-1 text-[var(--text-muted)]">{report.refund.note}</p>
+            <p className="mt-1 text-(--text-muted)">{report.refund.note}</p>
           </div>
         )}
       </div>
 
       {/* 行动项 */}
-      <div className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-6 space-y-4">
-        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-          <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+      <div className="rounded-2xl border border-orbit-border bg-orbit-surface p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-orbit-border pb-3">
+          <h3 className="text-base font-bold text-(--text-primary) flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-status-success" />
             <span>明日可执行行动项（生成后进入决策案审批）</span>
           </h3>
-          <span className="text-xs text-[var(--text-muted)]">已自动分配责任岗位与验收指标</span>
+          <span className="text-xs text-(--text-muted)">已自动分配责任岗位与验收指标</span>
         </div>
 
         {report.actionItems.length === 0 ? (
-          <div className="py-6 text-center text-sm text-[var(--text-muted)]">无可执行行动项</div>
+          <div className="py-6 text-center text-sm text-(--text-muted)">无可执行行动项</div>
         ) : (
-          <div className="divide-y divide-[var(--border)]">
+          <div className="divide-y divide-orbit-border">
             {report.actionItems.map((act) => (
               <div key={act.id} className="py-4 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-orbit-surface2 border border-orbit-border text-(--text-muted)">
                       {act.id}
                     </span>
                     <span className="text-xs font-bold text-status-ai">{act.who}</span>
-                    <span className="text-xs text-[var(--text-muted)] font-mono">截止：{act.when}</span>
+                    <span className="text-xs text-(--text-muted) font-mono">截止：{act.when}</span>
                   </div>
-                  <p className="text-sm font-medium text-[var(--text-secondary)]">{act.what}</p>
+                  <p className="text-sm font-medium text-(--text-secondary)">{act.what}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="text-right text-xs">
-                    <span className="text-[var(--text-muted)] block">验收目标</span>
+                    <span className="text-(--text-muted) block">验收目标</span>
                     <span className="text-status-success font-mono font-medium">{act.targetMetric}</span>
                   </div>
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-orbit-success/10 text-status-ai border border-orbit-success/30">

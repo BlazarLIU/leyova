@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { TrendingUp, Eye, ShoppingCart, DollarSign, CalendarDays } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { TrendChart } from '@/components/charts'
 import { api } from '@/services/api'
 
 const fadeIn = {
@@ -102,19 +103,17 @@ export function AnalyticsPage() {
       .catch((err) => { console.error('[数据分析] 加载失败', err) })
   }, [dateRange, metric])
 
-  const { format: formatValue } = metricLabelMap[metric]
-  const maxValue = Math.max(...trendData.map(d => d.value), 1)
-
-  const MetricIcon = metricOptions.find(o => o.value === metric)?.icon ?? TrendingUp
+  const { format: formatValue, unit: metricUnit } = metricLabelMap[metric]
+  const metricLabel = metricOptions.find(o => o.value === metric)?.label ?? '指标'
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">数据分析</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">多维度数据分析</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">数据分析</h1>
+            <p className="text-(--text-muted) text-sm mt-1">多维度数据分析</p>
           </div>
         </div>
       </motion.div>
@@ -128,7 +127,7 @@ export function AnalyticsPage() {
       >
         {/* Date range */}
         <div className="flex items-center gap-2">
-          <CalendarDays className="w-4 h-4 text-[var(--text-muted)]" />
+          <CalendarDays className="w-4 h-4 text-(--text-muted)" />
           <div className="flex items-center gap-1">
             {dateRangeOptions.map((opt) => (
               <button
@@ -136,8 +135,8 @@ export function AnalyticsPage() {
                 onClick={() => setDateRange(opt.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                   dateRange === opt.value
-                    ? 'bg-orbit-primary/15 text-orbit-primary-light border border-orbit-primary/30'
-                    : 'text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border hover:text-[var(--text-primary)]'
+                    ? 'bg-orbit-primary/15 text-status-brand border border-orbit-primary/30'
+                    : 'text-(--text-muted) bg-orbit-surface2 border border-orbit-border hover:text-(--text-primary)'
                 }`}
               >
                 {opt.label}
@@ -148,7 +147,7 @@ export function AnalyticsPage() {
 
         {/* Metric selector */}
         <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-[var(--text-muted)]" />
+          <TrendingUp className="w-4 h-4 text-(--text-muted)" />
           <div className="flex items-center gap-1">
             {metricOptions.map((opt) => {
               const Icon = opt.icon
@@ -158,8 +157,8 @@ export function AnalyticsPage() {
                   onClick={() => setMetric(opt.value)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                     metric === opt.value
-                      ? 'bg-orbit-primary/15 text-orbit-primary-light border border-orbit-primary/30'
-                      : 'text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border hover:text-[var(--text-primary)]'
+                      ? 'bg-orbit-primary/15 text-status-brand border border-orbit-primary/30'
+                      : 'text-(--text-muted) bg-orbit-surface2 border border-orbit-border hover:text-(--text-primary)'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -177,34 +176,22 @@ export function AnalyticsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.2 }}
       >
-        <Card>
-          <CardHeader
-            title="趋势图表"
-            subtitle={`选定指标的趋势变化 (${dateRange === '7d' ? '近7天' : dateRange === '30d' ? '近30天' : '自定义'})`}
-            actions={
-              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] bg-orbit-surface2 px-2 py-1 rounded-md border border-orbit-border">
-                <MetricIcon className="w-3.5 h-3.5" />
-                <span>{metricOptions.find(o => o.value === metric)?.label}</span>
-              </div>
-            }
-          />
-          <CardBody>
-            <div className="flex items-end justify-between gap-2 h-56 pt-2 pb-1">
-              {trendData.map((item) => (
-                <div key={item.date} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-[11px] text-[var(--text-muted)] font-medium">
-                    {formatValue(item.value)}
-                  </span>
-                  <div
-                    className="w-full max-w-[48px] bg-gradient-to-t from-orbit-accent to-orbit-success rounded-t-md transition-all duration-300 hover:to-orbit-success"
-                    style={{ height: `${(item.value / maxValue) * 100}%` }}
-                  />
-                  <span className="text-[11px] text-[var(--text-primary)]">{item.date}</span>
-                </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
+        <TrendChart
+          title={`${metricLabel}趋势`}
+          subtitle={`选定指标的趋势变化 (${dateRange === '7d' ? '近7天' : dateRange === '30d' ? '近30天' : '自定义'})`}
+          data={trendData}
+          xKey="date"
+          series={[{ key: 'value', label: metricLabel }]}
+          unit={metricUnit}
+          height={260}
+          caliber={[{ label: '口径', value: `按日汇总 · ${metricLabel}` }]}
+          timeWindow={dateRange === '7d' ? '近 7 天' : dateRange === '30d' ? '近 30 天' : '自定义区间'}
+          actions={
+            <span className="text-xs text-(--text-muted)">
+              {formatValue(trendData.reduce((s, d) => s + d.value, 0))}
+            </span>
+          }
+        />
       </motion.div>
 
       {/* Detail table */}
@@ -220,38 +207,38 @@ export function AnalyticsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-orbit-border">
-                    <th className="text-left text-xs text-[var(--text-muted)] font-medium px-5 py-3">日期</th>
-                    <th className="text-right text-xs text-[var(--text-muted)] font-medium px-5 py-3">GMV</th>
-                    <th className="text-right text-xs text-[var(--text-muted)] font-medium px-5 py-3">订单数</th>
-                    <th className="text-right text-xs text-[var(--text-muted)] font-medium px-5 py-3">客单价</th>
-                    <th className="text-right text-xs text-[var(--text-muted)] font-medium px-5 py-3">观看人数</th>
-                    <th className="text-right text-xs text-[var(--text-muted)] font-medium px-5 py-3">转化率</th>
+                    <th className="text-left text-xs text-(--text-muted) font-medium px-5 py-3">日期</th>
+                    <th className="text-right text-xs text-(--text-muted) font-medium px-5 py-3">GMV</th>
+                    <th className="text-right text-xs text-(--text-muted) font-medium px-5 py-3">订单数</th>
+                    <th className="text-right text-xs text-(--text-muted) font-medium px-5 py-3">客单价</th>
+                    <th className="text-right text-xs text-(--text-muted) font-medium px-5 py-3">观看人数</th>
+                    <th className="text-right text-xs text-(--text-muted) font-medium px-5 py-3">转化率</th>
                   </tr>
                 </thead>
                 <tbody>
                   {detailData.map((row) => (
                     <tr
                       key={row.date}
-                      className="border-b border-orbit-border hover:bg-[var(--hover-bg)] transition-colors"
+                      className="border-b border-orbit-border hover:bg-(--hover-bg) transition-colors"
                     >
-                      <td className="px-5 py-3.5 text-[var(--text-secondary)] font-medium">{row.date}</td>
+                      <td className="px-5 py-3.5 text-(--text-secondary) font-medium">{row.date}</td>
                       <td className="px-5 py-3.5 text-right text-status-success font-medium">{row.gmv}</td>
-                      <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] tabular-nums">{row.orders.toLocaleString()}</td>
-                      <td className="px-5 py-3.5 text-right text-[var(--text-secondary)]">{row.avgOrder}</td>
-                      <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] tabular-nums">{row.viewers.toLocaleString()}</td>
-                      <td className="px-5 py-3.5 text-right text-[var(--text-secondary)]">{row.conversion}</td>
+                      <td className="px-5 py-3.5 text-right text-(--text-secondary) tabular-nums">{row.orders.toLocaleString()}</td>
+                      <td className="px-5 py-3.5 text-right text-(--text-secondary)">{row.avgOrder}</td>
+                      <td className="px-5 py-3.5 text-right text-(--text-secondary) tabular-nums">{row.viewers.toLocaleString()}</td>
+                      <td className="px-5 py-3.5 text-right text-(--text-secondary)">{row.conversion}</td>
                     </tr>
                   ))}
                 </tbody>
                 {/* Summary row */}
                 <tfoot>
                   <tr className="bg-orbit-surface2 border-t-2 border-orbit-border">
-                    <td className="px-5 py-3.5 text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">合计</td>
+                    <td className="px-5 py-3.5 text-xs font-semibold text-(--text-secondary) uppercase tracking-wider">合计</td>
                     <td className="px-5 py-3.5 text-right text-status-success font-bold">{totals.gmv}</td>
-                    <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] font-bold tabular-nums">{totals.orders.toLocaleString()}</td>
-                    <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] font-bold">{totals.avgOrder}</td>
-                    <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] font-bold tabular-nums">{totals.viewers.toLocaleString()}</td>
-                    <td className="px-5 py-3.5 text-right text-[var(--text-secondary)] font-bold">{totals.conversion}</td>
+                    <td className="px-5 py-3.5 text-right text-(--text-secondary) font-bold tabular-nums">{totals.orders.toLocaleString()}</td>
+                    <td className="px-5 py-3.5 text-right text-(--text-secondary) font-bold">{totals.avgOrder}</td>
+                    <td className="px-5 py-3.5 text-right text-(--text-secondary) font-bold tabular-nums">{totals.viewers.toLocaleString()}</td>
+                    <td className="px-5 py-3.5 text-right text-(--text-secondary) font-bold">{totals.conversion}</td>
                   </tr>
                 </tfoot>
               </table>

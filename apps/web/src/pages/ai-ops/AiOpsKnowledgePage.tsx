@@ -19,29 +19,29 @@ export function AiOpsKnowledgePage() {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-orbit-bg h-full">
-      <div className="px-6 py-3 border-b border-[var(--border)] bg-orbit-surface/95 backdrop-blur-md flex items-center justify-between">
+      <div className="px-6 py-3 border-b border-orbit-border bg-orbit-surface/95 backdrop-blur-md flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-orbit-success/20 text-status-ai border border-orbit-success/30">
             系统治理 · 内核服务
           </span>
-          <span className="text-sm text-[var(--text-secondary)] font-bold flex items-center gap-1.5">
+          <span className="text-sm text-(--text-secondary) font-bold flex items-center gap-1.5">
             <BrainCircuit className="w-4 h-4 text-status-ai" />
             <span>本地知识库、文档索引与违禁词合规中心</span>
           </span>
         </div>
-        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+        <div className="flex items-center gap-3 text-xs text-(--text-muted)">
           {user?.role === 'super_admin' && (
             <Link
               to="/system/config?tab=ai"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-orbit-primary/50 hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1 text-xs text-(--text-secondary) hover:border-orbit-primary/50 hover:text-(--text-primary) transition-colors"
             >
               <Bot className="w-3.5 h-3.5 text-status-ai" />
               <span>AI 模型与向量配置</span>
             </Link>
           )}
           <Link
-            to="/compliance/radar"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-orbit-primary/50 hover:text-[var(--text-primary)] transition-colors"
+            to="/compliance/rules"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1 text-xs text-(--text-secondary) hover:border-orbit-primary/50 hover:text-(--text-primary) transition-colors"
           >
             <Radio className="w-3.5 h-3.5 text-orbit-primary" />
             <span>查看平台合规风控雷达</span>
@@ -53,7 +53,7 @@ export function AiOpsKnowledgePage() {
         </div>
       </div>
 
-      <div className="px-6 pt-3 flex items-center gap-1 border-b border-[var(--border)]">
+      <div className="px-6 pt-3 flex items-center gap-1 border-b border-orbit-border">
         {availableTabs.map((item) => {
           const Icon = item.icon
           const active = tab === item.key
@@ -63,8 +63,8 @@ export function AiOpsKnowledgePage() {
               onClick={() => setTab(item.key)}
               className={`flex items-center gap-1.5 px-3 py-2 text-xs rounded-t-lg border-b-2 transition-colors ${
                 active
-                  ? 'border-status-ai text-[var(--text-primary)] bg-orbit-surface2/60'
-                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                  ? 'border-status-ai text-(--text-primary) bg-orbit-surface2/60'
+                  : 'border-transparent text-(--text-muted) hover:text-(--text-secondary)'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />

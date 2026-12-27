@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { FunnelChart, ShareChart } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/utils/cn'
@@ -320,7 +321,7 @@ export function IngestWizardPage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px] w-full">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400 w-full">
       <PageHeader
         title="多平台数据接入"
         subtitle="上传各平台后台导出文件，经字段映射与自定义清洗后写入标准事实表"
@@ -347,13 +348,13 @@ export function IngestWizardPage() {
                     'flex items-center gap-2 rounded-lg px-3 py-2 text-xs whitespace-nowrap transition',
                     active && 'bg-orbit-success/15 text-status-ai ring-1 ring-orbit-success/40',
                     done && 'bg-orbit-success/10 text-status-success',
-                    !active && !done && 'text-[var(--text-muted)]',
+                    !active && !done && 'text-(--text-muted)',
                   )}
                 >
                   {done ? <CheckCircle className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                   <span className="font-medium">{i + 1}. {s.label}</span>
                 </div>
-                {i < STEPS.length - 1 && <ChevronRight className="h-3 w-3 shrink-0 text-[var(--text-primary)]" />}
+                {i < STEPS.length - 1 && <ChevronRight className="h-3 w-3 shrink-0 text-(--text-primary)" />}
               </div>
             )
           })}
@@ -381,13 +382,13 @@ export function IngestWizardPage() {
                   'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-12 transition',
                   isDragOver
                     ? 'border-orbit-success/60 bg-orbit-success/5'
-                    : 'border-[var(--border)] hover:border-[var(--border)] hover:bg-orbit-surface2/70',
+                    : 'border-orbit-border hover:border-orbit-border hover:bg-orbit-surface2/70',
                 )}
               >
-                <Upload className="h-10 w-10 text-[var(--text-muted)]" />
+                <Upload className="h-10 w-10 text-(--text-muted)" />
                 <div className="text-center">
-                  <p className="text-sm font-medium text-[var(--text-secondary)]">点击选择或拖拽文件到此处</p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">支持 CSV / XLSX / XLS，单文件最大 100MB</p>
+                  <p className="text-sm font-medium text-(--text-secondary)">点击选择或拖拽文件到此处</p>
+                  <p className="mt-1 text-xs text-(--text-muted)">支持 CSV / XLSX / XLS，单文件最大 100MB</p>
                 </div>
               </div>
               <input
@@ -411,19 +412,19 @@ export function IngestWizardPage() {
           <Card>
             <CardHeader>选择数据归属</CardHeader>
             <CardBody className="space-y-4">
-              <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+              <div className="flex items-center gap-2 text-sm text-(--text-muted)">
                 <FileText className="h-4 w-4" />
-                <span className="text-[var(--text-secondary)]">{file?.name}</span>
+                <span className="text-(--text-secondary)">{file?.name}</span>
                 <span>({(file!.size / 1024).toFixed(1)} KB)</span>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">所属平台</label>
+                  <label className="mb-1 block text-xs font-medium text-(--text-muted)">所属平台</label>
                   <select
                     value={platformCode}
                     onChange={(e) => { setPlatformCode(e.target.value); setShopId(null) }}
-                    className="w-full rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                    className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
                   >
                     <option value="">请选择平台</option>
                     {platforms.filter((p) => p.is_enabled && p.isPermitted !== false).map((p) => (
@@ -433,11 +434,11 @@ export function IngestWizardPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">所属店铺</label>
+                  <label className="mb-1 block text-xs font-medium text-(--text-muted)">所属店铺</label>
                   <select
                     value={shopId ?? ''}
                     onChange={(e) => setShopId(Number(e.target.value) || null)}
-                    className="w-full rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                    className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
                     disabled={!platformCode}
                   >
                     <option value="">请选择店铺</option>
@@ -448,11 +449,11 @@ export function IngestWizardPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">数据类型</label>
+                  <label className="mb-1 block text-xs font-medium text-(--text-muted)">数据类型</label>
                   <select
                     value={dataType}
                     onChange={(e) => setDataType(e.target.value as 'trade' | 'traffic')}
-                    className="w-full rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                    className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
                   >
                     <option value="trade">交易事实（GMV / 订单 / 退款）</option>
                     <option value="traffic">流量事实（展现 / 点击 / 访客）</option>
@@ -460,14 +461,14 @@ export function IngestWizardPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                  <label className="mb-1 block text-xs font-medium text-(--text-muted)">
                     兜底业务日期（文件无日期列时使用）
                   </label>
                   <input
                     type="date"
                     value={businessDate}
                     onChange={(e) => setBusinessDate(e.target.value)}
-                    className="w-full rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-[var(--text-muted)]"
+                    className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-3 py-2 text-sm text-(--text-muted)"
                   />
                 </div>
               </div>
@@ -483,19 +484,19 @@ export function IngestWizardPage() {
             <CardHeader>字段映射（标准字段 ← 文件列）</CardHeader>
             <CardBody>
               {!template ? (
-                <p className="text-sm text-[var(--text-muted)]">加载中…</p>
+                <p className="text-sm text-(--text-muted)">加载中…</p>
               ) : (
                 <div className="space-y-2">
                   {template.fields.map((f) => (
                     <div key={f.field} className="grid grid-cols-2 items-center gap-3 rounded-lg bg-orbit-surface2 px-3 py-2">
-                      <div className="text-sm text-[var(--text-secondary)]">
+                      <div className="text-sm text-(--text-secondary)">
                         {FIELD_LABELS[f.field] || f.field}
                         {f.required && <span className="ml-1 text-status-danger">*</span>}
                       </div>
                       <select
                         value={mapping[f.field] || ''}
                         onChange={(e) => setMapping((m) => ({ ...m, [f.field]: e.target.value || null }))}
-                        className="w-full rounded-lg border border-[var(--border)] bg-orbit-surface2 border border-orbit-border px-2 py-1.5 text-sm text-[var(--text-muted)]"
+                        className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 border border-orbit-border px-2 py-1.5 text-sm text-(--text-muted)"
                       >
                         <option value="">（不映射）</option>
                         {(preview?.headers || []).map((h) => (
@@ -510,10 +511,10 @@ export function IngestWizardPage() {
                 </div>
               )}
               {!preview && loading && (
-                <p className="mt-3 text-xs text-[var(--text-muted)]">正在解析文件列名…</p>
+                <p className="mt-3 text-xs text-(--text-muted)">正在解析文件列名…</p>
               )}
               {preview && (
-                <p className="mt-3 text-xs text-[var(--text-muted)]">
+                <p className="mt-3 text-xs text-(--text-muted)">
                   已识别 {preview.headers.length} 个列，系统已给出映射建议。留空表示不映射该字段。
                 </p>
               )}
@@ -528,18 +529,18 @@ export function IngestWizardPage() {
           <Card>
             <CardHeader>选择清洗规则集</CardHeader>
             <CardBody className="space-y-2">
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-orbit-surface2/70">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-orbit-border px-3 py-2 hover:bg-orbit-surface2/70">
                 <input
                   type="radio"
                   checked={ruleSetId === null}
                   onChange={() => setRuleSetId(null)}
                 />
-                <span className="text-sm text-[var(--text-secondary)]">不使用清洗规则（原始数据直接映射）</span>
+                <span className="text-sm text-(--text-secondary)">不使用清洗规则（原始数据直接映射）</span>
               </label>
               {(template?.ruleSets || []).map((rs) => (
                 <label
                   key={rs.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border)] px-3 py-2 hover:bg-orbit-surface2/70"
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-orbit-border px-3 py-2 hover:bg-orbit-surface2/70"
                 >
                   <input
                     type="radio"
@@ -549,16 +550,16 @@ export function IngestWizardPage() {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-[var(--text-secondary)]">{rs.name}</span>
+                      <span className="text-sm text-(--text-secondary)">{rs.name}</span>
                       {rs.is_system && <Badge variant="info">官方</Badge>}
-                      <span className="text-xs text-[var(--text-muted)]">{rs.rules?.length || 0} 条规则</span>
+                      <span className="text-xs text-(--text-muted)">{rs.rules?.length || 0} 条规则</span>
                     </div>
-                    {rs.description && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{rs.description}</p>}
+                    {rs.description && <p className="mt-0.5 text-xs text-(--text-muted)">{rs.description}</p>}
                   </div>
                 </label>
               ))}
               {(!template?.ruleSets || template.ruleSets.length === 0) && (
-                <p className="text-sm text-[var(--text-muted)]">该平台暂无可用清洗规则集</p>
+                <p className="text-sm text-(--text-muted)">该平台暂无可用清洗规则集</p>
               )}
             </CardBody>
           </Card>
@@ -608,7 +609,7 @@ export function IngestWizardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-left text-[var(--text-muted)]">
+                    <tr className="border-b border-orbit-border text-left text-(--text-muted)">
                       <th className="py-2 pr-3">业务日期</th>
                       <th className="py-2 pr-3">渠道</th>
                       {Object.keys(preview.mappedPreview[0]?.values || {}).map((k) => (
@@ -618,7 +619,7 @@ export function IngestWizardPage() {
                   </thead>
                   <tbody>
                     {preview.mappedPreview.map((r, i) => (
-                      <tr key={i} className="border-b border-[var(--border)] text-[var(--text-secondary)]">
+                      <tr key={i} className="border-b border-orbit-border text-(--text-secondary)">
                         <td className="py-1.5 pr-3 font-mono">{r.bizDate}</td>
                         <td className="py-1.5 pr-3">{r.channelName}</td>
                         {Object.keys(preview.mappedPreview[0]?.values || {}).map((k) => (
@@ -645,22 +646,48 @@ export function IngestWizardPage() {
             </Card>
           )}
 
+          {preview.cleanReport && (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <FunnelChart
+                title="清洗漏斗"
+                subtitle="输入行 → 清洗成功行"
+                levels={[
+                  { name: '输入行', count: preview.cleanReport.inputRowsCount },
+                  { name: '清洗成功', count: preview.cleanReport.successRowsCount },
+                ]}
+                caliber={[{ label: '口径', value: '按清洗报告统计行数' }]}
+              />
+              <ShareChart
+                title="清洗结果分布"
+                variant="stacked"
+                unit="行"
+                data={[
+                  { name: '通过', value: preview.cleanReport.successRowsCount - preview.cleanReport.modifiedRowsCount - preview.cleanReport.markedRowsCount },
+                  { name: '修正', value: preview.cleanReport.modifiedRowsCount },
+                  { name: '标记', value: preview.cleanReport.markedRowsCount },
+                  { name: '剔除', value: preview.cleanReport.droppedRowsCount },
+                ]}
+                caliber={[{ label: '口径', value: '按清洗 Diff 状态统计' }]}
+              />
+            </div>
+          )}
+
           {preview.cleanReport && preview.cleanReport.sampleDiffs.length > 0 && (
             <Card>
               <CardHeader>清洗 Diff 对照（前 10 条）</CardHeader>
               <CardBody className="space-y-2">
                 {preview.cleanReport.sampleDiffs.slice(0, 10).map((d, i) => (
-                  <div key={i} className="rounded border border-[var(--border)] p-2 text-xs">
+                  <div key={i} className="rounded border border-orbit-border p-2 text-xs">
                     <div className="mb-1 flex items-center gap-2">
                       <Badge variant={d.status === 'dropped' ? 'danger' : d.status === 'marked' ? 'warning' : 'success'}>
                         {d.status}
                       </Badge>
-                      <span className="text-[var(--text-muted)]">第 {d.rowIndex} 行</span>
-                      {d.reason && <span className="text-[var(--text-muted)]">{d.reason}</span>}
+                      <span className="text-(--text-muted)">第 {d.rowIndex} 行</span>
+                      {d.reason && <span className="text-(--text-muted)">{d.reason}</span>}
                     </div>
                     {d.status !== 'dropped' && (
                       <div className="grid grid-cols-2 gap-2">
-                        <pre className="overflow-x-auto rounded bg-orbit-surface p-1.5 text-[10px] text-[var(--text-muted)]">
+                        <pre className="overflow-x-auto rounded bg-orbit-surface p-1.5 text-[10px] text-(--text-muted)">
                           {JSON.stringify(d.original).slice(0, 200)}
                         </pre>
                         <pre className="overflow-x-auto rounded bg-orbit-surface p-1.5 text-[10px] text-status-success/80">
@@ -682,13 +709,13 @@ export function IngestWizardPage() {
           <Card>
             <CardBody className="space-y-3 text-center py-10">
               <CheckCircle className="mx-auto h-12 w-12 text-status-success" />
-              <h2 className="text-lg font-semibold text-[var(--text-primary)]">导入完成</h2>
+              <h2 className="text-lg font-semibold text-(--text-primary)">导入完成</h2>
               <div className="mx-auto grid max-w-md grid-cols-3 gap-3 text-sm">
                 <StatCard label="输入行数" value={result.inputRows} />
                 <StatCard label="成功入库" value={result.insertedRows} tone="ok" />
                 <StatCard label="拒绝行数" value={result.rejectedRows} tone={result.rejectedRows > 0 ? 'warn' : 'ok'} />
               </div>
-              <p className="text-xs text-[var(--text-muted)]">任务 ID: {result.jobId}</p>
+              <p className="text-xs text-(--text-muted)">任务 ID: {result.jobId}</p>
               <Button onClick={reset} className="mt-2">继续上传下一份</Button>
             </CardBody>
           </Card>
@@ -725,16 +752,16 @@ export function IngestWizardPage() {
 
 function StatCard({ label, value, tone }: { label: string; value: number; tone?: 'ok' | 'warn' }) {
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-orbit-surface2 px-3 py-2 text-center">
+    <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-center">
       <div
         className={cn(
           'text-xl font-semibold',
-          tone === 'ok' ? 'text-status-success' : tone === 'warn' ? 'text-status-warning' : 'text-[var(--text-secondary)]',
+          tone === 'ok' ? 'text-status-success' : tone === 'warn' ? 'text-status-warning' : 'text-(--text-secondary)',
         )}
       >
         {value}
       </div>
-      <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{label}</div>
+      <div className="mt-0.5 text-[11px] text-(--text-muted)">{label}</div>
     </div>
   )
 }

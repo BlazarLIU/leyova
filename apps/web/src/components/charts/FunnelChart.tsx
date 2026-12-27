@@ -65,13 +65,13 @@ export function FunnelChart({
           return (
             <div key={level.name}>
               <div className="flex items-center gap-3">
-                <span className="w-[86px] shrink-0 text-[11.5px] font-semibold text-[var(--text-secondary)]">
+                <span className="w-21.5 shrink-0 text-[11.5px] font-semibold text-(--text-secondary)">
                   {level.name}
                 </span>
                 <div className="flex-1">
                   <div
                     className={cn(
-                      'flex h-9 items-center justify-center rounded-md font-mono text-[12px] font-bold text-white transition-all',
+                      'flex h-9 items-center justify-center rounded-md font-mono text-xs font-bold text-white transition-all',
                       idx === 0
                         ? 'bg-orbit-primary/80'
                         : isLast
@@ -83,12 +83,12 @@ export function FunnelChart({
                     {fmtCount(level.count)}
                   </div>
                 </div>
-                <div className="w-[92px] shrink-0 text-right">
+                <div className="w-23 shrink-0 text-right">
                   {idx === 0 ? (
-                    <span className="text-[10.5px] text-[var(--text-subtle)]">入口</span>
+                    <span className="text-[10.5px] text-(--text-subtle)">入口</span>
                   ) : (
                     <>
-                      <p className="font-mono text-[11px] font-bold text-[var(--text-primary)]">
+                      <p className="font-mono text-[11px] font-bold text-(--text-primary)">
                         {level.conversionRate == null ? '—' : `${level.conversionRate}%`}
                       </p>
                       <p className="font-mono text-[9.5px] text-status-danger">

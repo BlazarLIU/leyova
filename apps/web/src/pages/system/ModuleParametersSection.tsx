@@ -18,6 +18,7 @@ import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { useModuleParams, type ModuleParamItem } from '@/hooks/useModuleParams'
+import { ShareChart, ProgressChart } from '@/components/charts'
 
 interface Props {
   userRole: string
@@ -174,7 +175,7 @@ export function ModuleParametersSection({ userRole }: Props) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }} className="space-y-6">
-      {/* 顶部模块分类切换（对齐当前 7 大业务场景） */}
+      {/* 顶部模块分类切换（对齐当前核心业务场景） */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
         {MODULE_TABS.map((tab) => {
           const Icon = tab.icon
@@ -184,8 +185,8 @@ export function ModuleParametersSection({ userRole }: Props) {
               key={tab.key}
               onClick={() => setSelectedModule(tab.key)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium shrink-0 transition-all border ${isActive
-                ? 'bg-orbit-primary/15 text-orbit-primary-light border-orbit-primary/40 shadow-sm shadow-orbit-primary/10'
-                : 'bg-orbit-surface2 text-[var(--text-muted)] border-orbit-border hover:text-[var(--text-primary)] hover:border-orbit-border2'
+                ? 'bg-orbit-primary/15 text-status-brand border-orbit-primary/40 shadow-sm shadow-orbit-primary/10'
+                : 'bg-orbit-surface2 text-(--text-muted) border-orbit-border hover:text-(--text-primary) hover:border-orbit-border2'
                 }`}
             >
               <Icon className="w-4 h-4" />
@@ -201,11 +202,11 @@ export function ModuleParametersSection({ userRole }: Props) {
       </div>
 
       {/* 提示条 */}
-      <div className="flex items-center justify-between p-3 rounded-xl bg-orbit-primary/10 border border-orbit-primary/20 text-xs text-orbit-primary-light">
+      <div className="flex items-center justify-between p-3 rounded-xl bg-orbit-primary/10 border border-orbit-primary/20 text-xs text-status-brand">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 shrink-0 text-orbit-accent" />
+          <Sparkles className="w-4 h-4 shrink-0 text-status-brand" />
           <span>
-            <strong>模块业务参数中心：</strong>已收敛至当前 7 大核心场景关联的 8 组参数配置，修改保存后立即同步给业务规则与 AI 分析上下文。
+            <strong>模块业务参数中心：</strong>已收敛至当前核心场景关联的 8 组参数配置，修改保存后立即同步给业务规则与 AI 分析上下文。
           </span>
         </div>
         {isReadOnly && (
@@ -233,6 +234,50 @@ export function ModuleParametersSection({ userRole }: Props) {
         )}
       </AnimatePresence>
 
+      {effectiveParams.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="当前模块参数类型分布"
+            subtitle={MODULE_TABS.find((t) => t.key === selectedModule)?.name}
+            variant="stacked"
+            unit="项"
+            data={Object.entries(
+              effectiveParams.reduce<Record<string, number>>((acc, p) => {
+                const key =
+                  p.param_type === 'percentage'
+                    ? '百分比'
+                    : p.param_type === 'number'
+                      ? '数值'
+                      : p.param_type === 'boolean'
+                        ? '开关'
+                        : '文本'
+                acc[key] = (acc[key] || 0) + 1
+                return acc
+              }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            caliber={[{ label: '口径', value: '当前选中模块的参数项按数据类型统计' }]}
+          />
+          <ProgressChart
+            title="参数配置完整度"
+            subtitle="已填写值 / 当前模块参数总数"
+            items={[
+              {
+                label: '已配置参数',
+                value: effectiveParams.filter((p) => p.param_value !== '' && p.param_value != null).length,
+                max: Math.max(effectiveParams.length, 1),
+                display: `${effectiveParams.filter((p) => p.param_value !== '' && p.param_value != null).length} / ${effectiveParams.length} 项`,
+                tone:
+                  effectiveParams.filter((p) => p.param_value !== '' && p.param_value != null).length ===
+                  effectiveParams.length
+                    ? 'success'
+                    : 'warning',
+              },
+            ]}
+            caliber={[{ label: '口径', value: '已填写参数值数 / 当前模块参数总数' }]}
+          />
+        </div>
+      )}
+
       {/* 参数维护卡片 */}
       <Card>
         <CardHeader
@@ -249,14 +294,14 @@ export function ModuleParametersSection({ userRole }: Props) {
         />
         <CardBody>
           {effectiveParams.length === 0 ? (
-            <div className="py-12 text-center text-[var(--text-muted)] text-xs">暂无配置参数项</div>
+            <div className="py-12 text-center text-(--text-muted) text-xs">暂无配置参数项</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {effectiveParams.map((p) => (
                 <div key={p.param_key} className="p-4 rounded-xl bg-orbit-surface2/60 border border-orbit-border space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[var(--text-secondary)]">{p.param_name}</span>
-                    <span className="text-[10px] font-mono text-[var(--text-muted)]">{p.param_key}</span>
+                    <span className="text-xs font-bold text-(--text-secondary)">{p.param_name}</span>
+                    <span className="text-[10px] font-mono text-(--text-muted)">{p.param_key}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
@@ -268,11 +313,11 @@ export function ModuleParametersSection({ userRole }: Props) {
                         const val = e.target.value
                         setGenericForm((prev) => ({ ...prev, [p.param_key]: val }))
                       }}
-                      className="flex-1 text-xs bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 font-mono font-bold text-[var(--text-secondary)] outline-none focus:border-orbit-primary"
+                      className="flex-1 text-xs bg-orbit-surface border border-orbit-border rounded-lg px-3 py-2 font-mono font-bold text-(--text-secondary) outline-none focus:border-orbit-primary"
                     />
-                    {p.unit && <span className="text-xs text-[var(--text-muted)] font-mono w-14">{p.unit}</span>}
+                    {p.unit && <span className="text-xs text-(--text-muted) font-mono w-14">{p.unit}</span>}
                   </div>
-                  {p.description && <p className="text-[11px] text-[var(--text-muted)]">{p.description}</p>}
+                  {p.description && <p className="text-[11px] text-(--text-muted)">{p.description}</p>}
                 </div>
               ))}
             </div>

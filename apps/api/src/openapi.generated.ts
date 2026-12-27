@@ -12661,7 +12661,7 @@ export const openapiSpec = {
         "tags": [
           "NetROI"
         ],
-        "summary": "7大平台官方广告归因窗口与结算周期字典",
+        "summary": "各平台官方广告归因窗口与结算周期字典",
         "description": "GET /api/v1/net-roi/attribution-windows",
         "responses": {
           "200": {
@@ -16348,6 +16348,88 @@ export const openapiSpec = {
         ],
         "summary": "POST /api/v1/scripts/templates",
         "description": "POST /api/v1/scripts/templates",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/scripts/templates/{id}": {
+      "put": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "PUT /api/v1/scripts/templates/{id}",
+        "description": "PUT /api/v1/scripts/templates/{id}",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/scripts/templates/{id}/use": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/scripts/templates/{id}/use",
+        "description": "POST /api/v1/scripts/templates/{id}/use",
         "responses": {
           "200": {
             "description": "请求成功",

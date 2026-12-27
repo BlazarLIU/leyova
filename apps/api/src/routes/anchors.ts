@@ -17,6 +17,14 @@ export async function anchorRoutes(app: FastifyInstance) {
       const result = await withRlsContext(user, async (client, scope) => {
         let sql = `SELECT a.id, a.name, COALESCE(a.platform_code, a.platform) AS platform,
                           a.level, a.status,
+                          COALESCE(ap.followers, 0)::bigint AS followers,
+                          COALESCE(ap.email, '') AS email,
+                          COALESCE(ap.phone, '') AS phone,
+                          COALESCE(ap.tags, '{}'::text[]) AS tags,
+                          EXISTS (
+                            SELECT 1 FROM live_sessions cur
+                            WHERE cur.anchor_id = a.id AND cur.status = 'live'
+                          ) AS is_live,
                           COALESCE(AVG(ls.gmv), 0) AS avg_gmv,
                           COALESCE(AVG(ls.views), 0)::int AS avg_views,
                           COALESCE(AVG(ls.uv_value), 0) AS avg_uv_value,
@@ -28,6 +36,7 @@ export async function anchorRoutes(app: FastifyInstance) {
                           ac.expression, ac.interaction, ac.conversion,
                           ac.professionalism, ac.overall
                    FROM anchors a
+                   LEFT JOIN anchor_profiles ap ON ap.id = a.id
                    LEFT JOIN live_sessions ls ON ls.anchor_id = a.id AND ls.status = 'completed'
                    LEFT JOIN LATERAL (
                      SELECT * FROM anchor_capabilities
@@ -36,9 +45,17 @@ export async function anchorRoutes(app: FastifyInstance) {
                    ) ac ON true
                    WHERE a.status = 1`
         const params: any[] = []
-        if (query.status !== undefined) {
-          params.push(parseInt(query.status))
-          sql += ` AND a.status = $${params.length}`
+        if (query.status !== undefined && query.status !== '' && query.status !== 'all') {
+          if (query.status === 'live') {
+            sql += ` AND EXISTS (SELECT 1 FROM live_sessions cur WHERE cur.anchor_id = a.id AND cur.status = 'live')`
+          } else if (query.status === 'offline') {
+            sql += ` AND NOT EXISTS (SELECT 1 FROM live_sessions cur WHERE cur.anchor_id = a.id AND cur.status = 'live')`
+          } else if (query.status === 'resting') {
+            sql = sql.replace('WHERE a.status = 1', 'WHERE a.status = 0')
+          } else if (/^\d+$/.test(query.status)) {
+            params.push(parseInt(query.status, 10))
+            sql = sql.replace('WHERE a.status = 1', `WHERE a.status = $${params.length}`)
+          }
         }
         // query.platform 也按 platform_code 过滤（code 格式，如 'douyin'）
         if (query?.platform) {
@@ -56,7 +73,7 @@ export async function anchorRoutes(app: FastifyInstance) {
           params.push(Number(user.anchorId))
           sql += ` AND a.id = $${params.length}`
         }
-        sql += ' GROUP BY a.id, a.name, COALESCE(a.platform_code, a.platform), a.level, a.status, ac.expression, ac.interaction, ac.conversion, ac.professionalism, ac.overall'
+        sql += ' GROUP BY a.id, a.name, COALESCE(a.platform_code, a.platform), a.level, a.status, ap.followers, ap.email, ap.phone, ap.tags, ac.expression, ac.interaction, ac.conversion, ac.professionalism, ac.overall'
         sql += ' ORDER BY a.id'
         return client.query(sql, params)
       })
@@ -70,7 +87,12 @@ export async function anchorRoutes(app: FastifyInstance) {
         const weakness = r.overall != null ? (labels as any)[minKey] : ''
         return {
           id: r.id, name: r.name, role: 'anchor', status: r.status,
+          liveStatus: r.is_live ? 'live' : (r.status === 0 ? 'resting' : 'offline'),
           platform: r.platform, level: r.level,
+          followers: Number(r.followers || 0),
+          email: r.email || '',
+          phone: r.phone || '',
+          tags: Array.isArray(r.tags) ? r.tags : [],
           // P2-D6 范围外批次：时间戳按上海时区取日历日展示，避免 UTC 切日导致北京 0-8 点记录日期前移
           createdAt: r.created_at ? shanghaiDateOf(new Date(r.created_at)) : '',
           avgGMV: parseFloat(r.avg_gmv),
@@ -323,6 +345,69 @@ export async function anchorRoutes(app: FastifyInstance) {
       return sendOk(reply, { id: createdId })
     } catch {
       return reply.code(500).send({ success: false, message: '创建失败' })
+    }
+  })
+
+  // ── PUT /api/v1/scripts/templates/:id ──
+  app.put('/api/v1/scripts/templates/:id', { preHandler: [requireRole(['super_admin', 'ops_director', 'ops_staff', 'hrbp'])] }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    if (!/^\d+$/.test(id)) return sendError(reply, 400, '无效的话术模板 ID')
+    const body = request.body as { category?: string; title?: string; scenario?: string; content?: string }
+    if (!body.title?.trim()) return sendError(reply, 400, '请输入话术标题')
+    try {
+      const updated = await withRlsContext(request, async (client) => {
+        const res = await client.query(
+          `UPDATE anchor_script_templates
+           SET category = COALESCE($1, category),
+               title = $2,
+               scenario = COALESCE($3, scenario),
+               content = COALESCE($4, content)
+           WHERE id = $5
+           RETURNING id`,
+          [body.category || null, body.title!.trim(), body.scenario?.trim() ?? null, body.content?.trim() ?? null, Number(id)],
+        )
+        if (res.rows.length > 0) {
+          await writeAuditLog(client, {
+            request,
+            action: 'anchors.script_template.update',
+            resourceType: 'anchor_script_templates',
+            resourceId: id,
+            afterData: { id: Number(id), title: body.title!.trim(), category: body.category },
+          })
+        }
+        return res.rows[0] ?? null
+      })
+      if (!updated) return sendError(reply, 404, '话术模板不存在')
+      return sendOk(reply, { id: updated.id })
+    } catch {
+      return sendError(reply, 500, '更新失败')
+    }
+  })
+
+  // ── POST /api/v1/scripts/templates/:id/use ── 记录话术使用次数
+  app.post('/api/v1/scripts/templates/:id/use', { preHandler: [requireAuth] }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+    if (!/^\d+$/.test(id)) return sendError(reply, 400, '无效的话术模板 ID')
+    try {
+      const row = await withRlsContext(request, async (client) => {
+        const res = await client.query(
+          `UPDATE anchor_script_templates
+           SET usage_count = COALESCE(usage_count, 0) + 1,
+               last_used = CURRENT_DATE
+           WHERE id = $1
+           RETURNING id, usage_count, last_used`,
+          [Number(id)],
+        )
+        return res.rows[0] ?? null
+      })
+      if (!row) return sendError(reply, 404, '话术模板不存在')
+      return sendOk(reply, {
+        id: String(row.id),
+        usageCount: row.usage_count,
+        lastUsed: row.last_used ? shanghaiDateOf(new Date(row.last_used)) : '',
+      })
+    } catch {
+      return sendError(reply, 500, '记录使用次数失败')
     }
   })
 }

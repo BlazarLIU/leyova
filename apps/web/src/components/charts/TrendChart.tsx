@@ -24,10 +24,21 @@ export interface TrendSeries {
   variant?: 'area' | 'line'
 }
 
+export interface TrendBand {
+  /** 区间下界字段 */
+  lowerKey: string
+  /** 区间上界字段 */
+  upperKey: string
+  label?: string
+  color?: string
+}
+
 export interface TrendChartProps {
   data: Array<Record<string, any>>
   xKey: string
   series: TrendSeries[]
+  /** 可选预测/置信区间带（用堆叠面积实现填充） */
+  band?: TrendBand
   title?: React.ReactNode
   subtitle?: string
   state?: ChartState
@@ -54,6 +65,7 @@ export function TrendChart({
   data,
   xKey,
   series,
+  band,
   title,
   subtitle,
   state,
@@ -68,6 +80,19 @@ export function TrendChart({
   actions,
 }: TrendChartProps) {
   const resolvedState: ChartState = state || (data.length === 0 ? 'empty' : 'ready')
+  const chartData = band
+    ? data.map((row) => {
+        const lower = Number(row[band.lowerKey])
+        const upper = Number(row[band.upperKey])
+        const valid = Number.isFinite(lower) && Number.isFinite(upper)
+        return {
+          ...row,
+          __bandLower: valid ? Math.min(lower, upper) : null,
+          __bandSpread: valid ? Math.max(0, Math.max(lower, upper) - Math.min(lower, upper)) : null,
+        }
+      })
+    : data
+  const bandColor = band?.color || CHART_SERIES[3]
 
   return (
     <ChartEnvelope
@@ -83,7 +108,7 @@ export function TrendChart({
     >
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
               {series.map((s, i) => {
                 const color = s.color || CHART_SERIES[i % CHART_SERIES.length]
@@ -95,6 +120,32 @@ export function TrendChart({
                 )
               })}
             </defs>
+            {band && (
+              <>
+                <Area
+                  type="monotone"
+                  dataKey="__bandLower"
+                  stackId="trend-band"
+                  stroke="none"
+                  fill="none"
+                  fillOpacity={0}
+                  dot={false}
+                  activeDot={false}
+                  isAnimationActive={false}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="__bandSpread"
+                  stackId="trend-band"
+                  name={band.label || '预测区间'}
+                  stroke="none"
+                  fill={bandColor}
+                  fillOpacity={0.16}
+                  dot={false}
+                  activeDot={false}
+                />
+              </>
+            )}
             <CartesianGrid stroke={CHART_GRID} strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey={xKey} stroke={CHART_AXIS} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
             <YAxis

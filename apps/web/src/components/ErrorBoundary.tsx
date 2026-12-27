@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <div className="flex-1 p-6 flex items-center justify-center">
           <div className="max-w-md text-center space-y-3">
             <h2 className="text-lg font-semibold text-status-danger mb-2">页面渲染错误</h2>
-            <pre className="text-xs text-[var(--text-muted)] bg-orbit-surface2 p-4 rounded-lg text-left overflow-auto max-h-48">
+            <pre className="text-xs text-(--text-muted) bg-orbit-surface2 p-4 rounded-lg text-left overflow-auto max-h-48">
               {this.state.error?.message}
               {'\n\n'}
               {this.state.error?.stack}
@@ -38,7 +38,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, error: null })}
-                className="px-3 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface text-xs text-[var(--text-primary)] hover:bg-orbit-surface2"
+                className="px-3 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface text-xs text-(--text-primary) hover:bg-orbit-surface2"
               >
                 重试渲染
               </button>

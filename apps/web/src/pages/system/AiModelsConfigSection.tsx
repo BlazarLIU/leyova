@@ -25,6 +25,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
@@ -108,10 +109,10 @@ const DOMAIN_LABEL: Record<string, string> = {
 }
 
 const INPUT_CLS =
-  'w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-[var(--text-primary)] focus:outline-none focus:border-status-ai'
+  'w-full px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border text-sm text-(--text-primary) focus:outline-none focus:border-status-ai'
 
 const COMPACT_INPUT_CLS =
-  'w-full px-2.5 py-1.5 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs text-[var(--text-primary)] focus:outline-none focus:border-status-ai'
+  'w-full px-2.5 py-1.5 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs text-(--text-primary) focus:outline-none focus:border-status-ai'
 
 const isRuleOnlyCollection = (col: Pick<CollectionItem, 'code' | 'domain'>) =>
   col.code === 'banned_words' || col.domain === 'banned'
@@ -499,6 +500,37 @@ export function AiModelsConfigSection() {
       transition={{ duration: 0.35 }}
       className="space-y-6"
     >
+      {vectorCollections.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="向量知识集合领域分布"
+            subtitle="需语义向量检索的知识集合按领域统计"
+            variant="stacked"
+            unit="个"
+            data={Object.entries(
+              vectorCollections.reduce<Record<string, number>>((acc, c) => {
+                const key = DOMAIN_LABEL[c.domain] || c.domain || '其他领域'
+                acc[key] = (acc[key] || 0) + 1
+                return acc
+              }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            caliber={[{ label: '口径', value: '排除违禁词库后的向量知识集合按领域统计' }]}
+          />
+          <ComparisonBars
+            title="知识集合切片量 Top 10"
+            subtitle="按向量切片数量排序"
+            data={[...vectorCollections]
+              .sort((a, b) => Number(b.chunkCount || 0) - Number(a.chunkCount || 0))
+              .slice(0, 10)
+              .map((c) => ({ name: c.name, chunkCount: Number(c.chunkCount || 0) }))}
+            categoryKey="name"
+            series={[{ key: 'chunkCount', label: '切片数' }]}
+            height={260}
+            caliber={[{ label: '口径', value: '知识集合 chunkCount' }]}
+          />
+        </div>
+      )}
+
       {/* ─── 模块 1：对话与推理大模型 ─── */}
       <Card>
         <CardHeader
@@ -513,7 +545,7 @@ export function AiModelsConfigSection() {
         <CardBody className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">协议格式</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">协议格式</label>
               <select
                 value={aiForm.protocol}
                 onChange={(e) => setAiForm((f) => ({ ...f, protocol: e.target.value }))}
@@ -522,14 +554,14 @@ export function AiModelsConfigSection() {
                 <option value="openai">OpenAI 兼容（/chat/completions）</option>
                 <option value="anthropic">Anthropic 兼容（/v1/messages）</option>
               </select>
-              <p className="text-xs text-[var(--text-muted)] mt-1">
+              <p className="text-xs text-(--text-muted) mt-1">
                 {aiForm.protocol === 'anthropic'
                   ? '填写兼容 /v1/messages 的模型网关 Base URL'
                   : '填写兼容 /chat/completions 的模型网关 Base URL'}
               </p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">模型 ID</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">模型 ID</label>
               <input
                 value={aiForm.model}
                 onChange={(e) => setAiForm((f) => ({ ...f, model: e.target.value }))}
@@ -538,7 +570,7 @@ export function AiModelsConfigSection() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">API Base URL</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">API Base URL</label>
               <input
                 value={aiForm.apiBase}
                 onChange={(e) => setAiForm((f) => ({ ...f, apiBase: e.target.value }))}
@@ -548,7 +580,7 @@ export function AiModelsConfigSection() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-[var(--text-secondary)]">API Key</label>
+                <label className="block text-xs font-medium text-(--text-secondary)">API Key</label>
                 {aiConfig?.keySource === 'database' && (
                   <button
                     type="button"
@@ -566,12 +598,12 @@ export function AiModelsConfigSection() {
                 placeholder={aiConfig?.hasApiKey ? `已配置 ${aiConfig.apiKeyMasked}，留空保持不变` : '请输入 API Key'}
                 className={INPUT_CLS}
               />
-              <p className="text-xs text-[var(--text-muted)] mt-1">密钥仅 AES-256-GCM 加密存储，接口不回显。</p>
+              <p className="text-xs text-(--text-muted) mt-1">密钥仅 AES-256-GCM 加密存储，接口不回显。</p>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-orbit-border">
-            <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <label className="flex items-center gap-2 text-sm text-(--text-secondary)">
               <input
                 type="checkbox"
                 checked={aiForm.enabled}
@@ -597,16 +629,16 @@ export function AiModelsConfigSection() {
           )}
 
           {aiHealth && (
-            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-4 py-3 text-xs text-[var(--text-secondary)] space-y-1">
-              <div>协议：<span className="font-mono text-[var(--text-primary)]">{aiHealth.protocol}</span></div>
-              <div>模型：<span className="font-mono text-[var(--text-primary)]">{aiHealth.model}</span>（{aiHealth.modelPresent === false ? '服务端不存在' : '存在'}）</div>
-              <div>延迟：<span className="font-mono text-[var(--text-primary)]">{aiHealth.latencyMs}ms</span></div>
+            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-4 py-3 text-xs text-(--text-secondary) space-y-1">
+              <div>协议：<span className="font-mono text-(--text-primary)">{aiHealth.protocol}</span></div>
+              <div>模型：<span className="font-mono text-(--text-primary)">{aiHealth.model}</span>（{aiHealth.modelPresent === false ? '服务端不存在' : '存在'}）</div>
+              <div>延迟：<span className="font-mono text-(--text-primary)">{aiHealth.latencyMs}ms</span></div>
               {aiHealth.error && <div className="text-status-danger">错误：{aiHealth.error}</div>}
             </div>
           )}
 
           {aiConfig && (
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               配置来源：{aiConfig.source === 'database' ? '数据库（界面配置）' : '环境变量'} · 密钥来源：
               {aiConfig.keySource === 'database' ? '加密存储' : '环境变量'} · 更新时间：
               {aiConfig.updatedAt ? new Date(aiConfig.updatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '—'}
@@ -629,7 +661,7 @@ export function AiModelsConfigSection() {
         <CardBody className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">协议格式</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">协议格式</label>
               <select
                 value={mmForm.protocol}
                 onChange={(e) => setMmForm((f) => ({ ...f, protocol: e.target.value }))}
@@ -640,7 +672,7 @@ export function AiModelsConfigSection() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">多模态模型 ID</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">多模态模型 ID</label>
               <input
                 value={mmForm.model}
                 onChange={(e) => setMmForm((f) => ({ ...f, model: e.target.value }))}
@@ -649,7 +681,7 @@ export function AiModelsConfigSection() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">API Base URL</label>
+              <label className="block text-xs font-medium text-(--text-secondary) mb-1.5">API Base URL</label>
               <input
                 value={mmForm.apiBase}
                 onChange={(e) => setMmForm((f) => ({ ...f, apiBase: e.target.value }))}
@@ -659,7 +691,7 @@ export function AiModelsConfigSection() {
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium text-[var(--text-secondary)]">API Key</label>
+                <label className="block text-xs font-medium text-(--text-secondary)">API Key</label>
                 {mmConfig?.hasApiKey && (
                   <button
                     type="button"
@@ -681,7 +713,7 @@ export function AiModelsConfigSection() {
           </div>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-orbit-border">
-            <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <label className="flex items-center gap-2 text-sm text-(--text-secondary)">
               <input
                 type="checkbox"
                 checked={mmForm.enabled}
@@ -707,10 +739,10 @@ export function AiModelsConfigSection() {
           )}
 
           {mmHealth && (
-            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-4 py-3 text-xs text-[var(--text-secondary)] space-y-1">
-              <div>协议：<span className="font-mono text-[var(--text-primary)]">{mmHealth.protocol}</span></div>
-              <div>模型：<span className="font-mono text-[var(--text-primary)]">{mmHealth.model}</span>（{mmHealth.modelPresent === false ? '服务端不存在' : '存在'}）</div>
-              <div>延迟：<span className="font-mono text-[var(--text-primary)]">{mmHealth.latencyMs}ms</span></div>
+            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-4 py-3 text-xs text-(--text-secondary) space-y-1">
+              <div>协议：<span className="font-mono text-(--text-primary)">{mmHealth.protocol}</span></div>
+              <div>模型：<span className="font-mono text-(--text-primary)">{mmHealth.model}</span>（{mmHealth.modelPresent === false ? '服务端不存在' : '存在'}）</div>
+              <div>延迟：<span className="font-mono text-(--text-primary)">{mmHealth.latencyMs}ms</span></div>
               {mmHealth.error && <div className="text-status-danger">错误：{mmHealth.error}</div>}
             </div>
           )}
@@ -765,8 +797,8 @@ export function AiModelsConfigSection() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-[var(--text-primary)]">{defaults.label}</p>
-                        <code className="text-[10px] text-[var(--text-subtle)]">{platform}</code>
+                        <p className="text-sm font-semibold text-(--text-primary)">{defaults.label}</p>
+                        <code className="text-[10px] text-(--text-subtle)">{platform}</code>
                       </div>
                       {conn?.secretsConfigured ? (
                         <Badge variant="success">已配置 {conn.credentialHint}</Badge>
@@ -776,7 +808,7 @@ export function AiModelsConfigSection() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
+                      <label className="mb-1 block text-[11px] font-medium text-(--text-secondary)">
                         API Base URL
                       </label>
                       <input
@@ -793,7 +825,7 @@ export function AiModelsConfigSection() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
+                      <label className="mb-1 block text-[11px] font-medium text-(--text-secondary)">
                         默认向量模型（Embedding Model）
                       </label>
                       <input
@@ -811,7 +843,7 @@ export function AiModelsConfigSection() {
 
                     <div>
                       <div className="mb-1 flex items-center justify-between">
-                        <label className="text-[11px] font-medium text-[var(--text-secondary)]">API Key</label>
+                        <label className="text-[11px] font-medium text-(--text-secondary)">API Key</label>
                         {conn?.secretsConfigured && (
                           <button
                             type="button"
@@ -896,7 +928,7 @@ export function AiModelsConfigSection() {
           actions={
             <Link
               to="/ai-ops/governance/knowledge"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-orbit-border px-3 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-orbit-primary/45 hover:text-orbit-primary"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-orbit-border px-3 text-xs font-semibold text-(--text-secondary) transition-colors hover:border-orbit-primary/45 hover:text-orbit-primary"
             >
               <span>前往知识与规则库</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -913,11 +945,11 @@ export function AiModelsConfigSection() {
           {/* 一键批量应用栏 */}
           <div className="rounded-xl border border-orbit-primary/25 bg-orbit-primary/5 p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-(--text-primary)">
                 <Sparkles className="h-3.5 w-3.5 text-orbit-primary" />
                 <span>一键批量绑定到全部向量知识集合</span>
               </div>
-              <span className="text-[11px] text-[var(--text-muted)]">
+              <span className="text-[11px] text-(--text-muted)">
                 适合中小团队快速统一：一次配置同步商品、脚本、回放等全部向量集合
               </span>
             </div>
@@ -960,7 +992,7 @@ export function AiModelsConfigSection() {
           <div className="overflow-x-auto rounded-lg border border-orbit-border">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-[var(--text-muted)]">
+                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-(--text-muted)">
                   <th className="px-3 py-2 font-semibold">知识集合</th>
                   <th className="px-3 py-2 font-semibold">向量供应商</th>
                   <th className="px-3 py-2 font-semibold">自定义 Base URL（选填）</th>
@@ -972,7 +1004,7 @@ export function AiModelsConfigSection() {
               <tbody className="divide-y divide-orbit-border/60">
                 {vectorCollections.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-center text-xs text-[var(--text-muted)]">
+                    <td colSpan={6} className="px-3 py-6 text-center text-xs text-(--text-muted)">
                       暂无可配置向量的知识集合
                     </td>
                   </tr>
@@ -988,16 +1020,16 @@ export function AiModelsConfigSection() {
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-1.5">
                             <Database className="h-3.5 w-3.5 text-status-ai" />
-                            <span className="font-semibold text-[var(--text-primary)]">{col.name}</span>
-                            <code className="rounded bg-orbit-surface2 px-1 py-0.5 text-[10px] text-[var(--text-muted)]">
+                            <span className="font-semibold text-(--text-primary)">{col.name}</span>
+                            <code className="rounded bg-orbit-surface2 px-1 py-0.5 text-[10px] text-(--text-muted)">
                               {col.code}
                             </code>
                           </div>
-                          <p className="mt-0.5 pl-5 text-[10px] text-[var(--text-subtle)]">
+                          <p className="mt-0.5 pl-5 text-[10px] text-(--text-subtle)">
                             {DOMAIN_LABEL[col.domain] || col.domain} · {col.documentCount} 文档 / {col.chunkCount} 切片
                           </p>
                         </td>
-                        <td className="px-3 py-2.5 min-w-[165px]">
+                        <td className="px-3 py-2.5 min-w-41.25">
                           <select
                             value={draft.embeddingProvider}
                             onChange={(e) => {
@@ -1022,7 +1054,7 @@ export function AiModelsConfigSection() {
                             ))}
                           </select>
                         </td>
-                        <td className="px-3 py-2.5 min-w-[180px]">
+                        <td className="px-3 py-2.5 min-w-45">
                           <input
                             value={draft.embeddingApiBase}
                             onChange={(e) =>
@@ -1035,7 +1067,7 @@ export function AiModelsConfigSection() {
                             className={COMPACT_INPUT_CLS}
                           />
                         </td>
-                        <td className="px-3 py-2.5 min-w-[180px]">
+                        <td className="px-3 py-2.5 min-w-45">
                           <input
                             value={draft.embeddingModel}
                             onChange={(e) =>
@@ -1088,7 +1120,7 @@ export function AiModelsConfigSection() {
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-orbit-info/25 bg-orbit-info/10 px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-orbit-info/25 bg-orbit-info/10 px-3 py-2 text-[11px] text-(--text-secondary)">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-orbit-info" />
             <span>
               <strong>说明：</strong>「违禁词库（banned_words）」走确定性 DFA/ACF 规则自动机拦截，不经过向量模型，故未列入上表；切换任意集合的向量模型后会自动清空旧维度，避免跨模型向量混用。

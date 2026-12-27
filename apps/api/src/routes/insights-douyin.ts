@@ -82,6 +82,16 @@ export async function insightsDouyinRoutes(app: FastifyInstance) {
               { pool: '商城池', gmv: `¥${num(p.mall_gmv).toLocaleString()}`, ratio: `${pct(num(p.mall_gmv))}%`, role: '承接：搜索与推荐的长尾转化' },
             ],
           }],
+          charts: [{
+            type: 'share',
+            title: '三池 GMV 结构',
+            data: [
+              { name: '直播池', value: num(p.live_gmv) },
+              { name: '短视频池', value: num(p.video_gmv) },
+              { name: '商城池', value: num(p.mall_gmv) },
+            ],
+            unit: '元',
+          }],
           note: '抖音三池需统一调度：短视频蓄水、直播收割、商城承接长尾。任一池独大都会导致增长见顶',
         }
       })

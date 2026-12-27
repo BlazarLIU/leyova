@@ -3,6 +3,7 @@ import { Clock, Play, Pause, ChevronRight } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAiOpsSession } from '@/contexts/AiOpsSessionContext'
 import { fetchSessionPlanningSlots, type SessionSlotItem } from '@/services/ai-ops-data'
+import { ShareChart } from '@/components/charts'
 
 export function AiOpsPrompterPage() {
   const { selectedSessionId, currentSession } = useAiOpsSession()
@@ -29,21 +30,21 @@ export function AiOpsPrompterPage() {
   }
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orbit-success/20 text-status-ai border border-orbit-success/30">
               工作面 2 · 场次台
             </span>
-            <span className="text-xs text-[var(--text-muted)] font-mono">
+            <span className="text-xs text-(--text-muted) font-mono">
               Session #{selectedSessionId} · {currentSession?.title || '现场大字提词'}
             </span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) flex items-center gap-2">
             现场提词卡与时点指令
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <p className="text-sm text-(--text-muted) mt-0.5">
             主播大字卡、口播话术机制提醒与后台中控指令严格同步，杜绝错漏执行。
           </p>
         </div>
@@ -68,12 +69,27 @@ export function AiOpsPrompterPage() {
         </div>
       ) : slots.length === 0 ? (
         /* 接口失败或该场次无排品时展示空态，不渲染编造的提词内容 */
-        <div className="p-12 text-center rounded-2xl border border-[var(--border)] bg-orbit-surface text-[var(--text-muted)]">
+        <div className="p-12 text-center rounded-2xl border border-orbit-border bg-orbit-surface text-(--text-muted)">
           场次数据加载失败或该场次暂无排品数据
         </div>
       ) : (
-        /* 提词大字卡 */
-        <div className="rounded-3xl border border-orbit-accent/30 bg-gradient-to-br from-orbit-ink via-orbit-ink to-orbit-accent/15 p-8 shadow-2xl relative overflow-hidden">
+        <>
+        <ShareChart
+          title="本场讲解货盘角色分布"
+          subtitle="按坑位角色统计讲解顺序"
+          variant="stacked"
+          unit="个"
+          data={Object.entries(
+            slots.reduce<Record<string, number>>((acc, s) => {
+              const key = s.roleLabel || '未标注角色'
+              acc[key] = (acc[key] || 0) + 1
+              return acc
+            }, {}),
+          ).map(([name, value]) => ({ name, value }))}
+          caliber={[{ label: '口径', value: '当前场次排品坑位角色统计' }]}
+        />
+        {/* 提词大字卡 */}
+        <div className="rounded-3xl border border-orbit-border bg-orbit-surface dark:border-orbit-accent/30 dark:bg-linear-to-br dark:from-orbit-ink dark:via-orbit-ink dark:to-orbit-accent/15 p-8 shadow-xl relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full bg-orbit-danger animate-pulse" />
@@ -86,21 +102,21 @@ export function AiOpsPrompterPage() {
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-[var(--text-primary)] mb-4 tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-(--text-primary) mb-4 tracking-tight">
             {current.skuTitle}
           </h2>
 
-          <div className="p-5 rounded-2xl bg-black/40 border border-orbit-success/30 mb-6">
+          <div className="p-5 rounded-2xl bg-orbit-surface2 dark:bg-black/40 border border-orbit-success/30 mb-6">
             <span className="text-xs font-bold text-status-ai uppercase tracking-widest block mb-1">🔥 核心逼单钩子 & 机制话术：</span>
             <p className="text-lg sm:text-2xl font-bold text-status-warning leading-snug">
               "{current.hook || current.mechanism || '限时直播秒杀，现场加赠专享福利！'}"
             </p>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl bg-orbit-surface border border-[var(--border)] text-xs">
-            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+          <div className="flex items-center justify-between p-4 rounded-xl bg-orbit-surface border border-orbit-border text-xs">
+            <div className="flex items-center gap-2 text-(--text-secondary)">
               <Clock className="w-4 h-4 text-status-ai" />
-              <span>中控即时指令：<strong className="text-[var(--text-primary)]">{current.cue || '中控上架链接并弹窗提醒'}</strong></span>
+              <span>中控即时指令：<strong className="text-(--text-primary)">{current.cue || '中控上架链接并弹窗提醒'}</strong></span>
             </div>
             <button
               onClick={handleNextSlot}
@@ -111,6 +127,7 @@ export function AiOpsPrompterPage() {
             </button>
           </div>
         </div>
+        </>
       )}
     </div>
   )

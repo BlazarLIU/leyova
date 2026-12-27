@@ -79,9 +79,9 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
         <div>
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-status-warning" />
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">业绩排行榜</h3>
+            <h3 className="text-base font-semibold text-(--text-primary)">业绩排行榜</h3>
           </div>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
+          <p className="text-xs text-(--text-muted) mt-1">
             {activeTab === 'anchor' 
               ? '按已同步的主播直播间成交金额统计' 
               : '按各平台店铺及直播间周期汇总统计'}
@@ -89,13 +89,13 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
         </div>
 
         {/* Tab 切换按钮 */}
-        <div className="flex items-center bg-[var(--surface2)]/80 p-1 rounded-lg">
+        <div className="flex items-center bg-(--surface2)/80 p-1 rounded-lg">
           <button
             onClick={() => setActiveTab('anchor')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === 'anchor'
                 ? 'bg-orbit-surface text-orbit-primary shadow-xs'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                : 'text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -106,7 +106,7 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
               activeTab === 'project'
                 ? 'bg-orbit-surface text-orbit-primary shadow-xs'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                : 'text-(--text-muted) hover:text-(--text-primary)'
             }`}
           >
             <Building2 className="w-3.5 h-3.5" />
@@ -118,13 +118,13 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
       {/* 排行列表 */}
       <div className="mt-4 overflow-x-auto">
         {items.length === 0 ? (
-          <div className="flex items-center justify-center py-12 text-[var(--text-muted)]">
+          <div className="flex items-center justify-center py-12 text-(--text-muted)">
             <p className="text-sm">暂无排行数据</p>
           </div>
         ) : (
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="text-[11px] font-medium text-[var(--text-muted)] border-b border-orbit-border">
+            <tr className="text-[11px] font-medium text-(--text-muted) border-b border-orbit-border">
               <th className="py-2.5 px-2 w-12 text-center">#</th>
               <th className="py-2.5 px-3">{activeTab === 'anchor' ? '主播' : '项目名称'}</th>
               <th className="py-2.5 px-3">{activeTab === 'anchor' ? '所属项目' : '平台与客户'}</th>
@@ -135,7 +135,7 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
           <tbody className="divide-y divide-orbit-border text-xs">
             {items.map((item, index) => {
               const rank = index + 1
-              let rankBadgeClass = 'bg-[var(--surface2)] text-[var(--text-muted)]'
+              let rankBadgeClass = 'bg-orbit-surface2 text-(--text-muted)'
               if (rank === 1) rankBadgeClass = 'bg-orbit-primary text-white font-bold shadow-xs'
               else if (rank === 2) rankBadgeClass = 'bg-orbit-info text-white font-medium'
               else if (rank === 3) rankBadgeClass = 'bg-orbit-info text-white font-medium'
@@ -152,32 +152,32 @@ export const PerformanceLeaderboard: React.FC<PerformanceLeaderboardProps> = ({ 
                   </td>
 
                   {/* 名称 */}
-                  <td className="py-3 px-3 font-medium text-[var(--text-primary)]">
+                  <td className="py-3 px-3 font-medium text-(--text-primary)">
                     {item.name}
                   </td>
 
                   {/* 所属项目 / 平台 */}
-                  <td className="py-3 px-3 text-[var(--text-muted)]">
-                    <span className="inline-block max-w-[180px] truncate" title={item.subtitle}>
+                  <td className="py-3 px-3 text-(--text-muted)">
+                    <span className="inline-block max-w-45 truncate" title={item.subtitle}>
                       {item.subtitle}
                     </span>
                   </td>
 
                   {/* 成交金额 */}
-                  <td className="py-3 px-3 text-right font-semibold text-[var(--text-primary)] tabular-nums">
+                  <td className="py-3 px-3 text-right font-semibold text-(--text-primary) tabular-nums">
                     ¥{item.gmv.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
 
                   {/* 占比可视化进度条 */}
                   <td className="py-3 px-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 bg-[var(--surface2)] rounded-full h-1.5 overflow-hidden">
+                      <div className="flex-1 bg-orbit-surface2 rounded-full h-1.5 overflow-hidden">
                         <div
                           className="bg-orbit-primary h-1.5 rounded-full transition-all duration-500"
                           style={{ width: `${item.percentage}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-[var(--text-muted)] tabular-nums w-8 text-right">
+                      <span className="text-[10px] text-(--text-muted) tabular-nums w-8 text-right">
                         {item.percentage}%
                       </span>
                     </div>

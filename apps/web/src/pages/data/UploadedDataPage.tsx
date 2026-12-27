@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/Dialog'
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/AlertDialog'
 import { DataPage, type ColumnDef } from '@/components/common/DataPage'
+import { ComparisonBars } from '@/components/charts'
 import { useTable, type TableFetchParams } from '@/components/common/useTable'
 import { api } from '@/services/api'
 
@@ -149,8 +150,8 @@ export function UploadedDataPage() {
       header: '主播名称',
       render: (_, r) => (
         <div>
-          <span className="text-[var(--text-secondary)] font-medium">{r.anchor_name}</span>
-          {r.account_name && <span className="text-[var(--text-muted)] text-xs ml-1">({r.account_name})</span>}
+          <span className="text-(--text-secondary) font-medium">{r.anchor_name}</span>
+          {r.account_name && <span className="text-(--text-muted) text-xs ml-1">({r.account_name})</span>}
         </div>
       ),
     },
@@ -171,14 +172,14 @@ export function UploadedDataPage() {
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => setDetailRow(r)}
-            className="p-1 text-[var(--text-muted)] hover:text-status-ai transition-colors rounded"
+            className="p-1 text-(--text-muted) hover:text-status-ai transition-colors rounded"
             title="查看详情"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setDeletingId(r.id)}
-            className="p-1 text-[var(--text-muted)] hover:text-orbit-danger transition-colors rounded"
+            className="p-1 text-(--text-muted) hover:text-orbit-danger transition-colors rounded"
             title="删除"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -191,7 +192,7 @@ export function UploadedDataPage() {
   // Column definitions for Channel
   const channelColumns = useMemo<ColumnDef<ChannelRow>[]>(() => [
     { key: 'business_date', header: '日期', sortable: true, render: (v) => formatDate(v) },
-    { key: 'channel_name', header: '渠道名称', render: (v) => <span className="text-[var(--text-secondary)] font-medium">{v}</span> },
+    { key: 'channel_name', header: '渠道名称', render: (v) => <span className="text-(--text-secondary) font-medium">{v}</span> },
     { key: 'impressions', header: '曝光次数', align: 'right', render: (v) => formatNum(v) },
     { key: 'viewers', header: '观看人数', align: 'right', render: (v) => formatNum(v) },
     { key: 'interactions', header: '互动次数', align: 'right', render: (v) => formatNum(v) },
@@ -208,14 +209,14 @@ export function UploadedDataPage() {
         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           <button
             onClick={() => setDetailRow(r)}
-            className="p-1 text-[var(--text-muted)] hover:text-status-ai transition-colors rounded"
+            className="p-1 text-(--text-muted) hover:text-status-ai transition-colors rounded"
             title="查看详情"
           >
             <Eye className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setDeletingId(r.id)}
-            className="p-1 text-[var(--text-muted)] hover:text-orbit-danger transition-colors rounded"
+            className="p-1 text-(--text-muted) hover:text-orbit-danger transition-colors rounded"
             title="删除"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -225,13 +226,33 @@ export function UploadedDataPage() {
     },
   ], [])
 
+  const chartRows = (table.data || []).slice(0, 10).map((r: any) => ({
+    name: activeTab === 'anchor' ? r.anchor_name || '未命名主播' : r.channel_name || '未命名渠道',
+    payment_amount: Number(r.payment_amount) || 0,
+  }))
+
   return (
     <>
+      {chartRows.length > 0 && (
+        <div className="px-6 pt-6">
+          <ComparisonBars
+            title={activeTab === 'anchor' ? '主播成交金额 Top 10' : '渠道成交金额 Top 10'}
+            subtitle="当前页数据按成交金额排序"
+            data={[...chartRows].sort((a, b) => b.payment_amount - a.payment_amount)}
+            categoryKey="name"
+            series={[{ key: 'payment_amount', label: '成交金额' }]}
+            unit="元"
+            height={240}
+            caliber={[{ label: '口径', value: '上传明细成交金额' }]}
+          />
+        </div>
+      )}
+
       <DataPage<any>
         title="已上传数据管理"
         subtitle="浏览、筛选、校验已入库的主播与渠道运营分析明细数据"
         badge={
-          <span className="text-xs px-2 py-0.5 rounded-full bg-orbit-surface2 text-[var(--text-muted)] border border-orbit-border">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-orbit-surface2 text-(--text-muted) border border-orbit-border">
             已接入 DataPage + useTable
           </span>
         }
@@ -261,7 +282,7 @@ export function UploadedDataPage() {
               className="h-9 text-xs w-36"
               placeholder="开始日期"
             />
-            <span className="text-[var(--text-muted)] text-xs">至</span>
+            <span className="text-(--text-muted) text-xs">至</span>
             <Input
               type="date"
               value={table.filters.endDate}
@@ -282,7 +303,7 @@ export function UploadedDataPage() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               activeTab === 'anchor'
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]'
+                : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-bg)'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -296,7 +317,7 @@ export function UploadedDataPage() {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               activeTab === 'channel'
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]'
+                : 'text-(--text-muted) hover:text-(--text-primary) hover:bg-(--hover-bg)'
             }`}
           >
             <Database className="w-3.5 h-3.5" />
@@ -377,8 +398,8 @@ export function UploadedDataPage() {
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-b border-orbit-border/40 pb-2">
-      <span className="text-[var(--text-muted)] text-[11px]">{label}</span>
-      <p className="text-[var(--text-secondary)] font-medium mt-0.5">{value || '-'}</p>
+      <span className="text-(--text-muted) text-[11px]">{label}</span>
+      <p className="text-(--text-secondary) font-medium mt-0.5">{value || '-'}</p>
     </div>
   )
 }

@@ -10,10 +10,10 @@ import type { StatCardData } from '@/types'
  * 白底细边框 + 大字号数字 + 极简 sparkline，不使用彩色渐变块。
  */
 const colorMap = {
-  primary: { chart: CHART_SERIES[0], tint: 'text-orbit-primary' },
-  accent:  { chart: CHART_SERIES[1], tint: 'text-orbit-accent-deep' },
-  success: { chart: 'var(--color-orbit-success)', tint: 'text-orbit-success' },
-  warning: { chart: 'var(--color-orbit-warning)', tint: 'text-orbit-warning' },
+  primary: { chart: CHART_SERIES[0], tint: 'text-status-brand' },
+  accent:  { chart: CHART_SERIES[1], tint: 'text-status-ai' },
+  success: { chart: 'var(--color-orbit-success)', tint: 'text-status-success' },
+  warning: { chart: 'var(--color-orbit-warning)', tint: 'text-status-warning' },
 }
 
 interface StatCardProps {
@@ -40,7 +40,7 @@ export function StatCard({ data, index = 0 }: StatCardProps) {
         <div className="mb-3.5 flex items-start justify-between">
           <div className="flex items-center gap-1.5">
             <Icon className={cn('h-3.5 w-3.5', colors.tint)} />
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-(--text-muted)">
               {data.label}
             </p>
           </div>
@@ -48,7 +48,7 @@ export function StatCard({ data, index = 0 }: StatCardProps) {
             <div
               className={cn(
                 'flex items-center gap-0.5 text-[10.5px] font-bold tabular-nums',
-                changeIsGood ? 'text-orbit-success' : 'text-orbit-danger'
+                changeIsGood ? 'text-status-success' : 'text-status-danger'
               )}
             >
               {changeIsGood ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
@@ -57,9 +57,9 @@ export function StatCard({ data, index = 0 }: StatCardProps) {
           )}
         </div>
 
-        <p className="metric-num text-[26px] leading-none text-[var(--text-primary)]">{data.value}</p>
+        <p className="metric-num text-[26px] leading-none text-(--text-primary)">{data.value}</p>
         {data.changeLabel && (
-          <p className="mt-1.5 text-[11px] text-[var(--text-subtle)]">{data.changeLabel}</p>
+          <p className="mt-1.5 text-[11px] text-(--text-subtle)">{data.changeLabel}</p>
         )}
       </div>
 

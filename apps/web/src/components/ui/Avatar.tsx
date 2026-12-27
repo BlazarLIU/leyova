@@ -36,7 +36,7 @@ export interface AvatarProps {
 
 export function Avatar({ src, alt, initials = '?', size = 'md', className, online }: AvatarProps) {
   return (
-    <div className={cn('relative flex-shrink-0', className)}>
+    <div className={cn('relative shrink-0', className)}>
       {src ? (
         <img
           src={src}
@@ -58,7 +58,7 @@ export function Avatar({ src, alt, initials = '?', size = 'md', className, onlin
         <span
           className={cn(
             'absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-orbit-surface',
-            online ? 'bg-orbit-success' : 'bg-[var(--text-subtle)]'
+            online ? 'bg-orbit-success' : 'bg-(--text-subtle)'
           )}
         />
       )}
@@ -76,7 +76,7 @@ export function AvatarGroup({ avatars, max = 4 }: { avatars: { initials: string;
         <Avatar key={i} initials={a.initials} src={a.src} size="sm" className="ring-2 ring-orbit-surface" />
       ))}
       {overflow > 0 && (
-        <div className="z-10 flex h-7 w-7 items-center justify-center rounded-full border border-orbit-border bg-orbit-surface3 text-[10px] font-medium text-[var(--text-muted)]">
+        <div className="z-10 flex h-7 w-7 items-center justify-center rounded-full border border-orbit-border bg-orbit-surface3 text-[10px] font-medium text-(--text-muted)">
           +{overflow}
         </div>
       )}

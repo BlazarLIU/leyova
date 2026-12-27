@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { api } from '@/services/api'
 import { Card, CardHeader, CardBody, Badge } from '@/components/ui'
+import { ShareChart, ProgressChart } from '@/components/charts'
 import { cn } from '@/utils/cn'
 
 type RunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'completed' | string
@@ -196,12 +197,12 @@ export function AiOpsRunDetailPage() {
       <div className="flex items-center gap-3">
         <Link
           to="/ai-ops/chat"
-          className="p-2 rounded-lg border border-orbit-border bg-orbit-surface2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+          className="p-2 rounded-lg border border-orbit-border bg-orbit-surface2 text-(--text-muted) hover:text-(--text-primary) transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-lg font-semibold text-[var(--text-primary)] flex items-center gap-2 flex-wrap">
+          <h1 className="text-lg font-semibold text-(--text-primary) flex items-center gap-2 flex-wrap">
             Run 时间线
             <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
             {run.fallback_used && <Badge variant="warning">已降级</Badge>}
@@ -211,12 +212,12 @@ export function AiOpsRunDetailPage() {
               </Link>
             )}
           </h1>
-          <p className="text-xs font-mono text-[var(--text-muted)] truncate">{runId}</p>
+          <p className="text-xs font-mono text-(--text-muted) truncate">{runId}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             onClick={refresh}
-            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-(--text-muted) hover:text-(--text-primary) transition-colors"
           >
             <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin')} />
             刷新
@@ -226,7 +227,7 @@ export function AiOpsRunDetailPage() {
               <button
                 onClick={() => void handleReplay('from_checkpoint')}
                 disabled={replayingMode !== null}
-                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-primary/40 bg-orbit-primary/10 text-orbit-primary-light hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-primary/40 bg-orbit-primary/10 text-status-brand hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
               >
                 <RotateCcw className={cn('w-3.5 h-3.5', replayingMode === 'from_checkpoint' && 'animate-spin')} />
                 断点重放
@@ -234,7 +235,7 @@ export function AiOpsRunDetailPage() {
               <button
                 onClick={() => void handleReplay('synthesize_only')}
                 disabled={replayingMode !== null}
-                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-(--text-secondary) hover:text-(--text-primary) transition-colors disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 仅重算汇总
@@ -242,7 +243,7 @@ export function AiOpsRunDetailPage() {
               <button
                 onClick={() => void handleReplay('full_rerun')}
                 disabled={replayingMode !== null}
-                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg border border-orbit-border bg-orbit-surface2 text-(--text-muted) hover:text-(--text-primary) transition-colors disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5" />
                 完整重跑
@@ -269,50 +270,81 @@ export function AiOpsRunDetailPage() {
       )}
 
       {loading && !detail ? (
-        <div className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+        <div className="flex items-center gap-2 text-sm text-(--text-muted)">
           <Loader2 className="w-4 h-4 animate-spin" /> 加载中…
         </div>
       ) : !detail ? (
-        <p className="text-sm text-[var(--text-muted)]">未找到该 Run</p>
+        <p className="text-sm text-(--text-muted)">未找到该 Run</p>
       ) : (
         <>
+          {(detail.steps.length > 0 || run.token_budget) && (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {detail.steps.length > 0 && (
+                <ShareChart
+                  title="执行步骤状态分布"
+                  variant="stacked"
+                  unit="步"
+                  data={[
+                    { name: '成功', value: detail.steps.filter((s) => s.status === 'success').length },
+                    { name: '失败', value: detail.steps.filter((s) => s.status !== 'success').length },
+                  ]}
+                  caliber={[{ label: '口径', value: '本次 Run 执行步骤状态' }]}
+                />
+              )}
+              {run.token_budget ? (
+                <ProgressChart
+                  title="Token 预算使用率"
+                  items={[
+                    {
+                      label: '已使用 Token',
+                      value: Number(run.tokens_used || 0),
+                      max: Math.max(Number(run.token_budget) || 1, 1),
+                      display: `${Number(run.tokens_used || 0)} / ${Number(run.token_budget)}`,
+                      tone: Number(run.tokens_used || 0) >= Number(run.token_budget) ? 'warning' : 'primary',
+                    },
+                  ]}
+                  caliber={[{ label: '口径', value: 'tokens_used / token_budget' }]}
+                />
+              ) : null}
+            </div>
+          )}
           <Card>
             <CardBody className="space-y-3">
-              <p className="text-base font-medium text-[var(--text-primary)]">{run.question || '—'}</p>
+              <p className="text-base font-medium text-(--text-primary)">{run.question || '—'}</p>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">Agent</p>
-                  <p className="font-mono text-[var(--text-secondary)]">{run.agent_key || '-'}</p>
+                  <p className="text-xs text-(--text-muted)">Agent</p>
+                  <p className="font-mono text-(--text-secondary)">{run.agent_key || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">触发方式</p>
-                  <p className="text-[var(--text-secondary)]">{run.trigger_type || '-'}</p>
+                  <p className="text-xs text-(--text-muted)">触发方式</p>
+                  <p className="text-(--text-secondary)">{run.trigger_type || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">Token</p>
-                  <p className="text-[var(--text-secondary)]">
+                  <p className="text-xs text-(--text-muted)">Token</p>
+                  <p className="text-(--text-secondary)">
                     {run.tokens_used ?? 0} / {run.token_budget ?? 60000}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">成本</p>
-                  <p className="text-[var(--text-secondary)]">¥{Number(run.cost_cny || 0).toFixed(4)}</p>
+                  <p className="text-xs text-(--text-muted)">成本</p>
+                  <p className="text-(--text-secondary)">¥{Number(run.cost_cny || 0).toFixed(4)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">尝试次数</p>
-                  <p className="text-[var(--text-secondary)]">{run.attempts ?? 0} / 5</p>
+                  <p className="text-xs text-(--text-muted)">尝试次数</p>
+                  <p className="text-(--text-secondary)">{run.attempts ?? 0} / 5</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">开始</p>
-                  <p className="text-[var(--text-secondary)]">{fmtTime(run.started_at)}</p>
+                  <p className="text-xs text-(--text-muted)">开始</p>
+                  <p className="text-(--text-secondary)">{fmtTime(run.started_at)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">结束</p>
-                  <p className="text-[var(--text-secondary)]">{fmtTime(run.finished_at)}</p>
+                  <p className="text-xs text-(--text-muted)">结束</p>
+                  <p className="text-(--text-secondary)">{fmtTime(run.finished_at)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[var(--text-muted)]">耗时</p>
-                  <p className="text-[var(--text-secondary)]">{run.duration_ms ? `${run.duration_ms} ms` : '—'}</p>
+                  <p className="text-xs text-(--text-muted)">耗时</p>
+                  <p className="text-(--text-secondary)">{run.duration_ms ? `${run.duration_ms} ms` : '—'}</p>
                 </div>
               </div>
               {run.error && (
@@ -327,7 +359,7 @@ export function AiOpsRunDetailPage() {
                     <span>{run.error}</span>
                   </div>
                   {failedEvent?.payload?.userHint && (
-                    <p className="text-xs text-[var(--text-secondary)]">排查建议：{String(failedEvent.payload.userHint)}</p>
+                    <p className="text-xs text-(--text-secondary)">排查建议：{String(failedEvent.payload.userHint)}</p>
                   )}
                 </div>
               )}
@@ -339,7 +371,7 @@ export function AiOpsRunDetailPage() {
               <CardHeader title="事件时间线" subtitle={`${events.length} 条事件 · 每 1.5s 自动刷新`} />
               <CardBody>
                 {events.length === 0 ? (
-                  <p className="text-sm text-[var(--text-muted)]">暂无事件</p>
+                  <p className="text-sm text-(--text-muted)">暂无事件</p>
                 ) : (
                   <ol className="relative border-l border-orbit-border ml-2 space-y-4 pl-5">
                     {events.map((event) => {
@@ -347,22 +379,22 @@ export function AiOpsRunDetailPage() {
                       const Icon = meta.icon
                       return (
                         <motion.li key={event.seq} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="relative">
-                          <span className={cn('absolute -left-[27px] top-1 w-3 h-3 rounded-full ring-2 ring-orbit-bg', meta.color)} />
-                          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                          <span className={cn('absolute -left-6.75 top-1 w-3 h-3 rounded-full ring-2 ring-orbit-bg', meta.color)} />
+                          <div className="flex items-center gap-2 text-xs text-(--text-muted)">
                             <Icon className="w-3.5 h-3.5" />
-                            <span className="text-[var(--text-secondary)] font-medium">{meta.label}</span>
+                            <span className="text-(--text-secondary) font-medium">{meta.label}</span>
                             <span className="font-mono">#{event.seq}</span>
                             <span className="ml-auto">{fmtTime(event.createdAt)}</span>
                           </div>
                           {summarize(event) && (
-                            <p className="mt-1 text-xs text-[var(--text-secondary)] break-words">{summarize(event)}</p>
+                            <p className="mt-1 text-xs text-(--text-secondary) break-words">{summarize(event)}</p>
                           )}
                           {event.type !== 'answer.delta' && (
                             <details className="mt-1">
-                              <summary className="text-[11px] text-[var(--text-muted)] cursor-pointer hover:text-[var(--text-primary)]">
+                              <summary className="text-[11px] text-(--text-muted) cursor-pointer hover:text-(--text-primary)">
                                 查看载荷
                               </summary>
-                              <pre className="mt-1 max-h-40 overflow-auto rounded bg-orbit-ink p-2 text-[11px] text-[var(--text-muted)]">
+                              <pre className="mt-1 max-h-40 overflow-auto rounded border border-orbit-border bg-orbit-surface2 p-2 text-[11px] text-(--text-secondary)">
                                 {JSON.stringify(event.payload, null, 2)}
                               </pre>
                             </details>
@@ -379,25 +411,25 @@ export function AiOpsRunDetailPage() {
               <Card>
                 <CardHeader title="执行步骤" subtitle={`${detail.steps.length} 个步骤`} />
                 <CardBody className="space-y-2">
-                  {detail.steps.length === 0 && <p className="text-sm text-[var(--text-muted)]">暂无步骤</p>}
+                  {detail.steps.length === 0 && <p className="text-sm text-(--text-muted)">暂无步骤</p>}
                   {detail.steps.map((step) => (
                     <div key={step.seq} className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-mono text-[var(--text-muted)]">#{step.seq}</span>
-                        <span className="font-mono text-[var(--text-secondary)]">{step.tool}</span>
+                        <span className="font-mono text-(--text-muted)">#{step.seq}</span>
+                        <span className="font-mono text-(--text-secondary)">{step.tool}</span>
                         <Badge variant={step.status === 'success' ? 'success' : 'danger'}>
                           {step.status === 'success' ? '成功' : step.status || '失败'}
                         </Badge>
-                        <span className="ml-auto text-[var(--text-muted)]">
+                        <span className="ml-auto text-(--text-muted)">
                           {step.row_count ?? 0} 行 · {step.duration_ms ?? 0} ms
                         </span>
                       </div>
                       {step.error && <p className="mt-1 text-xs text-status-danger">{step.error}</p>}
                       <details className="mt-1">
-                        <summary className="text-[11px] text-[var(--text-muted)] cursor-pointer hover:text-[var(--text-primary)]">
+                        <summary className="text-[11px] text-(--text-muted) cursor-pointer hover:text-(--text-primary)">
                           输入 / 输出
                         </summary>
-                        <pre className="mt-1 max-h-40 overflow-auto rounded bg-orbit-bg p-2 text-[11px] text-[var(--text-muted)]">
+                        <pre className="mt-1 max-h-40 overflow-auto rounded bg-orbit-bg p-2 text-[11px] text-(--text-muted)">
                           {JSON.stringify({ input: step.input, output: step.output_ref }, null, 2)}
                         </pre>
                       </details>
@@ -409,13 +441,13 @@ export function AiOpsRunDetailPage() {
               <Card>
                 <CardHeader title="结论" subtitle={`${detail.claims.length} 条`} />
                 <CardBody className="space-y-2">
-                  {detail.claims.length === 0 && <p className="text-sm text-[var(--text-muted)]">暂无结论</p>}
+                  {detail.claims.length === 0 && <p className="text-sm text-(--text-muted)">暂无结论</p>}
                   {detail.claims[0]?.headline && (
-                    <p className="text-sm font-medium text-[var(--text-primary)]">{detail.claims[0].headline}</p>
+                    <p className="text-sm font-medium text-(--text-primary)">{detail.claims[0].headline}</p>
                   )}
                   {detail.claims.map((claim) => (
-                    <p key={claim.seq} className="text-sm text-[var(--text-secondary)]">
-                      <span className="text-xs text-[var(--text-muted)] mr-2">#{claim.seq}</span>
+                    <p key={claim.seq} className="text-sm text-(--text-secondary)">
+                      <span className="text-xs text-(--text-muted) mr-2">#{claim.seq}</span>
                       {claim.text}
                     </p>
                   ))}
@@ -426,12 +458,12 @@ export function AiOpsRunDetailPage() {
                 <CardHeader title="证据" subtitle={`${detail.evidence.length} 条`} />
                 <CardBody>
                   {detail.evidence.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">暂无证据</p>
+                    <p className="text-sm text-(--text-muted)">暂无证据</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="border-b border-orbit-border text-left text-[var(--text-muted)]">
+                          <tr className="border-b border-orbit-border text-left text-(--text-muted)">
                             <th className="py-2 pr-3">指标</th>
                             <th className="py-2 pr-3">值</th>
                             <th className="py-2 pr-3">口径</th>
@@ -441,15 +473,15 @@ export function AiOpsRunDetailPage() {
                         <tbody>
                           {detail.evidence.map((ev) => (
                             <tr key={ev.evidence_key} className="border-b border-orbit-border/60 last:border-0">
-                              <td className="py-2 pr-3 text-[var(--text-secondary)]">
-                                <Database className="w-3 h-3 inline mr-1 text-[var(--text-muted)]" />
+                              <td className="py-2 pr-3 text-(--text-secondary)">
+                                <Database className="w-3 h-3 inline mr-1 text-(--text-muted)" />
                                 {ev.label || ev.metric || ev.evidence_key}
                               </td>
-                              <td className="py-2 pr-3 text-[var(--text-primary)] font-mono">
+                              <td className="py-2 pr-3 text-(--text-primary) font-mono">
                                 {ev.value ?? '-'}{ev.unit || ''}
                               </td>
-                              <td className="py-2 pr-3 text-[var(--text-muted)]">{ev.scope || '-'}</td>
-                              <td className="py-2 pr-3 text-[var(--text-muted)]">
+                              <td className="py-2 pr-3 text-(--text-muted)">{ev.scope || '-'}</td>
+                              <td className="py-2 pr-3 text-(--text-muted)">
                                 <Clock className="w-3 h-3 inline mr-1" />
                                 {ev.time_range || '-'}
                               </td>
@@ -465,7 +497,7 @@ export function AiOpsRunDetailPage() {
                 <CardHeader title="引用" subtitle={`${detail.citations.length} 条知识来源`} />
                 <CardBody className="space-y-2">
                   {detail.citations.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">本次未召回知识库引用</p>
+                    <p className="text-sm text-(--text-muted)">本次未召回知识库引用</p>
                   ) : (
                     detail.citations.map((citation) => (
                       <div
@@ -473,22 +505,22 @@ export function AiOpsRunDetailPage() {
                         className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2"
                       >
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-mono text-[var(--text-muted)]">#{citation.seq}</span>
-                          <BookOpen className="w-3.5 h-3.5 text-orbit-accent" />
-                          <span className="text-[var(--text-secondary)] font-medium truncate">
+                          <span className="font-mono text-(--text-muted)">#{citation.seq}</span>
+                          <BookOpen className="w-3.5 h-3.5 text-status-ai" />
+                          <span className="text-(--text-secondary) font-medium truncate">
                             {citation.document_name || '未命名文档'}
                           </span>
                           {Number(citation.score) > 0 && (
-                            <span className="ml-auto text-[var(--text-muted)]">
+                            <span className="ml-auto text-(--text-muted)">
                               相关度 {Math.round(Number(citation.score) * 100)}%
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-[var(--text-secondary)] break-words">
+                        <p className="mt-1 text-xs text-(--text-secondary) break-words">
                           {citation.snippet}
                         </p>
                         {citation.chunk_id && (
-                          <p className="mt-1 text-[11px] font-mono text-[var(--text-muted)]">
+                          <p className="mt-1 text-[11px] font-mono text-(--text-muted)">
                             chunk {citation.chunk_id}
                           </p>
                         )}
@@ -501,7 +533,7 @@ export function AiOpsRunDetailPage() {
                 <CardHeader title="记忆" subtitle={`${detail.memories.length} 条已应用记忆`} />
                 <CardBody className="space-y-2">
                   {detail.memories.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">本次未命中可用记忆</p>
+                    <p className="text-sm text-(--text-muted)">本次未命中可用记忆</p>
                   ) : (
                     detail.memories.map((memory) => (
                       <div
@@ -510,20 +542,20 @@ export function AiOpsRunDetailPage() {
                       >
                         <div className="flex items-center gap-2 text-xs">
                           <Brain className="w-3.5 h-3.5 text-orbit-primary" />
-                          <span className="text-[var(--text-secondary)] font-medium">
+                          <span className="text-(--text-secondary) font-medium">
                             {MEMORY_SCOPE_LABEL[memory.scope] || memory.scope}
                           </span>
-                          <span className="ml-auto font-mono text-[var(--text-muted)]">
+                          <span className="ml-auto font-mono text-(--text-muted)">
                             {memory.memoryKey}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[var(--text-secondary)] break-words">
+                        <p className="mt-1 text-xs text-(--text-secondary) break-words">
                           {memory.content}
                         </p>
                       </div>
                     ))
                   )}
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="text-[11px] text-(--text-muted)">
                     记忆仅作偏好与术语参考，数据结论以工具取数与事实层为准。
                   </p>
                 </CardBody>

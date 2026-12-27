@@ -75,9 +75,15 @@ export function useAuth() {
   return useContext(AuthContext)
 }
 
-export function getDefaultHomePath(user: AuthUser | null, _allowedModules: string[]): string {
+export function getDefaultHomePath(user: AuthUser | null, allowedModules: string[]): string {
   if (!user) return '/sign-in'
-
-  // 统一进入 AI 运营决策前台（决策点 6：今天的变化）
-  return '/ai-ops/cockpit'
+  if (user.role === 'super_admin' || allowedModules.includes('ai')) {
+    return '/ai-ops/cockpit'
+  }
+  if (allowedModules.includes('overview')) return '/overview/home'
+  if (allowedModules.includes('net_roi')) return '/ops/net-roi'
+  if (allowedModules.includes('live_data')) return '/live/data'
+  if (allowedModules.includes('personal_achievement')) return '/live/attendance'
+  if (allowedModules.includes('data')) return '/data/quality'
+  return '/workbench'
 }

@@ -11,6 +11,7 @@
 
 /* ─── Runtime surface tokens (light is the brand default) ─────────────────── */
 :root {
+  color-scheme: light;
   --bg:       #F3F3EF;
   --surface:  #FFFFFF;
   --surface2: #F8F8F5;
@@ -20,8 +21,8 @@
 
   --text-primary:   #141414;
   --text-secondary: #3A3A36;
-  --text-muted:     #6F6F69;
-  --text-subtle:    #969690;
+  --text-muted:     #5C5C56;
+  --text-subtle:    #73736D;
 
   --hover-bg:   rgba(20, 20, 20, 0.045);
   --hover-bg2:  rgba(20, 20, 20, 0.075);
@@ -29,9 +30,9 @@
   --glass-bg:   rgba(255, 255, 255, 0.82);
   --glass-border: rgba(228, 228, 222, 0.85);
 
-  /* Navigation rail — architectural 20% Ink Black contrast rail */
-  --sidebar-bg: #121212;
-  --sidebar-border: #232320;
+  /* Navigation rail — light Snow White rail in light mode */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-border: #E4E4DE;
 
   /* Status text tokens — 浅色下用深一档保证正文对比度 */
   --status-brand:   #C81F00;
@@ -44,6 +45,7 @@
 
 /* ─── Dark theme: ink black canvas, never pure violet/blue ────────────────── */
 .dark {
+  color-scheme: dark;
   --bg:       #0E0E0E;
   --surface:  #161615;
   --surface2: #1D1D1B;
@@ -53,8 +55,8 @@
 
   --text-primary:   #F5F5F1;
   --text-secondary: #D3D3CD;
-  --text-muted:     #9B9B96;
-  --text-subtle:    #747474;
+  --text-muted:     #A3A39E;
+  --text-subtle:    #85857F;
 
   --hover-bg:   rgba(255, 255, 255, 0.05);
   --hover-bg2:  rgba(255, 255, 255, 0.08);
@@ -296,6 +298,15 @@ html:not(.dark) .recharts-default-tooltip {
   box-shadow: 0 8px 24px -12px rgba(23, 23, 23, 0.24);
 }
 html:not(.dark) .recharts-tooltip-item { color: var(--text-secondary) !important; }
+
+html.dark .recharts-default-tooltip {
+  background-color: var(--surface2) !important;
+  border: 1px solid var(--border2) !important;
+  border-radius: 8px !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+}
+html.dark .recharts-tooltip-item { color: var(--text-secondary) !important; }
 
 /* 深色主题下打印凭单必须保持纸面白底黑字 */
 @media print {

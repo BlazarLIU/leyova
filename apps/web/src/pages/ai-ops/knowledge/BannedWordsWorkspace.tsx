@@ -269,7 +269,7 @@ export function BannedWordsWorkspace({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void handleAddWord()
               }}
-              className="min-w-[180px] flex-1 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-orbit-primary/60 focus:outline-none"
+              className="min-w-45 flex-1 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-(--text-primary) placeholder:text-(--text-subtle) focus:border-orbit-primary/60 focus:outline-none"
             />
             <select
               value={newWord.category}
@@ -322,33 +322,33 @@ export function BannedWordsWorkspace({
           {defaultsExpanded && (
             <div className="space-y-2 rounded-lg border border-orbit-border bg-orbit-surface2 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                <span className="text-xs font-semibold text-(--text-primary)">
                   系统内置兜底违禁词库（未自定义或叠加生效时自动启用）
                 </span>
                 <input
                   placeholder="筛选兜底词条或分类…"
                   value={defaultSearch}
                   onChange={(e) => setDefaultSearch(e.target.value)}
-                  className="w-56 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                  className="w-56 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-1.5 text-xs text-(--text-primary)"
                 />
               </div>
               {defaultsLoading ? (
-                <p className="py-3 text-xs text-[var(--text-muted)]">加载内置词库中…</p>
+                <p className="py-3 text-xs text-(--text-muted)">加载内置词库中…</p>
               ) : (
                 <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pt-1">
                   {filteredDefaults.map((rule, idx) => (
                     <span
                       key={`${rule.word}-${idx}`}
-                      className="inline-flex items-center gap-1.5 rounded border border-orbit-border bg-orbit-surface2/50 px-2 py-1 text-[11px] text-[var(--text-secondary)]"
+                      className="inline-flex items-center gap-1.5 rounded border border-orbit-border bg-orbit-surface2/50 px-2 py-1 text-[11px] text-(--text-secondary)"
                     >
-                      <span className="font-medium text-[var(--text-primary)]">{rule.word}</span>
-                      <span className="text-[10px] text-[var(--text-muted)]">
+                      <span className="font-medium text-(--text-primary)">{rule.word}</span>
+                      <span className="text-[10px] text-(--text-muted)">
                         {CATEGORY_LABEL[rule.category] || rule.category} · {ACTION_LABEL[rule.action] || rule.action}
                       </span>
                     </span>
                   ))}
                   {filteredDefaults.length === 0 && (
-                    <p className="text-xs text-[var(--text-muted)]">无匹配的内置兜底规则</p>
+                    <p className="text-xs text-(--text-muted)">无匹配的内置兜底规则</p>
                   )}
                 </div>
               )}
@@ -357,8 +357,8 @@ export function BannedWordsWorkspace({
 
           {/* 列表筛选栏 */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--text-subtle)]" />
+            <div className="relative min-w-50 flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-(--text-subtle)" />
               <input
                 placeholder="按关键词搜索规则…"
                 value={wordSearch}
@@ -396,7 +396,7 @@ export function BannedWordsWorkspace({
           <div className="overflow-x-auto rounded-lg border border-orbit-border">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-[var(--text-muted)]">
+                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-(--text-muted)">
                   <th className="px-3 py-2 font-semibold">违禁词</th>
                   <th className="px-3 py-2 font-semibold">分类</th>
                   <th className="px-3 py-2 font-semibold">级别</th>
@@ -409,7 +409,7 @@ export function BannedWordsWorkspace({
               <tbody className="divide-y divide-orbit-border/60">
                 {filteredWords.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-8 text-center text-xs text-[var(--text-muted)]">
+                    <td colSpan={7} className="px-3 py-8 text-center text-xs text-(--text-muted)">
                       {bannedWords.length === 0
                         ? '尚未添加自定义规则（当前自动使用系统内置兜底词库）'
                         : '没有符合当前筛选条件的规则'}
@@ -418,9 +418,9 @@ export function BannedWordsWorkspace({
                 ) : (
                   filteredWords.map((rule) => (
                     <tr key={rule.id} className={!rule.enabled ? 'opacity-60' : 'hover:bg-orbit-surface2/30'}>
-                      <td className="px-3 py-2 font-medium text-[var(--text-primary)]">
+                      <td className="px-3 py-2 font-medium text-(--text-primary)">
                         {rule.word}{' '}
-                        <span className="text-[10px] font-normal text-[var(--text-subtle)]">v{rule.wordVersion}</span>
+                        <span className="text-[10px] font-normal text-(--text-subtle)">v{rule.wordVersion}</span>
                       </td>
                       <td className="px-3 py-2">
                         <Badge variant="neutral">{CATEGORY_LABEL[rule.category] || rule.category}</Badge>
@@ -430,7 +430,7 @@ export function BannedWordsWorkspace({
                           {SEVERITY_LABEL[rule.severity] || rule.severity}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 text-[var(--text-secondary)]">
+                      <td className="px-3 py-2 text-(--text-secondary)">
                         {PLATFORM_LABEL[rule.platform] || rule.platform}
                       </td>
                       <td className="px-3 py-2">
@@ -438,7 +438,7 @@ export function BannedWordsWorkspace({
                           value={rule.action}
                           disabled={updatingId === rule.id}
                           onChange={(e) => void handleChangeAction(rule, e.target.value)}
-                          className="rounded border border-orbit-border bg-orbit-surface2 px-2 py-1 text-[11px] text-[var(--text-primary)]"
+                          className="rounded border border-orbit-border bg-orbit-surface2 px-2 py-1 text-[11px] text-(--text-primary)"
                         >
                           <option value="block">阻断 (block)</option>
                           <option value="warn">告警 (warn)</option>
@@ -452,7 +452,7 @@ export function BannedWordsWorkspace({
                             disabled={updatingId === rule.id}
                             onCheckedChange={(checked) => void handleToggleEnabled(rule, checked)}
                           />
-                          <span className="text-[11px] text-[var(--text-muted)]">
+                          <span className="text-[11px] text-(--text-muted)">
                             {rule.enabled ? '启用' : '禁用'}
                           </span>
                         </div>
@@ -484,7 +484,7 @@ export function BannedWordsWorkspace({
         />
         <CardBody className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[var(--text-secondary)]">模拟校验平台：</span>
+            <span className="text-xs text-(--text-secondary)">模拟校验平台：</span>
             <select
               value={scanPlatform}
               onChange={(e) => setScanPlatform(e.target.value)}
@@ -524,7 +524,7 @@ export function BannedWordsWorkspace({
                       ? '存在告警/建议改写词条'
                       : '检测通过，未命中违规词'}
                 </Badge>
-                <span className="text-[11px] text-[var(--text-muted)]">
+                <span className="text-[11px] text-(--text-muted)">
                   参与校验规则数：{scanResult.ruleCount ?? 0} · 命中 {scanResult.matched.length} 项
                 </span>
               </div>
@@ -538,12 +538,12 @@ export function BannedWordsWorkspace({
                       <Badge variant={m.action === 'block' ? 'danger' : 'warning'}>
                         {ACTION_LABEL[m.action] || m.action}
                       </Badge>
-                      <span className="font-semibold text-[var(--text-primary)]">{m.word}</span>
-                      <span className="text-[11px] text-[var(--text-muted)]">
+                      <span className="font-semibold text-(--text-primary)">{m.word}</span>
+                      <span className="text-[11px] text-(--text-muted)">
                         {CATEGORY_LABEL[m.category] || m.category} · {SEVERITY_LABEL[m.severity] || m.severity}
                       </span>
                       {m.excerpt && (
-                        <span className="text-[11px] text-[var(--text-secondary)]">片段：「{m.excerpt}」</span>
+                        <span className="text-[11px] text-(--text-secondary)">片段：「{m.excerpt}」</span>
                       )}
                     </div>
                   ))}
@@ -564,7 +564,7 @@ export function BannedWordsWorkspace({
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">统一分类</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">统一分类</label>
                 <select
                   value={batchConfig.category}
                   onChange={(e) => setBatchConfig((p) => ({ ...p, category: e.target.value }))}
@@ -579,7 +579,7 @@ export function BannedWordsWorkspace({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">严重级别</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">严重级别</label>
                 <select
                   value={batchConfig.severity}
                   onChange={(e) => setBatchConfig((p) => ({ ...p, severity: e.target.value }))}
@@ -592,7 +592,7 @@ export function BannedWordsWorkspace({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">处置动作</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">处置动作</label>
                 <select
                   value={batchConfig.action}
                   onChange={(e) => setBatchConfig((p) => ({ ...p, action: e.target.value }))}
@@ -604,7 +604,7 @@ export function BannedWordsWorkspace({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-[var(--text-secondary)]">适用平台</label>
+                <label className="mb-1 block font-medium text-(--text-secondary)">适用平台</label>
                 <select
                   value={batchConfig.platform}
                   onChange={(e) => setBatchConfig((p) => ({ ...p, platform: e.target.value }))}
@@ -618,7 +618,7 @@ export function BannedWordsWorkspace({
               </div>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-secondary)]">违禁词列表（每行或逗号分隔）</label>
+              <label className="mb-1 block font-medium text-(--text-secondary)">违禁词列表（每行或逗号分隔）</label>
               <textarea
                 rows={7}
                 placeholder={'全网第一\n绝对有效\n包治百病, 根治'}

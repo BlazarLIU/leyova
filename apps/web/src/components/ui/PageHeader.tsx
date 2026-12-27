@@ -30,7 +30,7 @@ export function PageHeader({
       className={cn(
         'flex flex-col justify-between gap-4 border-b pb-5 md:flex-row md:items-end',
         isInk
-          ? 'rounded-2xl border-orbit-ink bg-orbit-ink p-6 text-orbit-snow brand-grain'
+          ? 'rounded-2xl border-orbit-ink bg-orbit-ink p-6 text-orbit-snow dark:border-orbit-border2 dark:bg-orbit-surface2 brand-grain'
           : 'border-orbit-border',
         className,
       )}
@@ -54,8 +54,8 @@ export function PageHeader({
         <div className="flex flex-wrap items-center gap-2.5">
           <h1
             className={cn(
-              'text-[24px] sm:text-[26px] font-extrabold leading-tight tracking-[-0.035em]',
-              isInk ? 'text-orbit-snow' : 'text-[var(--text-primary)]',
+              'text-2xl sm:text-[26px] font-extrabold leading-tight tracking-[-0.035em]',
+              isInk ? 'text-orbit-snow' : 'text-(--text-primary)',
             )}
           >
             {title}
@@ -66,7 +66,7 @@ export function PageHeader({
           <p
             className={cn(
               'mt-1.5 max-w-2xl text-[12.5px] leading-relaxed',
-              isInk ? 'text-orbit-snow/70' : 'text-[var(--text-muted)]',
+              isInk ? 'text-orbit-snow/70' : 'text-(--text-muted)',
             )}
           >
             {subtitle}

@@ -49,15 +49,15 @@ export function RequireAiOpsAccess({
             <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-widest text-status-danger bg-orbit-danger/10 border border-orbit-danger/20">
               403 · Access Denied
             </span>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">AI 运营系统访问受限</h2>
-            <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              AI 运营系统仅面向 <span className="text-status-ai font-medium">超管、运营、财务、HRBP</span> 开放。当前账号（角色：<span className="font-mono text-[var(--text-secondary)] font-medium">{role}</span>）无权进入该独立工作分支。
+            <h2 className="text-xl font-bold text-(--text-primary)">AI 运营系统访问受限</h2>
+            <p className="text-sm text-(--text-muted) leading-relaxed">
+              AI 运营系统仅面向 <span className="text-status-ai font-medium">超管、运营、财务、HRBP</span> 开放。当前账号（角色：<span className="font-mono text-(--text-secondary) font-medium">{role}</span>）无权进入该独立工作分支。
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-3">
             <button
               onClick={() => navigate(homePath, { replace: true })}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orbit-success to-orbit-primary hover:from-orbit-success hover:to-orbit-primary text-white text-sm font-medium shadow-lg transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-orbit-success to-orbit-primary hover:from-orbit-success hover:to-orbit-primary text-white text-sm font-medium shadow-lg transition-all"
             >
               <Home className="w-4 h-4" />
               <span>返回经典主系统工作台</span>
@@ -82,15 +82,15 @@ export function RequireAiOpsAccess({
               <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono uppercase tracking-widest text-status-warning bg-orbit-warning/10 border border-orbit-warning/20">
                 403 · Financial Confidential
               </span>
-              <h2 className="text-xl font-bold text-[var(--text-primary)]">机密财务板块权限隔离</h2>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+              <h2 className="text-xl font-bold text-(--text-primary)">机密财务板块权限隔离</h2>
+              <p className="text-sm text-(--text-muted) leading-relaxed">
                 当前板块涉及敏感经营成本、结算对账与单位经济（P&L）。系统策略明确规定：<strong className="text-status-warning">财务板块严格仅允许财务人员访问</strong>。
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 pt-3">
               <button
                 onClick={() => navigate(-1)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-orbit-surface hover:bg-orbit-surface2 border border-orbit-border text-sm text-[var(--text-muted)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-orbit-border bg-orbit-surface hover:bg-orbit-surface2 border border-orbit-border text-sm text-(--text-muted) transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>返回上一页</span>

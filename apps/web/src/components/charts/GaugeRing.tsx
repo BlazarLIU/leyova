@@ -57,10 +57,10 @@ export function GaugeRing({ value, label = '目标达成', sublabel, size = 132,
           <span className="metric-num font-mono text-[22px] font-extrabold leading-none" style={{ color: tone }}>
             {pct == null ? '—' : `${pct.toFixed(0)}%`}
           </span>
-          <span className="mt-1 text-[10.5px] font-semibold text-[var(--text-subtle)]">{label}</span>
+          <span className="mt-1 text-[10.5px] font-semibold text-(--text-subtle)">{label}</span>
         </div>
       </div>
-      {sublabel && <p className="mt-1.5 text-[10.5px] text-[var(--text-muted)]">{sublabel}</p>}
+      {sublabel && <p className="mt-1.5 text-[10.5px] text-(--text-muted)">{sublabel}</p>}
     </div>
   )
 }

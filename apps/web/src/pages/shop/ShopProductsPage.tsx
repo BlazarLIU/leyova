@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Package, ArrowRight, Info, TrendingUp, Boxes, ShoppingBag, Lock } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
@@ -140,18 +141,18 @@ export function ShopProductsPage() {
       <motion.div {...fadeIn}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">商品与 SKU 结构分析</h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
+            <h1 className="text-2xl font-semibold text-(--text-primary)">商品与 SKU 结构分析</h1>
+            <p className="mt-1 text-sm text-(--text-muted)">
               {currentShop ? `${currentShop.name} · ${currentPlatform?.platform_name || ''}` : (currentPlatform?.platform_name || '未选择店铺')}
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-orbit-border p-0.5">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 onClick={() => setDays(d)}
                 className={`rounded px-3 py-1.5 text-xs transition ${
-                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-(--text-muted) hover:text-(--text-primary)'
                 }`}
               >
                 近 {d} 天
@@ -172,7 +173,7 @@ export function ShopProductsPage() {
       {!currentShop?.id && !hasProducts ? (
         <Card><CardBody><Empty text="当前平台下暂无在营店铺与商品映射" onGo={() => navigate('/data/ingest')} /></CardBody></Card>
       ) : loading ? (
-        <div className="py-20 text-center text-sm text-[var(--text-muted)]">加载中…</div>
+        <div className="py-20 text-center text-sm text-(--text-muted)">加载中…</div>
       ) : !hasTradeData && !hasProducts && !hasSkuSales ? (
         <Card><CardBody><Empty text="该店铺在选定周期内暂无商品与成交数据" onGo={() => navigate('/data/ingest')} /></CardBody></Card>
       ) : (
@@ -183,6 +184,27 @@ export function ShopProductsPage() {
             <Stat label="低库存预警 SKU" value={String(lowStockCount)} unit="个" />
             <Stat label="店铺成交 / 客单" value={data ? `¥${data.trade.gmv.toFixed(0)} / ¥${data.trade.avgOrderValue.toFixed(0)}` : '¥0'} unit="" />
           </motion.div>
+
+          {hasSkuSales && skuSales && (
+            <motion.div {...fadeIn}>
+              <ComparisonBars
+                title="SKU 销量与成交额 Top 10"
+                subtitle="按实付成交额排序"
+                data={[...skuSales.items]
+                  .sort((a, b) => b.paidAmount - a.paidAmount)
+                  .slice(0, 10)
+                  .map((i) => ({ name: i.productName, paidAmount: i.paidAmount, soldQty: i.soldQty }))}
+                categoryKey="name"
+                series={[
+                  { key: 'paidAmount', label: '实付成交额' },
+                  { key: 'soldQty', label: '销售件数' },
+                ]}
+                unit="元"
+                height={260}
+                caliber={[{ label: '口径', value: '按交易明细汇总 SKU 实付成交额与件数' }]}
+              />
+            </motion.div>
+          )}
 
           {hasSkuSales && skuSales && (
             <motion.div {...fadeIn}>
@@ -203,7 +225,7 @@ export function ShopProductsPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-muted)]">
+                        <tr className="border-b border-orbit-border text-left text-xs text-(--text-muted)">
                           <th className="py-2 pr-3">商品 / SPU</th>
                           <th className="py-2 pr-3">内部 SKU / 平台 SKU</th>
                           <th className="py-2 pr-3 text-right">销售件数</th>
@@ -216,23 +238,23 @@ export function ShopProductsPage() {
                       </thead>
                       <tbody>
                         {skuSales.items.map((item) => (
-                          <tr key={`${item.skuCode}-${item.platformSkuId}`} className="border-b border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2/70">
+                          <tr key={`${item.skuCode}-${item.platformSkuId}`} className="border-b border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2/70">
                             <td className="py-2.5 pr-3">
-                              <div className="font-medium text-[var(--text-primary)]">{item.productName}</div>
-                              <div className="font-mono text-[11px] text-[var(--text-muted)]">{item.spuCode || '—'} · {item.category}</div>
+                              <div className="font-medium text-(--text-primary)">{item.productName}</div>
+                              <div className="font-mono text-[11px] text-(--text-muted)">{item.spuCode || '—'} · {item.category}</div>
                             </td>
                             <td className="py-2.5 pr-3 font-mono text-xs">
                               <div className="text-status-ai">{item.skuCode}</div>
-                              <div className="text-[11px] text-[var(--text-muted)]">{item.platformSkuId || '—'}</div>
+                              <div className="text-[11px] text-(--text-muted)">{item.platformSkuId || '—'}</div>
                             </td>
                             <td className="py-2.5 pr-3 text-right font-mono">{item.soldQty.toFixed(0)}</td>
                             <td className="py-2.5 pr-3 text-right font-mono">{item.orderCount}</td>
-                            <td className="py-2.5 pr-3 text-right font-mono text-[var(--text-primary)]">¥{item.paidAmount.toFixed(2)}</td>
+                            <td className="py-2.5 pr-3 text-right font-mono text-(--text-primary)">¥{item.paidAmount.toFixed(2)}</td>
                             <td className="py-2.5 pr-3 text-right font-mono text-status-warning">¥{item.discountAllocated.toFixed(2)}</td>
                             <td className="py-2.5 pr-3 text-right font-mono">¥{item.avgUnitPrice.toFixed(2)}</td>
                             <td className="py-2.5 text-right font-mono">
                               {skuSales.costMasked || item.estimatedProfit === null ? (
-                                <span className="text-xs text-[var(--text-muted)]">已脱敏</span>
+                                <span className="text-xs text-(--text-muted)">已脱敏</span>
                               ) : (
                                 <span className={item.estimatedProfit >= 0 ? 'text-status-success' : 'text-status-danger'}>
                                   ¥{item.estimatedProfit.toFixed(2)} ({item.marginRatePct?.toFixed(1)}%)
@@ -266,7 +288,7 @@ export function ShopProductsPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-muted)]">
+                        <tr className="border-b border-orbit-border text-left text-xs text-(--text-muted)">
                           <th className="py-2 pr-3">商品名称 / SPU</th>
                           <th className="py-2 pr-3">SKU 编码</th>
                           <th className="py-2 pr-3">品类</th>
@@ -282,21 +304,21 @@ export function ShopProductsPage() {
                             (m) => m.platformCode === currentPlatform?.platform_code,
                           )
                           return (
-                            <tr key={p.id} className="border-b border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2/70">
+                            <tr key={p.id} className="border-b border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2/70">
                               <td className="py-2.5 pr-3">
-                                <div className="font-medium text-[var(--text-primary)]">{p.productName}</div>
-                                <div className="font-mono text-[11px] text-[var(--text-muted)]">{p.spuCode}</div>
+                                <div className="font-medium text-(--text-primary)">{p.productName}</div>
+                                <div className="font-mono text-[11px] text-(--text-muted)">{p.spuCode}</div>
                               </td>
                               <td className="py-2.5 pr-3 font-mono text-xs text-status-ai">{p.skuCode}</td>
-                              <td className="py-2.5 pr-3 text-xs text-[var(--text-muted)]">{p.category}</td>
+                              <td className="py-2.5 pr-3 text-xs text-(--text-muted)">{p.category}</td>
                               <td className="py-2.5 pr-3 text-right font-mono">¥{p.retailPrice.toFixed(2)}</td>
                               <td className="py-2.5 pr-3 text-right font-mono">
-                                <span className={p.isLowStock ? 'text-status-danger font-semibold' : 'text-[var(--text-secondary)]'}>
+                                <span className={p.isLowStock ? 'text-status-danger font-semibold' : 'text-(--text-secondary)'}>
                                   {p.availableQty}
                                 </span>
-                                <span className="text-[var(--text-muted)]"> / {p.safetyStock}</span>
+                                <span className="text-(--text-muted)"> / {p.safetyStock}</span>
                               </td>
-                              <td className="py-2.5 pr-3 text-xs text-[var(--text-muted)]">
+                              <td className="py-2.5 pr-3 text-xs text-(--text-muted)">
                                 {platMaps.length > 0 ? (
                                   <div className="space-y-0.5 font-mono text-[11px]">
                                     {platMaps.map((m) => (
@@ -334,12 +356,12 @@ export function ShopProductsPage() {
                   </CardHeader>
                   <CardBody>
                     {data.channels.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-[var(--text-muted)]">暂无渠道数据</div>
+                      <div className="py-8 text-center text-xs text-(--text-muted)">暂无渠道数据</div>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-muted)]">
+                            <tr className="border-b border-orbit-border text-left text-xs text-(--text-muted)">
                               <th className="py-2 pr-3">渠道</th>
                               <th className="py-2 pr-3 text-right">成交金额</th>
                               <th className="py-2 pr-3 text-right">订单数</th>
@@ -351,8 +373,8 @@ export function ShopProductsPage() {
                             {data.channels.map((c) => {
                               const total = data.trade.gmv || 1
                               return (
-                                <tr key={c.channel_name} className="border-b border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2/70">
-                                  <td className="py-2 pr-3 text-[var(--text-secondary)]">{c.channel_name}</td>
+                                <tr key={c.channel_name} className="border-b border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2/70">
+                                  <td className="py-2 pr-3 text-(--text-secondary)">{c.channel_name}</td>
                                   <td className="py-2 pr-3 text-right font-mono">{c.gmv.toFixed(2)}</td>
                                   <td className="py-2 pr-3 text-right font-mono">{c.orders}</td>
                                   <td className="py-2 pr-3 text-right text-status-ai">
@@ -379,7 +401,7 @@ export function ShopProductsPage() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-[var(--border)] text-left text-xs text-[var(--text-muted)]">
+                          <tr className="border-b border-orbit-border text-left text-xs text-(--text-muted)">
                             <th className="py-2 pr-3">日期</th>
                             <th className="py-2 pr-3 text-right">成交金额</th>
                             <th className="py-2 pr-3 text-right">订单数</th>
@@ -388,7 +410,7 @@ export function ShopProductsPage() {
                         </thead>
                         <tbody>
                           {data.daily.slice().reverse().map((d) => (
-                            <tr key={d.biz_date} className="border-b border-[var(--border)] text-[var(--text-secondary)]">
+                            <tr key={d.biz_date} className="border-b border-orbit-border text-(--text-secondary)">
                               <td className="py-2 pr-3 font-mono text-xs">{String(d.biz_date).slice(0, 10)}</td>
                               <td className="py-2 pr-3 text-right font-mono">{d.gmv.toFixed(2)}</td>
                               <td className="py-2 pr-3 text-right font-mono">{d.orders}</td>
@@ -413,11 +435,11 @@ export function ShopProductsPage() {
 
 function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-orbit-surface2 p-3">
-      <div className="text-xs text-[var(--text-muted)]">{label}</div>
+    <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3">
+      <div className="text-xs text-(--text-muted)">{label}</div>
       <div className="mt-1.5 flex items-baseline gap-1">
-        <span className="text-lg font-semibold text-[var(--text-primary)]">{value}</span>
-        <span className="text-[11px] text-[var(--text-muted)]">{unit}</span>
+        <span className="text-lg font-semibold text-(--text-primary)">{value}</span>
+        <span className="text-[11px] text-(--text-muted)">{unit}</span>
       </div>
     </div>
   )
@@ -426,8 +448,8 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
 function Empty({ text, onGo }: { text: string; onGo: () => void }) {
   return (
     <div className="py-14 text-center">
-      <Package className="mx-auto h-10 w-10 text-[var(--text-primary)]" />
-      <p className="mt-3 text-sm text-[var(--text-muted)]">{text}</p>
+      <Package className="mx-auto h-10 w-10 text-(--text-primary)" />
+      <p className="mt-3 text-sm text-(--text-muted)">{text}</p>
       <Button className="mt-4" onClick={onGo}>
         去导入数据 <ArrowRight className="ml-1 h-4 w-4" />
       </Button>

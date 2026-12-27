@@ -18,6 +18,7 @@ import { api } from '../../services/api'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { ShareChart } from '../../components/charts'
 import { useCopilotPageContext } from '../../contexts/CopilotContext'
 
 interface MediaAsset {
@@ -308,12 +309,12 @@ export function ComplianceInboxPage() {
   }
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-6 max-w-[1600px] w-full mx-auto space-y-5">
+    <div className="flex-1 min-h-0 overflow-y-auto p-6 max-w-400 w-full mx-auto space-y-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-orbit-border/50 pb-5">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/compliance/rules')}
-            className="p-2 rounded-lg border border-orbit-border text-[var(--text-secondary)] hover:text-orbit-primary hover:border-orbit-primary/40"
+            className="p-2 rounded-lg border border-orbit-border text-(--text-secondary) hover:text-orbit-primary hover:border-orbit-primary/40"
             title="返回合规风控雷达"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -323,7 +324,7 @@ export function ComplianceInboxPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-orbit-text tracking-tight">合规待审入库</h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-1">
+            <p className="text-sm text-(--text-secondary) mt-1">
               AI 仅提炼草案；请核对原文与原件后点击入库，正式规则库 100% 经人工确认
             </p>
           </div>
@@ -373,13 +374,27 @@ export function ComplianceInboxPage() {
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               status === tab.key
                 ? 'bg-orbit-primary text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-orbit-text hover:bg-orbit-surface'
+                : 'text-(--text-secondary) hover:text-orbit-text hover:bg-orbit-surface'
             }`}
           >
             {tab.label}
           </button>
         ))}
       </div>
+
+      {items.length > 0 && (
+        <ShareChart
+          title="待审条目 AI 风险等级分布"
+          variant="stacked"
+          unit="条"
+          data={[
+            { name: '严重', value: items.filter((i) => i.ai_risk_level === 'critical' || i.ai_risk_level === 'high').length },
+            { name: '中等', value: items.filter((i) => i.ai_risk_level === 'medium').length },
+            { name: '低风险', value: items.filter((i) => !['critical', 'high', 'medium'].includes(i.ai_risk_level)).length },
+          ]}
+          caliber={[{ label: '口径', value: '当前队列待审条目 AI 风险等级' }]}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-4 bg-orbit-surface border-orbit-border p-0 overflow-hidden">
@@ -388,12 +403,12 @@ export function ComplianceInboxPage() {
           </div>
           <div className="max-h-[70vh] overflow-y-auto divide-y divide-orbit-border/60">
             {loading ? (
-              <div className="p-8 text-center text-[var(--text-muted)]">
+              <div className="p-8 text-center text-(--text-muted)">
                 <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2" />
                 加载中…
               </div>
             ) : items.length === 0 ? (
-              <div className="p-8 text-center text-[var(--text-muted)] text-sm">当前队列为空</div>
+              <div className="p-8 text-center text-(--text-muted) text-sm">当前队列为空</div>
             ) : (
               items.map((item) => (
                 <button
@@ -403,15 +418,15 @@ export function ComplianceInboxPage() {
                     selectedId === item.id ? 'bg-orbit-primary/10' : 'hover:bg-orbit-surface2'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                    <span className="px-1.5 py-0.5 rounded bg-orbit-surface3 text-[var(--text-secondary)]">
+                  <div className="flex items-center gap-2 text-[11px] text-(--text-muted)">
+                    <span className="px-1.5 py-0.5 rounded bg-orbit-surface3 text-(--text-secondary)">
                       {PLATFORM_LABELS[item.platform_code] || item.platform_code}
                     </span>
                     {riskBadge(item.ai_risk_level)}
                     <span>{new Date(item.fetched_at).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}</span>
                   </div>
                   <p className="mt-1.5 text-sm font-medium text-orbit-text line-clamp-2">{item.title}</p>
-                  <p className="mt-1 text-xs text-[var(--text-muted)] line-clamp-2">{item.ai_summary || '暂无 AI 摘要'}</p>
+                  <p className="mt-1 text-xs text-(--text-muted) line-clamp-2">{item.ai_summary || '暂无 AI 摘要'}</p>
                 </button>
               ))
             )}
@@ -420,7 +435,7 @@ export function ComplianceInboxPage() {
 
         <div className="lg:col-span-8 space-y-4">
           {!detail ? (
-            <Card className="p-12 bg-orbit-surface border-orbit-border text-center text-[var(--text-muted)]">
+            <Card className="p-12 bg-orbit-surface border-orbit-border text-center text-(--text-muted)">
               选择左侧待审条目，核对原文与原件后点击入库
             </Card>
           ) : (
@@ -428,7 +443,7 @@ export function ComplianceInboxPage() {
               <Card className="p-5 bg-orbit-surface border-orbit-border space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                    <div className="flex items-center gap-2 text-xs text-(--text-muted)">
                       <span className="px-2 py-0.5 rounded bg-orbit-primary/15 text-orbit-primary font-medium">
                         {PLATFORM_LABELS[detail.platform_code] || detail.platform_code}
                       </span>
@@ -442,7 +457,7 @@ export function ComplianceInboxPage() {
                       href={detail.source_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-orbit-primary hover:text-orbit-primary-light inline-flex items-center gap-1"
+                      className="text-xs text-orbit-primary hover:text-status-brand inline-flex items-center gap-1"
                     >
                       平台原文
                       <ExternalLink className="w-3 h-3" />
@@ -451,19 +466,19 @@ export function ComplianceInboxPage() {
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-[var(--text-secondary)] mb-1.5">规则正文（原文）</div>
-                  <div className="max-h-48 overflow-y-auto rounded-lg border border-orbit-border bg-orbit-surface2 p-3 text-xs whitespace-pre-wrap text-[var(--text-secondary)]">
+                  <div className="text-xs font-semibold text-(--text-secondary) mb-1.5">规则正文（原文）</div>
+                  <div className="max-h-48 overflow-y-auto rounded-lg border border-orbit-border bg-orbit-surface2 p-3 text-xs whitespace-pre-wrap text-(--text-secondary)">
                     {detail.raw_content || '无正文'}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-xs font-semibold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
+                  <div className="text-xs font-semibold text-(--text-secondary) mb-1.5 flex items-center gap-1.5">
                     <ImageIcon className="w-3.5 h-3.5" />
                     原件预览（图片 / 视频直存，不转文字）
                   </div>
                   {detail.media_assets.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-orbit-border p-4 text-xs text-[var(--text-muted)]">
+                    <div className="rounded-lg border border-dashed border-orbit-border p-4 text-xs text-(--text-muted)">
                       无图片或视频原件
                     </div>
                   ) : (
@@ -479,7 +494,7 @@ export function ComplianceInboxPage() {
                           <img
                             src={asset.url}
                             alt={`合规原件 ${index + 1}`}
-                            className="w-full h-32 object-cover group-hover:scale-[1.02] transition-transform"
+                            className="w-full h-32 object-cover group-hover:scale-102 transition-transform"
                           />
                           <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
                             {asset.width && asset.height ? `${asset.width}×${asset.height}` : '原件'}
@@ -489,7 +504,7 @@ export function ComplianceInboxPage() {
                       {videos.map((asset, index) => (
                         <div key={`video-${index}`} className="rounded-lg overflow-hidden border border-orbit-border bg-black">
                           <video src={asset.url} controls preload="metadata" className="w-full h-32 object-cover" />
-                          <div className="px-1.5 py-1 text-[10px] text-[var(--text-primary)]/70 flex items-center gap-1">
+                          <div className="px-1.5 py-1 text-[10px] text-(--text-primary)/70 flex items-center gap-1">
                             <Video className="w-3 h-3" />
                             {asset.durationSeconds ? `${asset.durationSeconds}s` : '视频原件'}
                           </div>
@@ -507,7 +522,7 @@ export function ComplianceInboxPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label className="text-xs text-[var(--text-secondary)]">
+                  <label className="text-xs text-(--text-secondary)">
                     风险等级
                     <select
                       value={form.riskLevel}
@@ -519,7 +534,7 @@ export function ComplianceInboxPage() {
                       ))}
                     </select>
                   </label>
-                  <label className="text-xs text-[var(--text-secondary)]">
+                  <label className="text-xs text-(--text-secondary)">
                     适用类目（顿号分隔）
                     <input
                       value={form.categories}
@@ -528,7 +543,7 @@ export function ComplianceInboxPage() {
                       className="mt-1 w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-orbit-text"
                     />
                   </label>
-                  <label className="text-xs text-[var(--text-secondary)]">
+                  <label className="text-xs text-(--text-secondary)">
                     生效日期
                     <input
                       type="date"
@@ -537,7 +552,7 @@ export function ComplianceInboxPage() {
                       className="mt-1 w-full px-3 py-2 text-sm rounded-lg bg-orbit-surface2 border border-orbit-border text-orbit-text"
                     />
                   </label>
-                  <label className="text-xs text-[var(--text-secondary)]">
+                  <label className="text-xs text-(--text-secondary)">
                     失效日期（可选）
                     <input
                       type="date"
@@ -548,7 +563,7 @@ export function ComplianceInboxPage() {
                   </label>
                 </div>
 
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   核心摘要
                   <textarea
                     rows={2}
@@ -558,7 +573,7 @@ export function ComplianceInboxPage() {
                   />
                 </label>
 
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   关键变化
                   <textarea
                     rows={2}
@@ -568,7 +583,7 @@ export function ComplianceInboxPage() {
                   />
                 </label>
 
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   整改动作（每行一条）
                   <textarea
                     rows={3}
@@ -578,7 +593,7 @@ export function ComplianceInboxPage() {
                   />
                 </label>
 
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   审核备注
                   <input
                     value={form.note}
@@ -589,7 +604,7 @@ export function ComplianceInboxPage() {
                 </label>
 
                 <div className="flex items-center justify-between pt-2 border-t border-orbit-border">
-                  <div className="text-[11px] text-[var(--text-muted)] inline-flex items-center gap-1">
+                  <div className="text-[11px] text-(--text-muted) inline-flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3 text-status-warning" />
                     未点击入库前不会写入正式规则库
                   </div>
@@ -620,10 +635,10 @@ export function ComplianceInboxPage() {
 
               {logs.length > 0 && (
                 <Card className="p-4 bg-orbit-surface border-orbit-border">
-                  <div className="text-xs font-semibold text-[var(--text-secondary)] mb-2">审核留痕（≥3 年）</div>
+                  <div className="text-xs font-semibold text-(--text-secondary) mb-2">审核留痕（≥3 年）</div>
                   <ul className="space-y-1.5">
                     {logs.map((log, index) => (
-                      <li key={index} className="text-[11px] text-[var(--text-muted)]">
+                      <li key={index} className="text-[11px] text-(--text-muted)">
                         {new Date(log.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })} · {log.action === 'approve' ? '入库' : '驳回'} · {log.note || '无备注'}
                       </li>
                     ))}
@@ -646,17 +661,17 @@ export function ComplianceInboxPage() {
               <button
                 type="button"
                 onClick={() => setShowUploadModal(false)}
-                className="text-sm text-[var(--text-muted)] hover:text-orbit-text"
+                className="text-sm text-(--text-muted) hover:text-orbit-text"
               >
                 ✕
               </button>
             </div>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-(--text-muted)">
               图片与视频原件将直接保存到受控存储并在工作台原生预览/播放，不做 OCR/ASR 转写；提交后进入「待审核」队列，可再用多模态大模型提炼草案并人工确认入库。
             </p>
             <form onSubmit={handleManualUploadSubmit} className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   平台
                   <select
                     value={uploadForm.platformCode}
@@ -668,7 +683,7 @@ export function ComplianceInboxPage() {
                     <option value="wechat">视频号小店</option>
                   </select>
                 </label>
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   初筛风险等级
                   <select
                     value={uploadForm.aiRiskLevel}
@@ -682,7 +697,7 @@ export function ComplianceInboxPage() {
                   </select>
                 </label>
               </div>
-              <label className="block text-xs text-[var(--text-secondary)]">
+              <label className="block text-xs text-(--text-secondary)">
                 规则标题 *
                 <input
                   required
@@ -693,7 +708,7 @@ export function ComplianceInboxPage() {
                 />
               </label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   关联类目（顿号分隔）
                   <input
                     value={uploadForm.aiCategories}
@@ -702,7 +717,7 @@ export function ComplianceInboxPage() {
                     className="mt-1 w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-orbit-text"
                   />
                 </label>
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   原文链接（选填）
                   <input
                     value={uploadForm.sourceUrl}
@@ -713,7 +728,7 @@ export function ComplianceInboxPage() {
                 </label>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   生效日期
                   <input
                     type="date"
@@ -722,7 +737,7 @@ export function ComplianceInboxPage() {
                     className="mt-1 w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-orbit-text"
                   />
                 </label>
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-xs text-(--text-secondary)">
                   失效/截止日期
                   <input
                     type="date"
@@ -732,7 +747,7 @@ export function ComplianceInboxPage() {
                   />
                 </label>
               </div>
-              <label className="block text-xs text-[var(--text-secondary)]">
+              <label className="block text-xs text-(--text-secondary)">
                 上传原图 / 原视频（支持 PNG/JPG/WEBP/GIF/MP4/WEBM/MOV，最多 12 个）
                 <input
                   type="file"
@@ -747,7 +762,7 @@ export function ComplianceInboxPage() {
                   </span>
                 )}
               </label>
-              <label className="block text-xs text-[var(--text-secondary)]">
+              <label className="block text-xs text-(--text-secondary)">
                 规则原文说明（若仅上传图片/视频可留空或写背景备注）
                 <textarea
                   rows={4}

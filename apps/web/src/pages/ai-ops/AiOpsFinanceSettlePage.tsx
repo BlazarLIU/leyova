@@ -88,7 +88,7 @@ export function AiOpsFinanceSettlePage() {
   ).sort((a, b) => (a.period === b.period ? b.totalDebit - a.totalDebit : b.period.localeCompare(a.period)))
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-warning/20">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -96,12 +96,12 @@ export function AiOpsFinanceSettlePage() {
               <Lock className="w-3 h-3 text-status-warning" />
               <span>机密财务板块 · 仅限财务与超管访问</span>
             </span>
-            <span className="text-xs text-[var(--text-muted)] font-mono">结算分录级对账</span>
+            <span className="text-xs text-(--text-muted) font-mono">结算分录级对账</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary) flex items-center gap-2">
             全渠道结算对账分录
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <p className="text-sm text-(--text-muted) mt-0.5">
             数据源为会计总账凭证（fact_gl_voucher）。借贷是否平衡为账面真实状态，不补零、不估算。
           </p>
         </div>
@@ -109,7 +109,7 @@ export function AiOpsFinanceSettlePage() {
         <button
           onClick={() => setRetry((n) => n + 1)}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orbit-surface2 border border-orbit-border hover:bg-orbit-surface2 border border-orbit-border/85 border border-orbit-border text-xs font-semibold text-(--text-muted) transition-colors disabled:opacity-50"
         >
           <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin')} />
           <span>刷新</span>
@@ -130,28 +130,28 @@ export function AiOpsFinanceSettlePage() {
       )}
 
       {!loading && !error && groups.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-orbit-surface2 p-10 flex flex-col items-center text-center gap-3">
-          <Receipt className="w-10 h-10 text-[var(--text-muted)]" />
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">暂无结算总账分录</h2>
-          <p className="text-sm text-[var(--text-muted)] max-w-xl leading-relaxed">
+        <div className="rounded-2xl border border-dashed border-orbit-border bg-orbit-surface2 p-10 flex flex-col items-center text-center gap-3">
+          <Receipt className="w-10 h-10 text-(--text-muted)" />
+          <h2 className="text-lg font-bold text-(--text-primary)">暂无结算总账分录</h2>
+          <p className="text-sm text-(--text-muted) max-w-xl leading-relaxed">
             当前账期内没有会计凭证。待结算分录生成后（订单/退款/平台费/物流费入账），此处自动按平台与账期汇总。
           </p>
         </div>
       )}
 
       {!loading && !error && groups.length > 0 && (
-        <div className="rounded-2xl border border-[var(--border)] bg-orbit-surface overflow-hidden shadow-sm">
-          <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+        <div className="rounded-2xl border border-orbit-border bg-orbit-surface overflow-hidden shadow-sm">
+          <div className="px-6 py-4 border-b border-orbit-border flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Receipt className="w-4 h-4 text-status-warning" />
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">结算批次核销台账</h3>
+              <h3 className="text-sm font-bold text-(--text-primary)">结算批次核销台账</h3>
             </div>
-            <span className="text-xs text-[var(--text-muted)] font-mono">
+            <span className="text-xs text-(--text-muted) font-mono">
               共 {total} 张凭证 · 借贷不平需财务复核
             </span>
           </div>
 
-          <div className="divide-y divide-[var(--border)]">
+          <div className="divide-y divide-orbit-border">
             {groups.map((g) => {
               const balanced = g.unbalanced === 0
               return (
@@ -161,21 +161,21 @@ export function AiOpsFinanceSettlePage() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)] border border-[var(--border)]">
+                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orbit-surface2 border border-orbit-border text-(--text-muted) border border-orbit-border">
                         {g.period}
                       </span>
-                      <span className="text-sm font-bold text-[var(--text-primary)]">{g.platformName}</span>
-                      <span className="text-xs text-[var(--text-muted)] font-mono">
+                      <span className="text-sm font-bold text-(--text-primary)">{g.platformName}</span>
+                      <span className="text-xs text-(--text-muted) font-mono">
                         {g.voucherCount} 张凭证
                       </span>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)]">
+                    <p className="text-xs text-(--text-muted)">
                       借方合计:{' '}
-                      <span className="font-mono text-[var(--text-secondary)]">
+                      <span className="font-mono text-(--text-secondary)">
                         ¥{g.totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>{' '}
                       · 贷方合计:{' '}
-                      <span className="font-mono text-[var(--text-secondary)]">
+                      <span className="font-mono text-(--text-secondary)">
                         ¥{g.totalCredit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>
                     </p>
@@ -183,7 +183,7 @@ export function AiOpsFinanceSettlePage() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <span className="text-[10px] text-[var(--text-muted)] block">借贷差额</span>
+                      <span className="text-[10px] text-(--text-muted) block">借贷差额</span>
                       <span
                         className={cn(
                           'text-xs font-mono font-bold',

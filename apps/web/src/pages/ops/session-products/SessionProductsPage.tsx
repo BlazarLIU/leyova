@@ -3,6 +3,7 @@ import { api } from '@/services/api'
 import { motion } from 'framer-motion'
 import { Plus, Clock, Package, X, Trash2, Calendar, User, Link as LinkIcon } from 'lucide-react'
 import { Card, CardBody } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
 import { toast } from '@/utils/toast'
@@ -115,13 +116,13 @@ export function SessionProductsPage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">场次排品</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">直播场次商品排布计划</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">场次排品</h1>
+            <p className="text-(--text-muted) text-sm mt-1">直播场次商品排布计划</p>
           </div>
           <Button variant="primary" size="md" icon={<Plus className="w-4 h-4" />} onClick={() => setShowPaipinModal(true)}>
             排品
@@ -133,21 +134,54 @@ export function SessionProductsPage() {
       <motion.div {...fadeIn} transition={{ ...fadeIn.transition, delay: 0.05 }} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border">
-            <Package className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-            <span className="text-xs text-[var(--text-muted)]">{plans.length} 个排品计划</span>
+            <Package className="w-3.5 h-3.5 text-(--text-muted)" />
+            <span className="text-xs text-(--text-muted)">{plans.length} 个排品计划</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orbit-surface2 border border-orbit-border">
-            <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-            <span className="text-xs text-[var(--text-muted)]">{totalProducts} 个商品</span>
+            <Clock className="w-3.5 h-3.5 text-(--text-muted)" />
+            <span className="text-xs text-(--text-muted)">{totalProducts} 个商品</span>
           </div>
           {linkedCampaigns > 0 && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orbit-primary/10 border border-orbit-primary/20">
-              <LinkIcon className="w-3.5 h-3.5 text-orbit-primary-light" />
-              <span className="text-xs text-orbit-primary-light font-medium">{linkedCampaigns} 个关联活动</span>
+              <LinkIcon className="w-3.5 h-3.5 text-status-brand" />
+              <span className="text-xs text-status-brand font-medium">{linkedCampaigns} 个关联活动</span>
             </div>
           )}
         </div>
       </motion.div>
+
+      {plans.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="排品分组结构"
+            subtitle="按 groupLetter 统计商品数量"
+            variant="stacked"
+            unit="个"
+            data={Object.entries(
+              plans
+                .flatMap((p) => p.products)
+                .reduce<Record<string, number>>((acc, prod) => {
+                  const key = prod.groupLetter || '未分组'
+                  acc[key] = (acc[key] || 0) + 1
+                  return acc
+                }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            caliber={[{ label: '口径', value: '按排品计划商品分组统计' }]}
+          />
+          <ComparisonBars
+            title="各排品计划商品数"
+            subtitle="按计划包含的商品数量排序"
+            data={[...plans]
+              .sort((a, b) => b.products.length - a.products.length)
+              .slice(0, 10)
+              .map((p) => ({ name: `${p.planDate} ${p.room_name}`, count: p.products.length }))}
+            categoryKey="name"
+            series={[{ key: 'count', label: '商品数' }]}
+            height={240}
+            caliber={[{ label: '口径', value: '排品计划商品数量' }]}
+          />
+        </div>
+      )}
 
       {/* 排品列表 */}
       <motion.div
@@ -156,14 +190,14 @@ export function SessionProductsPage() {
         transition={{ duration: 0.4, delay: 0.1 }}
       >
         {loading ? (
-          <div className="text-center py-20 text-[var(--text-muted)] text-sm">加载中...</div>
+          <div className="text-center py-20 text-(--text-muted) text-sm">加载中...</div>
         ) : plans.length === 0 ? (
           <Card>
             <CardBody>
-              <div className="text-center py-16 text-[var(--text-muted)]">
+              <div className="text-center py-16 text-(--text-muted)">
                 <Package className="w-10 h-10 mx-auto mb-3 opacity-40" />
                 <p className="text-sm">暂无排品计划</p>
-                <p className="text-xs text-[var(--text-primary)] mt-1">点击右上角「排品」按钮创建第一个计划</p>
+                <p className="text-xs text-(--text-primary) mt-1">点击右上角「排品」按钮创建第一个计划</p>
               </div>
             </CardBody>
           </Card>
@@ -180,12 +214,12 @@ export function SessionProductsPage() {
                 {/* Card header */}
                 <div className="px-4 py-3 border-b border-orbit-border flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-orbit-primary/10 text-orbit-primary-light shrink-0">
+                    <div className="p-1.5 rounded-lg bg-orbit-primary/10 text-status-brand shrink-0">
                       <Package className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--text-secondary)] truncate">{plan.room_name}</p>
-                      <div className="flex items-center gap-3 text-[10px] text-[var(--text-muted)] mt-0.5">
+                      <p className="text-sm font-semibold text-(--text-secondary) truncate">{plan.room_name}</p>
+                      <div className="flex items-center gap-3 text-[10px] text-(--text-muted) mt-0.5">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {plan.planDate}
@@ -201,7 +235,7 @@ export function SessionProductsPage() {
                     onClick={() => handleDelete(plan.id)}
                     disabled={deleting === plan.id}
                     className={cn(
-                      'p-1.5 rounded-lg text-[var(--text-primary)] opacity-0 group-hover:opacity-100 hover:text-status-danger hover:bg-orbit-danger/10 transition-all',
+                      'p-1.5 rounded-lg text-(--text-primary) opacity-0 group-hover:opacity-100 hover:text-status-danger hover:bg-orbit-danger/10 transition-all',
                       deleting === plan.id && 'opacity-50 pointer-events-none'
                     )}
                   >
@@ -214,11 +248,11 @@ export function SessionProductsPage() {
                   {/* Campaign */}
                   {plan.campaign_name && (
                     <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-orbit-primary/5 border border-orbit-primary/15">
-                      <LinkIcon className="w-3 h-3 text-orbit-primary-light shrink-0" />
-                      <div className="text-[11px] text-[var(--text-muted)] min-w-0">
-                        <span className="text-[var(--text-secondary)] font-medium">{plan.campaign_name}</span>
+                      <LinkIcon className="w-3 h-3 text-status-brand shrink-0" />
+                      <div className="text-[11px] text-(--text-muted) min-w-0">
+                        <span className="text-(--text-secondary) font-medium">{plan.campaign_name}</span>
                         {plan.campaignStart && (
-                          <span className="text-[var(--text-primary)] ml-2">
+                          <span className="text-(--text-primary) ml-2">
                             {(plan.campaignStart || '').split('T')[0]} ~ {(plan.campaignEnd || '').split('T')[0]}
                           </span>
                         )}
@@ -237,15 +271,15 @@ export function SessionProductsPage() {
                         )}>
                           <p className={cn(
                             'text-[10px] font-bold mb-0.5',
-                            prod ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
+                            prod ? 'text-(--text-secondary)' : 'text-(--text-primary)'
                           )}>{letter}</p>
                           {prod ? (
                             <>
-                              <p className="text-[10px] text-[var(--text-muted)] truncate">{prod.productCode}</p>
-                              <p className="text-[10px] text-orbit-primary-light font-medium">¥{Number(prod.price).toLocaleString()}</p>
+                              <p className="text-[10px] text-(--text-muted) truncate">{prod.productCode}</p>
+                              <p className="text-[10px] text-status-brand font-medium">¥{Number(prod.price).toLocaleString()}</p>
                             </>
                           ) : (
-                            <p className="text-[10px] text-[var(--text-primary)]">未设置</p>
+                            <p className="text-[10px] text-(--text-primary)">未设置</p>
                           )}
                         </div>
                       )
@@ -254,7 +288,7 @@ export function SessionProductsPage() {
 
                   {/* Notes */}
                   {plan.notes && (
-                    <p className="text-[11px] text-[var(--text-muted)] leading-relaxed px-1 line-clamp-2">{plan.notes}</p>
+                    <p className="text-[11px] text-(--text-muted) leading-relaxed px-1 line-clamp-2">{plan.notes}</p>
                   )}
                 </div>
               </motion.div>
@@ -268,48 +302,48 @@ export function SessionProductsPage() {
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center overflow-y-auto py-6" onClick={() => setShowPaipinModal(false)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-2xl shadow-sm w-full max-w-2xl mx-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-orbit-border">
-              <h3 className="text-base font-semibold text-[var(--text-secondary)]">排品</h3>
-              <button onClick={() => setShowPaipinModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+              <h3 className="text-base font-semibold text-(--text-secondary)">排品</h3>
+              <button onClick={() => setShowPaipinModal(false)} className="text-(--text-muted) hover:text-(--text-primary) transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* 直播间 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">直播间 *</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">直播间 *</label>
                 <select value={paipinForm.roomId} onChange={e => setPaipinForm(p => ({ ...p, roomId: e.target.value }))}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                   <option value="">请选择直播间</option>
                   {roomList.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
               </div>
               {/* 日期 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">日期 *</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">日期 *</label>
                 <input type="date" value={paipinForm.date} onChange={e => setPaipinForm(p => ({ ...p, date: e.target.value }))}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" />
               </div>
               {/* 主播 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">主播 *</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">主播 *</label>
                 <select value={paipinForm.anchorId} onChange={e => setPaipinForm(p => ({ ...p, anchorId: e.target.value }))}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                   <option value="">请选择主播</option>
                   {anchorList.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </select>
               </div>
               {/* A/B/C/D/E 商品组 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-2">商品组</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-2">商品组</label>
                 <div className="grid grid-cols-2 gap-3">
                   {(['a', 'b', 'c', 'd', 'e'] as const).map(group => (
                     <div key={group} className="p-3 rounded-lg border border-orbit-border bg-orbit-surface2">
-                      <p className="text-xs font-semibold text-[var(--text-secondary)] mb-2 uppercase">{group}</p>
+                      <p className="text-xs font-semibold text-(--text-secondary) mb-2 uppercase">{group}</p>
                       <div className="space-y-2">
                         <input value={paipinForm.products[group].code} onChange={e => setPaipinForm(p => ({ ...p, products: { ...p.products, [group]: { ...p.products[group], code: e.target.value } } }))}
-                          className="w-full h-8 rounded-lg border border-orbit-border bg-orbit-surface3 px-2.5 text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" placeholder="货号" />
+                          className="w-full h-8 rounded-lg border border-orbit-border bg-orbit-surface3 px-2.5 text-xs text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" placeholder="货号" />
                         <input value={paipinForm.products[group].price} onChange={e => setPaipinForm(p => ({ ...p, products: { ...p.products, [group]: { ...p.products[group], price: e.target.value } } }))}
-                          className="w-full h-8 rounded-lg border border-orbit-border bg-orbit-surface3 px-2.5 text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" placeholder="到手价" />
+                          className="w-full h-8 rounded-lg border border-orbit-border bg-orbit-surface3 px-2.5 text-xs text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30" placeholder="到手价" />
                       </div>
                     </div>
                   ))}
@@ -317,26 +351,26 @@ export function SessionProductsPage() {
               </div>
               {/* 关联活动 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">是否关联活动</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">是否关联活动</label>
                 <select value={paipinForm.campaignId} onChange={e => setPaipinForm(p => ({ ...p, campaignId: e.target.value }))}
-                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
+                  className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30">
                   <option value="">不关联</option>
                   {campaignList.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
                 {selectedCampaign && (
-                  <div className="mt-3 p-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs text-[var(--text-muted)] space-y-1">
-                    <p><span className="text-[var(--text-muted)]">活动名称：</span>{selectedCampaign.name}</p>
-                    <p><span className="text-[var(--text-muted)]">活动类型：</span>{selectedCampaign.type}</p>
-                    <p><span className="text-[var(--text-muted)]">活动时间：</span>{(selectedCampaign.start_date || '').split('T')[0]} ~ {(selectedCampaign.end_date || '').split('T')[0]}</p>
-                    {selectedCampaign.content && <p><span className="text-[var(--text-muted)]">活动内容：</span>{selectedCampaign.content}</p>}
+                  <div className="mt-3 p-3 rounded-lg bg-orbit-surface2 border border-orbit-border text-xs text-(--text-muted) space-y-1">
+                    <p><span className="text-(--text-muted)">活动名称：</span>{selectedCampaign.name}</p>
+                    <p><span className="text-(--text-muted)">活动类型：</span>{selectedCampaign.type}</p>
+                    <p><span className="text-(--text-muted)">活动时间：</span>{(selectedCampaign.start_date || '').split('T')[0]} ~ {(selectedCampaign.end_date || '').split('T')[0]}</p>
+                    {selectedCampaign.content && <p><span className="text-(--text-muted)">活动内容：</span>{selectedCampaign.content}</p>}
                   </div>
                 )}
               </div>
               {/* 备注 */}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1.5">备注</label>
+                <label className="block text-xs font-medium text-(--text-muted) mb-1.5">备注</label>
                 <textarea value={paipinForm.notes} onChange={e => setPaipinForm(p => ({ ...p, notes: e.target.value }))}
-                  className="w-full min-h-[60px] rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-subtle)] outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 resize-y" placeholder="备注信息..." />
+                  className="w-full min-h-15 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-secondary) placeholder:text-(--text-subtle) outline-none focus:border-orbit-primary focus:ring-1 focus:ring-orbit-primary/30 resize-y" placeholder="备注信息..." />
               </div>
             </div>
             <div className="px-6 py-4 border-t border-orbit-border flex items-center justify-end gap-3">

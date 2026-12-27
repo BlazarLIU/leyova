@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { api } from '@/services/api'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
@@ -145,39 +146,39 @@ function SessionInfoCard({ sessionInfo }: { sessionInfo: any }) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {basic.fans_before_broadcast > 0 && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">开播前粉丝数</span>
-                <p className="text-lg font-semibold text-[var(--text-primary)]">
+                <span className="text-xs text-(--text-muted)">开播前粉丝数</span>
+                <p className="text-lg font-semibold text-(--text-primary)">
                   {basic.fans_before_broadcast.toLocaleString()}
                 </p>
               </div>
             )}
             {basic.live_date && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">直播日期</span>
-                <p className="text-lg font-semibold text-[var(--text-primary)]">
+                <span className="text-xs text-(--text-muted)">直播日期</span>
+                <p className="text-lg font-semibold text-(--text-primary)">
                   {basic.live_date?.slice(0, 10)}
                 </p>
               </div>
             )}
             {basic.live_duration_min > 0 && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">直播时长</span>
-                <p className="text-lg font-semibold text-[var(--text-primary)]">
+                <span className="text-xs text-(--text-muted)">直播时长</span>
+                <p className="text-lg font-semibold text-(--text-primary)">
                   {Math.floor(basic.live_duration_min / 60)}h{basic.live_duration_min % 60}m
                 </p>
               </div>
             )}
             {basic.payment_amount > 0 && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">支付金额</span>
-                <p className="text-lg font-semibold text-[var(--text-primary)]">
+                <span className="text-xs text-(--text-muted)">支付金额</span>
+                <p className="text-lg font-semibold text-(--text-primary)">
                   ¥{basic.payment_amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}
                 </p>
               </div>
             )}
             {overview.refund_amount > 0 && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">退款金额</span>
+                <span className="text-xs text-(--text-muted)">退款金额</span>
                 <p className="text-lg font-semibold text-status-danger">
                   ¥{overview.refund_amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}
                 </p>
@@ -185,7 +186,7 @@ function SessionInfoCard({ sessionInfo }: { sessionInfo: any }) {
             )}
             {overview.refund_orders > 0 && (
               <div>
-                <span className="text-xs text-[var(--text-muted)]">退款订单数</span>
+                <span className="text-xs text-(--text-muted)">退款订单数</span>
                 <p className="text-lg font-semibold text-status-danger">
                   {overview.refund_orders}
                 </p>
@@ -218,11 +219,11 @@ function FilterBar({ onSessionChange, platformCode }: { onSessionChange?: (sessi
     <div className="flex flex-wrap items-center gap-3">
       {/* 场次 */}
       <div className="relative">
-        <List className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
+        <List className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-muted) pointer-events-none" />
         <select
           value={selectedSession ?? ''}
           onChange={handleSessionChange}
-          className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-[var(--text-secondary)] cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-[130px]"
+          className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-(--text-secondary) cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-32.5"
         >
           <option value="">全部场次</option>
           {sessions.map(s => (
@@ -230,14 +231,14 @@ function FilterBar({ onSessionChange, platformCode }: { onSessionChange?: (sessi
           ))}
         </select>
         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <svg className="w-3 h-3 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          <svg className="w-3 h-3 text-(--text-muted)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </div>
       </div>
 
       {/* 日期范围 */}
       <div className="relative">
-        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
-        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-[var(--text-secondary)] cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-[130px]">
+        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-muted) pointer-events-none" />
+        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-(--text-secondary) cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-32.5">
           <option value="">全部日期</option>
           <option value="today">今天</option>
           <option value="yesterday">昨天</option>
@@ -245,31 +246,31 @@ function FilterBar({ onSessionChange, platformCode }: { onSessionChange?: (sessi
           <option value="30d">近30天</option>
         </select>
         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <svg className="w-3 h-3 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          <svg className="w-3 h-3 text-(--text-muted)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </div>
       </div>
 
       {/* 主播 */}
       <div className="relative">
-        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
-        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-[var(--text-secondary)] cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-[130px]">
+        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-muted) pointer-events-none" />
+        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-(--text-secondary) cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-32.5">
           <option value="">全部主播</option>
           <option value="佳佳">佳佳</option>
         </select>
         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <svg className="w-3 h-3 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          <svg className="w-3 h-3 text-(--text-muted)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </div>
       </div>
 
       {/* 直播间 */}
       <div className="relative">
-        <Monitor className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
-        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-[var(--text-secondary)] cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-[130px]">
+        <Monitor className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-(--text-muted) pointer-events-none" />
+        <select className="appearance-none bg-orbit-surface border border-orbit-border rounded-lg pl-9 pr-8 py-2 text-sm text-(--text-secondary) cursor-pointer focus:outline-none focus:border-orbit-primary/50 min-w-32.5">
           <option value="">全部直播间</option>
           <option value="1">直播间 1</option>
         </select>
         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-          <svg className="w-3 h-3 text-[var(--text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+          <svg className="w-3 h-3 text-(--text-muted)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
         </div>
       </div>
     </div>
@@ -295,10 +296,10 @@ function MetricCard({
       <Card className="h-full">
         <CardBody>
           <div className="flex items-start justify-between mb-2">
-            <span className="text-[var(--text-muted)] text-xs font-medium">{label}</span>
-            <Icon className="w-4 h-4 text-[var(--text-muted)]" />
+            <span className="text-(--text-muted) text-xs font-medium">{label}</span>
+            <Icon className="w-4 h-4 text-(--text-muted)" />
           </div>
-          <div className="text-3xl font-bold text-[var(--text-primary)] truncate">
+          <div className="text-3xl font-bold text-(--text-primary) truncate">
             {displayValue}
           </div>
           {change !== null && (
@@ -309,7 +310,7 @@ function MetricCard({
                 'text-xs font-medium',
                 isUp && 'text-status-success',
                 isDown && 'text-status-danger',
-                !isUp && !isDown && 'text-[var(--text-muted)]',
+                !isUp && !isDown && 'text-(--text-muted)',
               )}>
                 {change > 0 ? '+' : ''}{change.toFixed(1)}%
               </span>
@@ -385,7 +386,7 @@ function FunnelSection({ funnelData }: { funnelData: FunnelStep[] }) {
           <CardHeader title="转化漏斗" subtitle="各环节转化率" />
           <CardBody>
             <div className="h-64 flex items-center justify-center border border-dashed border-orbit-border rounded-lg">
-              <p className="text-[var(--text-muted)] text-sm">暂无漏斗数据</p>
+              <p className="text-(--text-muted) text-sm">暂无漏斗数据</p>
             </div>
           </CardBody>
         </Card>
@@ -408,21 +409,21 @@ function FunnelSection({ funnelData }: { funnelData: FunnelStep[] }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-orbit-border">
-                <th className="text-left text-[var(--text-muted)] font-medium py-2 pr-4">环节</th>
-                <th className="text-right text-[var(--text-muted)] font-medium py-2 px-4">数量</th>
-                <th className="text-right text-[var(--text-muted)] font-medium py-2 px-4">转化率</th>
-                <th className="text-right text-[var(--text-muted)] font-medium py-2 pl-4">流失量</th>
+                <th className="text-left text-(--text-muted) font-medium py-2 pr-4">环节</th>
+                <th className="text-right text-(--text-muted) font-medium py-2 px-4">数量</th>
+                <th className="text-right text-(--text-muted) font-medium py-2 px-4">转化率</th>
+                <th className="text-right text-(--text-muted) font-medium py-2 pl-4">流失量</th>
               </tr>
             </thead>
             <tbody>
               {withDropOff.map((step, i) => (
                 <tr key={step.name} className="border-b border-orbit-border/50 last:border-0">
-                  <td className="py-2.5 pr-4 text-[var(--text-secondary)]">{step.name}</td>
-                  <td className="py-2.5 px-4 text-right text-[var(--text-secondary)] font-medium tabular-nums">
+                  <td className="py-2.5 pr-4 text-(--text-secondary)">{step.name}</td>
+                  <td className="py-2.5 px-4 text-right text-(--text-secondary) font-medium tabular-nums">
                     {step.count.toLocaleString()}
                   </td>
                   <td className="py-2.5 px-4 text-right tabular-nums">
-                    <span className={cn('font-medium', i === 0 ? 'text-[var(--text-muted)]' : 'text-status-success')}>
+                    <span className={cn('font-medium', i === 0 ? 'text-(--text-muted)' : 'text-status-success')}>
                       {step.rate?.toFixed(1)}%
                     </span>
                   </td>
@@ -438,6 +439,7 @@ function FunnelSection({ funnelData }: { funnelData: FunnelStep[] }) {
 }
 
 function Top3Section({ data }: { data: OverviewData }) {
+  const navigate = useNavigate()
   const { top_channels = [], top_anchors = [], top_anomalies = [] } = data
 
   const maxChannelGmv = Math.max(...top_channels.map((c) => c.gmv), 1)
@@ -452,14 +454,14 @@ function Top3Section({ data }: { data: OverviewData }) {
             {/* 渠道 TOP3 */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Zap className="w-4 h-4 text-[var(--text-muted)]" />
-                <h4 className="text-sm font-semibold text-[var(--text-secondary)]">渠道 TOP3</h4>
+                <Zap className="w-4 h-4 text-(--text-muted)" />
+                <h4 className="text-sm font-semibold text-(--text-secondary)">渠道 TOP3</h4>
               </div>
               <div className="space-y-3">
                 {top_channels.slice(0, 3).map((ch, i) => (
                   <button
                     key={ch.channel}
-                    onClick={() => {}}
+                    onClick={() => navigate('/overview/cockpit?view=channels')}
                     className="w-full text-left group"
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -467,16 +469,16 @@ function Top3Section({ data }: { data: OverviewData }) {
                         <span className={cn(
                           'w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold',
                           i === 0 && 'bg-orbit-warning/20 text-status-warning',
-                          i === 1 && 'bg-[var(--border2)] text-[var(--text-muted)]',
+                          i === 1 && 'bg-orbit-border2 text-(--text-muted)',
                           i === 2 && 'bg-orbit-warning/20 text-status-warning',
                         )}>
                           {i + 1}
                         </span>
-                        <span className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                        <span className="text-sm text-(--text-secondary) group-hover:text-(--text-primary) transition-colors">
                           {ch.channel}
                         </span>
                       </div>
-                      <span className="text-sm font-medium text-[var(--text-primary)] tabular-nums">
+                      <span className="text-sm font-medium text-(--text-primary) tabular-nums">
                         ¥{ch.gmv.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -492,7 +494,7 @@ function Top3Section({ data }: { data: OverviewData }) {
                   </button>
                 ))}
                 {top_channels.length === 0 && (
-                  <p className="text-[var(--text-muted)] text-sm">暂无数据</p>
+                  <p className="text-(--text-muted) text-sm">暂无数据</p>
                 )}
               </div>
             </div>
@@ -500,14 +502,14 @@ function Top3Section({ data }: { data: OverviewData }) {
             {/* 主播 TOP3 */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Award className="w-4 h-4 text-[var(--text-muted)]" />
-                <h4 className="text-sm font-semibold text-[var(--text-secondary)]">主播 TOP3</h4>
+                <Award className="w-4 h-4 text-(--text-muted)" />
+                <h4 className="text-sm font-semibold text-(--text-secondary)">主播 TOP3</h4>
               </div>
               <div className="space-y-3">
                 {top_anchors.slice(0, 3).map((a, i) => (
                   <button
                     key={a.anchor_id}
-                    onClick={() => {}}
+                    onClick={() => navigate(`/anchors/profile?id=${a.anchor_id}`)}
                     className="w-full text-left group"
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -515,16 +517,16 @@ function Top3Section({ data }: { data: OverviewData }) {
                         <span className={cn(
                           'w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold',
                           i === 0 && 'bg-orbit-warning/20 text-status-warning',
-                          i === 1 && 'bg-[var(--border2)] text-[var(--text-muted)]',
+                          i === 1 && 'bg-orbit-border2 text-(--text-muted)',
                           i === 2 && 'bg-orbit-warning/20 text-status-warning',
                         )}>
                           {i + 1}
                         </span>
-                        <span className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                        <span className="text-sm text-(--text-secondary) group-hover:text-(--text-primary) transition-colors">
                           {a.anchor_name}
                         </span>
                       </div>
-                      <span className="text-sm font-medium text-[var(--text-primary)] tabular-nums">
+                      <span className="text-sm font-medium text-(--text-primary) tabular-nums">
                         ¥{a.gmv_per_hour.toFixed(2)}/h
                       </span>
                     </div>
@@ -540,7 +542,7 @@ function Top3Section({ data }: { data: OverviewData }) {
                   </button>
                 ))}
                 {top_anchors.length === 0 && (
-                  <p className="text-[var(--text-muted)] text-sm">暂无数据</p>
+                  <p className="text-(--text-muted) text-sm">暂无数据</p>
                 )}
               </div>
             </div>
@@ -548,14 +550,14 @@ function Top3Section({ data }: { data: OverviewData }) {
             {/* 异常 TOP3 */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="w-4 h-4 text-[var(--text-muted)]" />
-                <h4 className="text-sm font-semibold text-[var(--text-secondary)]">异常 TOP3</h4>
+                <AlertTriangle className="w-4 h-4 text-(--text-muted)" />
+                <h4 className="text-sm font-semibold text-(--text-secondary)">异常 TOP3</h4>
               </div>
               <div className="space-y-3">
                 {top_anomalies.slice(0, 3).map((anomaly, i) => (
                   <button
                     key={anomaly.indicator}
-                    onClick={() => {}}
+                    onClick={() => navigate('/system/alerts')}
                     className="w-full text-left group"
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -563,7 +565,7 @@ function Top3Section({ data }: { data: OverviewData }) {
                         <span className="w-5 h-5 rounded-full bg-orbit-danger/20 text-status-danger flex items-center justify-center text-xs font-bold">
                           {i + 1}
                         </span>
-                        <span className="text-sm text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                        <span className="text-sm text-(--text-secondary) group-hover:text-(--text-primary) transition-colors">
                           {(anomaly.indicator).toUpperCase()}
                         </span>
                       </div>
@@ -575,14 +577,14 @@ function Top3Section({ data }: { data: OverviewData }) {
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-[var(--text-muted)]">
+                      <span className="text-xs text-(--text-muted)">
                         当前值 {anomaly.value.toFixed(1)} / 均值 {anomaly.avg_value.toFixed(1)}
                       </span>
                     </div>
                   </button>
                 ))}
                 {top_anomalies.length === 0 && (
-                  <p className="text-[var(--text-muted)] text-sm">暂无异常</p>
+                  <p className="text-(--text-muted) text-sm">暂无异常</p>
                 )}
               </div>
             </div>
@@ -593,18 +595,50 @@ function Top3Section({ data }: { data: OverviewData }) {
   )
 }
 
-function AiSummaryCard() {
-  const bulletPoints = [
-    '本场 GMV 达 ¥14,080.84，较上期显著提升，主因推荐feed渠道流量增长',
-    'GPM 为 ¥4,495.8，低于行业均值，商品点击到成交转化有优化空间',
-    '曝光-观看率仅 6.19%，直播间封面及开场话术可进一步优化以提升点击率',
-    '新增粉丝数为 0，需要加强关注引导和福利互动设计',
-  ]
-  const recommendations = [
-    '优化直播间封面图和标题，提升曝光-观看率至 10% 以上',
-    '增加商品讲解频次和促销话术，提升商品点击-成交率',
-    '设计关注有礼等互动环节，提升新增粉丝数',
-  ]
+function AiSummaryCard({ data, funnelData }: { data: OverviewData; funnelData: FunnelStep[] }) {
+  const kpi = data.kpi || {}
+  const gmv = Number(kpi.payment_amount ?? 0)
+  const gpm = Number(kpi.gpm ?? 0)
+  const newFans = Number(kpi.new_fans ?? 0)
+  const topChannel = data.top_channels?.[0]
+  const topAnomaly = data.top_anomalies?.[0]
+  const expStep = funnelData[0]
+  const viewStep = funnelData[1]
+  const expViewRate = expStep?.count > 0 && viewStep ? (viewStep.count / expStep.count) * 100 : null
+
+  const bulletPoints: string[] = []
+  if (gmv > 0) {
+    bulletPoints.push(`本周期累计成交 ¥${gmv.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}${topChannel ? `，主力渠道为「${topChannel.channel}」（¥${topChannel.gmv.toLocaleString('zh-CN')}）` : ''}`)
+  }
+  if (gpm > 0) {
+    bulletPoints.push(`当前千次观看成交额（GPM）为 ¥${gpm.toLocaleString('zh-CN', { minimumFractionDigits: 1 })}`)
+  }
+  if (expViewRate !== null) {
+    bulletPoints.push(`曝光-观看转化率为 ${expViewRate.toFixed(2)}%${expViewRate < 8 ? '，封面与开场钩子仍有提升空间' : '，流量承接表现稳定'}`)
+  }
+  if (newFans === 0 && gmv > 0) {
+    bulletPoints.push('新增粉丝数为 0，建议强化开播关注引导与粉丝团福利')
+  }
+  if (topAnomaly) {
+    bulletPoints.push(`核心异动指标：${topAnomaly.indicator.toUpperCase()} 较均值波动 ${topAnomaly.change_pct.toFixed(1)}%`)
+  }
+  if (bulletPoints.length === 0) {
+    bulletPoints.push('当前所选周期暂无足够经营明细数据，导入场次/交易数据后将自动生成摘要')
+  }
+
+  const recommendations: string[] = []
+  if (expViewRate !== null && expViewRate < 8) {
+    recommendations.push('优化直播间封面图与开场 30 秒话术，提升曝光-观看率至 10% 以上')
+  }
+  if (topAnomaly) {
+    recommendations.push(`针对异动指标 ${topAnomaly.indicator.toUpperCase()} 前往异常中心核查分时段原因`)
+  }
+  if (newFans === 0 && gmv > 0) {
+    recommendations.push('设计关注有礼与定时福袋互动环节，提高新增粉丝转化')
+  }
+  if (recommendations.length === 0) {
+    recommendations.push('持续保持当前货盘节奏与投放监控，可在决策台进行多方案比选')
+  }
 
   return (
     <motion.div {...fadeUp(0.4)}>
@@ -614,7 +648,7 @@ function AiSummaryCard() {
           <div className="space-y-5">
             {/* Key findings */}
             <div>
-              <h4 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">
+              <h4 className="text-xs font-semibold text-(--text-muted) uppercase tracking-wider mb-3">
                 核心发现
               </h4>
               <ul className="space-y-2">
@@ -624,9 +658,9 @@ function AiSummaryCard() {
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: 0.45 + i * 0.08 }}
-                    className="flex items-start gap-2.5 text-sm text-[var(--text-muted)]"
+                    className="flex items-start gap-2.5 text-sm text-(--text-muted)"
                   >
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-orbit-primary/60 flex-shrink-0" />
+                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-orbit-primary/60 shrink-0" />
                     {point}
                   </motion.li>
                 ))}
@@ -638,7 +672,7 @@ function AiSummaryCard() {
 
             {/* Recommendations */}
             <div>
-              <h4 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-3">
+              <h4 className="text-xs font-semibold text-(--text-muted) uppercase tracking-wider mb-3">
                 改进建议
               </h4>
               <ul className="space-y-2">
@@ -648,10 +682,10 @@ function AiSummaryCard() {
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: 0.65 + i * 0.08 }}
-                    className="flex items-start gap-2.5 text-sm text-[var(--text-muted)]"
+                    className="flex items-start gap-2.5 text-sm text-(--text-muted)"
                   >
                     <span className={cn(
-                      'mt-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0',
+                      'mt-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0',
                       i === 0 && 'bg-orbit-primary/20 text-orbit-primary',
                       i === 1 && 'bg-orbit-success/20 text-status-ai',
                       i === 2 && 'bg-orbit-success/20 text-status-success',
@@ -714,13 +748,13 @@ export function ReviewOverviewPage() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">复盘总览</h1>
-            <p className="text-[var(--text-muted)] text-sm mt-1">直播效果综合复盘</p>
+            <h1 className="text-2xl font-bold text-(--text-primary)">复盘总览</h1>
+            <p className="text-(--text-muted) text-sm mt-1">直播效果综合复盘</p>
           </div>
           <FilterBar onSessionChange={handleSessionChange} platformCode={currentPlatform?.platform_code} />
         </div>
@@ -732,16 +766,16 @@ export function ReviewOverviewPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="rounded-xl border border-orbit-border bg-orbit-surface p-5 animate-pulse">
-                <div className="h-3 w-16 bg-[var(--surface3)] rounded mb-3" />
-                <div className="h-8 w-28 bg-[var(--surface3)] rounded mb-2" />
-                <div className="h-3 w-20 bg-[var(--surface3)] rounded" />
+                <div className="h-3 w-16 bg-orbit-surface3 rounded mb-3" />
+                <div className="h-8 w-28 bg-orbit-surface3 rounded mb-2" />
+                <div className="h-3 w-20 bg-orbit-surface3 rounded" />
               </div>
             ))}
           </div>
           <div className="rounded-xl border border-orbit-border bg-orbit-surface p-5 animate-pulse">
-            <div className="h-4 w-24 bg-[var(--surface3)] rounded mb-2" />
-            <div className="h-3 w-40 bg-[var(--surface3)] rounded mb-6" />
-            <div className="h-64 bg-[var(--surface3)] rounded-lg" />
+            <div className="h-4 w-24 bg-orbit-surface3 rounded mb-2" />
+            <div className="h-3 w-40 bg-orbit-surface3 rounded mb-6" />
+            <div className="h-64 bg-orbit-surface3 rounded-lg" />
           </div>
         </div>
       ) : overviewData ? (
@@ -759,7 +793,7 @@ export function ReviewOverviewPage() {
           <Top3Section data={overviewData} />
 
           {/* AI Summary */}
-          <AiSummaryCard />
+          <AiSummaryCard data={overviewData} funnelData={funnelData} />
         </>
       ) : (
         /* Error state */
@@ -767,8 +801,8 @@ export function ReviewOverviewPage() {
           <Card>
             <CardBody>
               <div className="flex flex-col items-center justify-center py-12">
-                <AlertTriangle className="w-10 h-10 text-[var(--text-muted)] mb-3" />
-                <p className="text-[var(--text-muted)] text-sm">加载失败，请稍后重试</p>
+                <AlertTriangle className="w-10 h-10 text-(--text-muted) mb-3" />
+                <p className="text-(--text-muted) text-sm">加载失败，请稍后重试</p>
               </div>
             </CardBody>
           </Card>

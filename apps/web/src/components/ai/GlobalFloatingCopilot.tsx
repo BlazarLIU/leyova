@@ -648,7 +648,7 @@ export function GlobalFloatingCopilot() {
             className="fixed bottom-5 right-5 z-50 flex w-[min(395px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-orbit-border2 bg-orbit-surface/95 backdrop-blur-xl shadow-[0_24px_64px_-16px_rgba(20,20,20,0.35)]"
           >
             {/* 极简标题栏：无多余上下文状态字样 */}
-            <div className="flex items-center justify-between bg-orbit-ink px-3.5 py-2.5 text-white">
+            <div className="flex items-center justify-between border-b border-transparent bg-orbit-ink px-3.5 py-2.5 text-white dark:border-orbit-border dark:bg-orbit-surface2">
               <div className="flex items-center gap-2">
                 <img src="/brand/ai-mascot.png" alt="" className="h-6 w-6 object-contain" />
                 <span className="h-2 w-2 rounded-full bg-orbit-accent" />
@@ -692,8 +692,8 @@ export function GlobalFloatingCopilot() {
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-orbit-surface2/60 p-3.5">
               {messages.length === 0 && (
                 <div className="space-y-2.5">
-                  <p className="text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-                    可直接针对「<span className="font-semibold text-[var(--text-primary)]">{effectiveLabel}</span>」提问，支持传图或 Excel 表格分析：
+                  <p className="text-[11.5px] leading-relaxed text-(--text-muted)">
+                    可直接针对「<span className="font-semibold text-(--text-primary)">{effectiveLabel}</span>」提问，支持传图或 Excel 表格分析：
                   </p>
                   <div className="grid grid-cols-1 gap-1.5">
                     {quickPrompts.slice(0, 3).map((prompt) => (
@@ -702,14 +702,14 @@ export function GlobalFloatingCopilot() {
                         type="button"
                         onClick={() => void handleSend(prompt)}
                         disabled={streaming}
-                        className="rounded-xl border border-orbit-border bg-orbit-surface px-3 py-2 text-left text-xs text-[var(--text-secondary)] transition-colors hover:border-orbit-primary/40 hover:text-[var(--text-primary)] disabled:opacity-50"
+                        className="rounded-xl border border-orbit-border bg-orbit-surface px-3 py-2 text-left text-xs text-(--text-secondary) transition-colors hover:border-orbit-primary/40 hover:text-(--text-primary) disabled:opacity-50"
                       >
                         {prompt}
                       </button>
                     ))}
                   </div>
                   <div className="pt-1">
-                    <div className="mb-1 text-[10.5px] font-medium text-[var(--text-subtle)]">一键闭环工作流</div>
+                    <div className="mb-1 text-[10.5px] font-medium text-(--text-subtle)">一键闭环工作流</div>
                     <div className="flex flex-wrap gap-1.5">
                       {COPILOT_WORKFLOW_SHORTCUTS.map((wf) => (
                         <button
@@ -717,7 +717,7 @@ export function GlobalFloatingCopilot() {
                           type="button"
                           onClick={() => void handleRunWorkflow(wf.key, wf.label)}
                           disabled={streaming}
-                          className="rounded-lg border border-orbit-primary/30 bg-orbit-primary/10 px-2.5 py-1 text-[11px] text-orbit-primary-light hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
+                          className="rounded-lg border border-orbit-primary/30 bg-orbit-primary/10 px-2.5 py-1 text-[11px] text-status-brand hover:bg-orbit-primary/20 transition-colors disabled:opacity-50"
                         >
                           ▶ {wf.label}
                         </button>
@@ -730,7 +730,7 @@ export function GlobalFloatingCopilot() {
               {messages.map((msg) => (
                 <div key={msg.id} className={cn('flex flex-col', msg.role === 'user' ? 'items-end' : 'items-start')}>
                   {msg.role === 'user' ? (
-                    <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-orbit-primary px-3 py-2 text-xs leading-relaxed text-white shadow-sm">
+                    <div className="max-w-17/20 rounded-2xl rounded-tr-sm bg-orbit-primary px-3 py-2 text-xs leading-relaxed text-white shadow-sm">
                       {msg.content}
                       {!!msg.attachments?.length && (
                         <div className="mt-1.5 flex flex-wrap gap-1">
@@ -747,11 +747,11 @@ export function GlobalFloatingCopilot() {
                     <div className="w-full space-y-1.5">
                       {!!msg.trace?.length && (
                         <details className="rounded-lg border border-orbit-border bg-orbit-surface px-2.5 py-1.5">
-                          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10.5px] font-semibold text-[var(--text-muted)]">
+                          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10.5px] font-semibold text-(--text-muted)">
                             <Activity className="h-3 w-3 text-orbit-primary" />
                             <span>{msg.pending ? `执行中：${msg.trace[msg.trace.length - 1]}` : `推理与工具轨迹 · ${msg.trace.length} 步`}</span>
                           </summary>
-                          <ul className="mt-1 space-y-0.5 border-t border-orbit-border/60 pt-1 text-[10px] text-[var(--text-subtle)]">
+                          <ul className="mt-1 space-y-0.5 border-t border-orbit-border/60 pt-1 text-[10px] text-(--text-subtle)">
                             {msg.trace.map((step, idx) => (
                               <li key={idx}>• {step}</li>
                             ))}
@@ -763,7 +763,7 @@ export function GlobalFloatingCopilot() {
                         {msg.content ? (
                           <MarkdownMessage content={msg.content} />
                         ) : (
-                          <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                          <div className="flex items-center gap-1.5 text-xs text-(--text-muted)">
                             <Loader2 className="h-3.5 w-3.5 animate-spin text-orbit-primary" />
                             <span>正在结合当前页面数据核验分析…</span>
                           </div>
@@ -789,7 +789,7 @@ export function GlobalFloatingCopilot() {
                             <BookOpen className="h-3 w-3" />
                             <span>{msg.citations.length} 条知识依据</span>
                           </summary>
-                          <ul className="mt-1 space-y-0.5 text-[10.5px] text-[var(--text-muted)]">
+                          <ul className="mt-1 space-y-0.5 text-[10.5px] text-(--text-muted)">
                             {msg.citations.map((c) => (
                               <li key={c.seq}>#{c.seq} 《{c.document_name || '未命名文档'}》</li>
                             ))}
@@ -802,7 +802,7 @@ export function GlobalFloatingCopilot() {
                           <Link
                             to={`/ai-ops/runs/${msg.runId}`}
                             onClick={() => setOpen(false)}
-                            className="inline-flex items-center gap-1 text-[10.5px] text-[var(--text-subtle)] hover:text-orbit-primary"
+                            className="inline-flex items-center gap-1 text-[10.5px] text-(--text-subtle) hover:text-orbit-primary"
                           >
                             <ClipboardCheck className="h-3 w-3" />
                             查看 Run 时间线
@@ -836,7 +836,7 @@ export function GlobalFloatingCopilot() {
                     <button
                       type="button"
                       onClick={() => setPendingAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-[var(--text-muted)] hover:text-status-danger"
+                      className="text-(--text-muted) hover:text-status-danger"
                     >
                       ✕
                     </button>
@@ -852,7 +852,7 @@ export function GlobalFloatingCopilot() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   title="上传图片或 Excel/CSV"
-                  className="rounded-lg p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
+                  className="rounded-lg p-1 text-(--text-muted) transition-colors hover:bg-(--hover-bg) hover:text-(--text-primary)"
                 >
                   <Paperclip className="h-3.5 w-3.5" />
                 </button>
@@ -867,17 +867,17 @@ export function GlobalFloatingCopilot() {
                   }}
                   rows={1}
                   placeholder={`问${effectiveLabel}相关问题…`}
-                  className="max-h-20 flex-1 resize-none bg-transparent py-0.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] outline-none"
+                  className="max-h-20 flex-1 resize-none bg-transparent py-0.5 text-xs text-(--text-primary) placeholder:text-(--text-subtle) outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => void handleSend()}
                   disabled={(!input.trim() && pendingAttachments.length === 0) || streaming}
                   className={cn(
-                    'flex-shrink-0 rounded-lg p-1.5 transition-all',
+                    'shrink-0 rounded-lg p-1.5 transition-all',
                     (input.trim() || pendingAttachments.length > 0) && !streaming
                       ? 'bg-orbit-primary text-white hover:bg-orbit-primary-dark'
-                      : 'bg-orbit-surface3 text-[var(--text-muted)]',
+                      : 'bg-orbit-surface3 text-(--text-muted)',
                   )}
                 >
                   {streaming ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}

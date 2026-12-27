@@ -39,9 +39,9 @@ export interface ChartEnvelopeProps {
 }
 
 const STATE_META: Record<Exclude<ChartState, 'ready'>, { icon: typeof Inbox; title: string; tone: string }> = {
-  empty: { icon: Inbox, title: '暂无数据', tone: 'text-[var(--text-muted)]' },
-  gate_blocked: { icon: ShieldAlert, title: '数据门禁未通过', tone: 'text-[var(--status-warning)]' },
-  error: { icon: AlertTriangle, title: '图表加载失败', tone: 'text-[var(--status-danger)]' },
+  empty: { icon: Inbox, title: '暂无数据', tone: 'text-(--text-muted)' },
+  gate_blocked: { icon: ShieldAlert, title: '数据门禁未通过', tone: 'text-status-warning' },
+  error: { icon: AlertTriangle, title: '图表加载失败', tone: 'text-status-danger' },
 }
 
 export function ChartEnvelope({
@@ -73,7 +73,7 @@ export function ChartEnvelope({
       )}
 
       {(caliber?.length || timeWindow) && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-3 text-[11px] text-[var(--text-muted)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-3 text-[11px] text-(--text-muted)">
           {timeWindow && <span>时间窗：{timeWindow}</span>}
           {caliber?.map((c) => (
             <span key={c.label}>
@@ -85,10 +85,10 @@ export function ChartEnvelope({
 
       <CardBody className={cn('flex-1', bodyClassName)}>
         {meta ? (
-          <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 text-center">
+          <div className="flex min-h-45 flex-col items-center justify-center gap-2 text-center">
             <Icon className={cn('h-6 w-6', meta.tone)} />
             <p className={cn('text-sm font-medium', meta.tone)}>{meta.title}</p>
-            <p className="max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
+            <p className="max-w-md text-xs leading-relaxed text-(--text-muted)">
               {state === 'empty' && (emptyMessage || '当前筛选条件下没有可展示的记录。')}
               {state === 'gate_blocked' && (gateMessage || '数据覆盖不足，已阻断定量结论，请补充成本/归因数据后重试。')}
               {state === 'error' && (errorMessage || '请稍后重试；若持续失败，请联系管理员检查数据接口。')}
@@ -102,7 +102,7 @@ export function ChartEnvelope({
       {table && state === 'ready' && (
         <div className="border-t border-orbit-border px-5 py-3">
           <details>
-            <summary className="flex cursor-pointer items-center gap-1.5 text-[11.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+            <summary className="flex cursor-pointer items-center gap-1.5 text-[11.5px] text-(--text-muted) hover:text-(--text-primary)">
               <RefreshCw className="h-3 w-3" />
               查看数据表
             </summary>

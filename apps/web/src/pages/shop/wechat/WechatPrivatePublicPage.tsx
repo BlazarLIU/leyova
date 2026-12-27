@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Share2, RefreshCw, AlertTriangle, Globe, Lock, Users } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
 import { shanghaiToday } from '@/utils/date'
@@ -58,19 +59,19 @@ export function WechatPrivatePublicPage() {
   const s = data?.summary
 
   return (
-    <div className="p-6 space-y-4 max-w-[1600px] mx-auto">
+    <div className="p-6 space-y-4 max-w-400 mx-auto">
       <motion.div {...fadeIn} className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-(--text-primary) flex items-center gap-2">
             <Share2 className="w-6 h-6 text-orbit-primary" /> 视频号 · 公私域流量拆分
           </h1>
-          <p className="text-[var(--text-muted)] text-xs mt-1">
+          <p className="text-(--text-muted) text-xs mt-1">
             视频号是公私域混合度最高的平台：朋友点赞/分享是独有流量，必须与公域推荐、私域社群分开看
           </p>
         </div>
         <div className="flex items-center gap-2">
           <select value={days} onChange={e => setDays(Number(e.target.value))}
-            className="text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-[var(--text-secondary)]">
+            className="text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-(--text-secondary)">
             <option value={7}>近 7 天</option><option value={30}>近 30 天</option><option value={90}>近 90 天</option>
           </select>
           <Button variant="secondary" onClick={load}><RefreshCw className="w-4 h-4" /></Button>
@@ -98,22 +99,22 @@ export function WechatPrivatePublicPage() {
                 <div className={`flex items-center gap-1.5 text-xs font-semibold ${textCls}`}>
                   <Icon className="w-4 h-4" /> {meta.label}
                 </div>
-                <div className="text-[10px] text-[var(--text-muted)] mt-0.5">{meta.desc}</div>
+                <div className="text-[10px] text-(--text-muted) mt-0.5">{meta.desc}</div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <div>
-                    <div className="text-[10px] text-[var(--text-muted)]">GMV</div>
-                    <div className="text-base font-semibold text-[var(--text-primary)] tabular-nums">¥{fmt(b?.gmv)}</div>
+                    <div className="text-[10px] text-(--text-muted)">GMV</div>
+                    <div className="text-base font-semibold text-(--text-primary) tabular-nums">¥{fmt(b?.gmv)}</div>
                     <div className={`text-[10px] ${textCls}`}>{gmvPct ?? 0}%</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[var(--text-muted)]">观看</div>
-                    <div className="text-base font-semibold text-[var(--text-primary)] tabular-nums">{fmt(b?.views)}</div>
+                    <div className="text-[10px] text-(--text-muted)">观看</div>
+                    <div className="text-base font-semibold text-(--text-primary) tabular-nums">{fmt(b?.views)}</div>
                     <div className={`text-[10px] ${textCls}`}>{viewPct ?? 0}%</div>
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {(b?.channels || []).slice(0, 4).map(c => (
-                    <span key={c} className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--hover-bg3)] border border-orbit-border/60 text-[var(--text-muted)]">{c}</span>
+                    <span key={c} className="text-[10px] px-1.5 py-0.5 rounded bg-(--hover-bg3) border border-orbit-border/60 text-(--text-muted)">{c}</span>
                   ))}
                 </div>
               </CardBody>
@@ -123,24 +124,54 @@ export function WechatPrivatePublicPage() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        <Card><CardBody><div className="text-[11px] text-[var(--text-muted)]">总 GMV</div>
+        <Card><CardBody><div className="text-[11px] text-(--text-muted)">总 GMV</div>
           <div className="text-lg font-semibold text-orbit-primary mt-0.5 tabular-nums">¥{fmt(s?.totalGmv)}</div></CardBody></Card>
-        <Card><CardBody><div className="text-[11px] text-[var(--text-muted)]">总观看</div>
-          <div className="text-lg font-semibold text-[var(--text-primary)] mt-0.5 tabular-nums">{fmt(s?.totalViews)}</div></CardBody></Card>
-        <Card><CardBody><div className="text-[11px] text-[var(--text-muted)]">私域+社交 GMV 占比</div>
+        <Card><CardBody><div className="text-[11px] text-(--text-muted)">总观看</div>
+          <div className="text-lg font-semibold text-(--text-primary) mt-0.5 tabular-nums">{fmt(s?.totalViews)}</div></CardBody></Card>
+        <Card><CardBody><div className="text-[11px] text-(--text-muted)">私域+社交 GMV 占比</div>
           <div className="text-lg font-semibold text-status-success mt-0.5 tabular-nums">
             {Number((s?.privateGmvPct ?? 0) + (s?.socialGmvPct ?? 0)).toFixed(2)}%
           </div></CardBody></Card>
       </div>
 
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <ShareChart
+          title="公私域 GMV 结构"
+          subtitle="公域 / 私域 / 社交裂变的成交占比"
+          variant="stacked"
+          unit="元"
+          data={[
+            { name: '公域', value: data?.buckets.public.gmv ?? 0 },
+            { name: '私域', value: data?.buckets.private.gmv ?? 0 },
+            { name: '社交裂变', value: data?.buckets.social.gmv ?? 0 },
+          ]}
+          caliber={[{ label: '口径', value: '按渠道归类汇总 GMV' }]}
+          timeWindow={`近 ${days} 天`}
+        />
+        <ComparisonBars
+          title="渠道 GMV Top 10"
+          subtitle="按成交金额排序"
+          data={[...(data?.channels || [])]
+            .sort((a, b) => b.gmv - a.gmv)
+            .slice(0, 10)
+            .map((c) => ({ name: c.channel || '未命名', gmv: c.gmv, views: c.views }))}
+          categoryKey="name"
+          series={[{ key: 'gmv', label: 'GMV' }]}
+          unit="元"
+          height={260}
+          caliber={[{ label: '口径', value: '按渠道汇总 GMV' }]}
+          timeWindow={`近 ${days} 天`}
+        />
+      </div>
+
       <Card>
-        <CardHeader><span className="text-sm font-semibold text-[var(--text-secondary)]">渠道明细</span>
+        <CardHeader><span className="text-sm font-semibold text-(--text-secondary)">渠道明细</span>
           <Badge variant="neutral">{data?.channels.length ?? 0} 个渠道</Badge></CardHeader>
         <CardBody className="p-0">
-          <div className="overflow-x-auto max-h-[440px]">
+          <div className="overflow-x-auto max-h-110">
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-orbit-surface border-b border-orbit-border">
-                <tr className="text-[var(--text-muted)]">
+                <tr className="text-(--text-muted)">
                   <th className="text-left px-4 py-2">渠道</th>
                   <th className="text-left px-3 py-2">归类</th>
                   <th className="text-right px-3 py-2">场次</th>
@@ -157,25 +188,25 @@ export function WechatPrivatePublicPage() {
                   const cls = c.bucket === 'public' ? 'text-status-info' : c.bucket === 'private' ? 'text-status-success' : 'text-orbit-primary'
                   return (
                     <tr key={`${c.channel}-${i}`} className="border-b border-orbit-border/40">
-                      <td className="px-4 py-1.5 text-[var(--text-secondary)]">{c.channel || '(未命名)'}</td>
+                      <td className="px-4 py-1.5 text-(--text-secondary)">{c.channel || '(未命名)'}</td>
                       <td className={`px-3 py-1.5 ${cls}`}>{meta.label}</td>
-                      <td className="px-3 py-1.5 text-right text-[var(--text-muted)]">{c.sessions}</td>
-                      <td className="px-3 py-1.5 text-right text-[var(--text-secondary)]">{fmt(c.views)}</td>
-                      <td className="px-3 py-1.5 text-right text-[var(--text-secondary)]">{fmt(c.productClicks)}</td>
-                      <td className="px-3 py-1.5 text-right text-[var(--text-secondary)]">{fmt(c.orders)}</td>
-                      <td className="px-3 py-1.5 text-right text-[var(--text-secondary)]">¥{fmt(c.gmv)}</td>
-                      <td className="px-4 py-1.5 text-right text-[var(--text-muted)]">{c.avgWatchSec}</td>
+                      <td className="px-3 py-1.5 text-right text-(--text-muted)">{c.sessions}</td>
+                      <td className="px-3 py-1.5 text-right text-(--text-secondary)">{fmt(c.views)}</td>
+                      <td className="px-3 py-1.5 text-right text-(--text-secondary)">{fmt(c.productClicks)}</td>
+                      <td className="px-3 py-1.5 text-right text-(--text-secondary)">{fmt(c.orders)}</td>
+                      <td className="px-3 py-1.5 text-right text-(--text-secondary)">¥{fmt(c.gmv)}</td>
+                      <td className="px-4 py-1.5 text-right text-(--text-muted)">{c.avgWatchSec}</td>
                     </tr>
                   )
                 })}
-                {(data?.channels || []).length === 0 && <tr><td colSpan={8} className="px-4 py-6 text-center text-[var(--text-muted)]">暂无渠道数据</td></tr>}
+                {(data?.channels || []).length === 0 && <tr><td colSpan={8} className="px-4 py-6 text-center text-(--text-muted)">暂无渠道数据</td></tr>}
               </tbody>
             </table>
           </div>
         </CardBody>
       </Card>
 
-      <p className="text-[11px] text-[var(--text-muted)]">{data?.note}</p>
+      <p className="text-[11px] text-(--text-muted)">{data?.note}</p>
     </div>
   )
 }

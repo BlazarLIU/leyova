@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff, ArrowUpRight } from 'lucide-react'
 import { Button, Input } from '@/components/ui'
@@ -19,6 +19,7 @@ export function SignInPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
+  const [showForgotHint, setShowForgotHint] = useState(false)
   const navigate = useNavigate()
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -42,13 +43,13 @@ export function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)]">
+    <div className="flex min-h-screen bg-orbit-bg">
       {/* ── Left: Orange Red brand panel ─────────────────────────────────── */}
-      <div className="relative hidden w-[52%] flex-col justify-between overflow-hidden bg-orbit-primary p-12 lg:flex brand-grain">
+      <div className="relative hidden w-13/25 flex-col justify-between overflow-hidden bg-orbit-primary p-12 lg:flex brand-grain">
         {/* Swiss grid + soft tonal light */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.16] brand-grid" />
-        <div className="pointer-events-none absolute -left-24 top-1/3 h-[420px] w-[420px] rounded-full bg-white/10 blur-[130px]" />
-        <div className="pointer-events-none absolute -bottom-24 right-0 h-[320px] w-[320px] rounded-full bg-orbit-accent/25 blur-[120px]" />
+        <div className="pointer-events-none absolute inset-0 opacity-16 brand-grid" />
+        <div className="pointer-events-none absolute -left-24 top-1/3 h-105 w-105 rounded-full bg-white/10 blur-[130px]" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-orbit-accent/25 blur-[120px]" />
 
         {/* Brand lockup */}
         <div className="relative z-10">
@@ -58,7 +59,7 @@ export function SignInPage() {
         {/* Display headline */}
         <div className="relative z-10">
           <div className="mb-7 flex items-center gap-2">
-            <span className="h-[2px] w-8 bg-white/70" />
+            <span className="h-0.5 w-8 bg-white/70" />
             <span className="display-eyebrow text-white/70">Full-Channel Commerce OS</span>
           </div>
 
@@ -75,7 +76,7 @@ export function SignInPage() {
           </p>
 
           {/* Capability ledger */}
-          <div className="mt-10 grid max-w-lg grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-white/25 bg-[var(--hover-bg3)]5">
+          <div className="mt-10 grid max-w-lg grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/25 bg-white/25">
             {CAPABILITIES.map(c => (
               <div key={c.code} className="bg-orbit-primary p-4">
                 <div className="flex items-baseline gap-2">
@@ -107,7 +108,7 @@ export function SignInPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[360px]"
+          className="relative z-10 w-full max-w-90"
         >
           {/* Mobile brand lockup — switches automatically with the theme */}
           <div className="mb-10 flex items-center">
@@ -115,11 +116,11 @@ export function SignInPage() {
           </div>
 
           <div className="mb-8">
-            <p className="display-eyebrow mb-3 text-[var(--text-subtle)]">Sign In</p>
-            <h2 className="text-[30px] font-extrabold leading-none tracking-[-0.04em] text-[var(--text-primary)]">
+            <p className="display-eyebrow mb-3 text-(--text-subtle)">Sign In</p>
+            <h2 className="text-3xl font-extrabold leading-none tracking-[-0.04em] text-(--text-primary)">
               欢迎回来
             </h2>
-            <p className="mt-2.5 text-[13px] text-[var(--text-muted)]">登录你的账号，继续今天的经营。</p>
+            <p className="mt-2.5 text-[13px] text-(--text-muted)">登录你的账号，继续今天的经营。</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -146,7 +147,7 @@ export function SignInPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(v => !v)}
-                  className="text-[var(--text-subtle)] transition-colors hover:text-[var(--text-primary)]"
+                  className="text-(--text-subtle) transition-colors hover:text-(--text-primary)"
                 >
                   {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
@@ -160,17 +161,23 @@ export function SignInPage() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={e => setRememberMe(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded-[3px] border-[var(--border)] accent-orbit-primary"
+                  className="h-3.5 w-3.5 rounded-[3px] border-orbit-border accent-orbit-primary"
                 />
-                <span className="text-[11.5px] text-[var(--text-muted)]">记住我</span>
+                <span className="text-[11.5px] text-(--text-muted)">记住我</span>
               </label>
-              <Link
-                to="/forgot-password"
+              <button
+                type="button"
+                onClick={() => setShowForgotHint(v => !v)}
                 className="text-[11.5px] font-semibold text-orbit-primary transition-colors hover:text-orbit-primary-dark dark:text-orbit-primary-light"
               >
                 忘记密码？
-              </Link>
+              </button>
             </div>
+            {showForgotHint && (
+              <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-[11.5px] leading-relaxed text-(--text-muted)">
+                系统未启用自助邮件找回。请联系平台超级管理员在「系统与运维 → 账号管理」中重置密码，或登录服务器执行账号重置。
+              </div>
+            )}
 
             <Button
               type="submit"
@@ -185,13 +192,13 @@ export function SignInPage() {
           </form>
 
           <div className="mt-9 flex items-center gap-3">
-            <span className="h-px flex-1 bg-[var(--border)]" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+            <span className="h-px flex-1 bg-orbit-border" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-(--text-subtle)">
               Leyova Platform
             </span>
-            <span className="h-px flex-1 bg-[var(--border)]" />
+            <span className="h-px flex-1 bg-orbit-border" />
           </div>
-          <p className="mt-4 text-center text-[11.5px] text-[var(--text-muted)]">
+          <p className="mt-4 text-center text-[11.5px] text-(--text-muted)">
             没有账号？请联系组织管理员开通
           </p>
         </motion.div>

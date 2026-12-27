@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { ShieldAlert, Plus, RefreshCw, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
 import { useAuth } from '@/hooks/useAuth'
@@ -114,11 +115,11 @@ export function CompliancePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-xl font-bold text-(--text-primary) flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-status-warning" />
             2026 平台合规与风控台账
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
+          <p className="text-xs text-(--text-muted) mt-1">
             聚焦 2026 年网络交易平台新规：仅退款/自动跟价风险监测、工商税务主体一致性核验、信用扣分与限流申诉闭环
           </p>
         </div>
@@ -126,7 +127,7 @@ export function CompliancePage() {
           <select
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-[var(--text-secondary)]"
+            className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 text-xs text-(--text-secondary)"
           >
             <option value="">全部平台</option>
             <option value="douyin">抖音</option>
@@ -159,41 +160,41 @@ export function CompliancePage() {
           <CardBody>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">平台</label>
-                <select value={form.platformCode} onChange={(e) => setForm({ ...form, platformCode: e.target.value })} className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]">
+                <label className="text-(--text-muted) block mb-1">平台</label>
+                <select value={form.platformCode} onChange={(e) => setForm({ ...form, platformCode: e.target.value })} className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)">
                   {['douyin', 'kuaishou', 'wechat'].map((p) => (
                     <option key={p} value={p}>{p}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">法规/规则编号</label>
-                <input value={form.regulationCode} onChange={(e) => setForm({ ...form, regulationCode: e.target.value })} className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]" />
+                <label className="text-(--text-muted) block mb-1">法规/规则编号</label>
+                <input value={form.regulationCode} onChange={(e) => setForm({ ...form, regulationCode: e.target.value })} className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)" />
               </div>
               <div>
-                <label className="text-[var(--text-muted)] block mb-1">严重程度 & 扣分</label>
+                <label className="text-(--text-muted) block mb-1">严重程度 & 扣分</label>
                 <div className="grid grid-cols-2 gap-1.5">
-                  <select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2 text-[var(--text-secondary)]">
+                  <select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2 text-(--text-secondary)">
                     <option value="info">info</option>
                     <option value="warning">warning</option>
                     <option value="critical">critical</option>
                   </select>
-                  <input type="number" value={form.creditPointsDeducted} onChange={(e) => setForm({ ...form, creditPointsDeducted: e.target.value })} className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2 text-[var(--text-secondary)]" />
+                  <input type="number" value={form.creditPointsDeducted} onChange={(e) => setForm({ ...form, creditPointsDeducted: e.target.value })} className="h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2 text-(--text-secondary)" />
                 </div>
               </div>
               <div className="flex flex-col justify-end gap-1.5">
-                <label className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+                <label className="inline-flex items-center gap-2 text-(--text-secondary)">
                   <input type="checkbox" checked={form.autoPriceFollowRisk} onChange={(e) => setForm({ ...form, autoPriceFollowRisk: e.target.checked })} />
                   涉及自动跟价/强制降价风险
                 </label>
-                <label className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+                <label className="inline-flex items-center gap-2 text-(--text-secondary)">
                   <input type="checkbox" checked={!form.entityConsistencyOk} onChange={(e) => setForm({ ...form, entityConsistencyOk: !e.target.checked })} />
                   资质主体不一致警告
                 </label>
               </div>
               <div className="md:col-span-4">
-                <label className="text-[var(--text-muted)] block mb-1">风险摘要与整改要求</label>
-                <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} placeholder="描述具体触发场景、影响店铺及申诉截止日" className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-[var(--text-secondary)]" />
+                <label className="text-(--text-muted) block mb-1">风险摘要与整改要求</label>
+                <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} placeholder="描述具体触发场景、影响店铺及申诉截止日" className="w-full h-9 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 text-(--text-secondary)" />
               </div>
             </div>
             <div className="mt-4 flex justify-end gap-2">
@@ -208,25 +209,63 @@ export function CompliancePage() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">待处置合规事项</div>
+              <div className="text-xs text-(--text-muted)">待处置合规事项</div>
               <div className="text-xl font-bold text-status-warning mt-1 tabular-nums">{data.summary.open_count}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">严重告警 (Critical)</div>
+              <div className="text-xs text-(--text-muted)">严重告警 (Critical)</div>
               <div className="text-xl font-bold text-status-danger mt-1 tabular-nums">{data.summary.critical_count}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">累计信用扣分</div>
-              <div className="text-xl font-bold text-[var(--text-primary)] mt-1 tabular-nums">{data.summary.total_points_deducted}</div>
+              <div className="text-xs text-(--text-muted)">累计信用扣分</div>
+              <div className="text-xl font-bold text-(--text-primary) mt-1 tabular-nums">{data.summary.total_points_deducted}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">自动跟价风险单</div>
+              <div className="text-xs text-(--text-muted)">自动跟价风险单</div>
               <div className="text-xl font-bold text-status-ai mt-1 tabular-nums">{data.summary.auto_price_follow_risk_count}</div>
             </CardBody></Card>
             <Card><CardBody>
-              <div className="text-xs text-[var(--text-muted)]">主体不一致异常</div>
+              <div className="text-xs text-(--text-muted)">主体不一致异常</div>
               <div className="text-xl font-bold text-status-danger mt-1 tabular-nums">{data.summary.entity_inconsistent_count}</div>
             </CardBody></Card>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <ShareChart
+              title="风险等级分布"
+              variant="stacked"
+              data={[
+                { name: '严重', value: data.events.filter((e) => e.severity === 'critical').length },
+                { name: '警告', value: data.events.filter((e) => e.severity === 'warning').length },
+                { name: '提示', value: data.events.filter((e) => e.severity === 'info').length },
+              ]}
+              caliber={[{ label: '口径', value: '按事件严重程度统计' }]}
+            />
+            <ShareChart
+              title="整改状态分布"
+              variant="stacked"
+              data={[
+                { name: '待处置', value: data.events.filter((e) => e.status === 'open').length },
+                { name: '整改中', value: data.events.filter((e) => e.status === 'remediating').length },
+                { name: '已解决', value: data.events.filter((e) => e.status === 'resolved').length },
+                { name: '已申诉', value: data.events.filter((e) => e.status === 'appealed').length },
+              ]}
+              caliber={[{ label: '口径', value: '按整改状态统计' }]}
+            />
+            <ComparisonBars
+              title="各平台风险事件数"
+              data={Object.entries(
+                data.events.reduce<Record<string, number>>((acc, e) => {
+                  const key = e.platform_name || e.platform_code || '未知'
+                  acc[key] = (acc[key] || 0) + 1
+                  return acc
+                }, {}),
+              ).map(([name, value]) => ({ name, value }))}
+              categoryKey="name"
+              series={[{ key: 'value', label: '事件数' }]}
+              height={220}
+              caliber={[{ label: '口径', value: '按平台汇总事件条数' }]}
+            />
           </div>
 
           <Card>
@@ -235,7 +274,7 @@ export function CompliancePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-orbit-border text-[var(--text-muted)]">
+                    <tr className="border-b border-orbit-border text-(--text-muted)">
                       <th className="text-left px-4 py-2.5">平台/店铺</th>
                       <th className="text-left px-4 py-2.5">规则与事件类型</th>
                       <th className="text-left px-4 py-2.5">风控标签</th>
@@ -246,11 +285,11 @@ export function CompliancePage() {
                   </thead>
                   <tbody>
                     {data.events.map((e) => (
-                      <tr key={e.id} className="border-b border-orbit-border/60 hover:bg-[var(--hover-bg)]">
-                        <td className="px-4 py-3 text-[var(--text-secondary)]">{e.platform_name} {e.shop_name ? `· ${e.shop_name}` : ''}</td>
+                      <tr key={e.id} className="border-b border-orbit-border/60 hover:bg-(--hover-bg)">
+                        <td className="px-4 py-3 text-(--text-secondary)">{e.platform_name} {e.shop_name ? `· ${e.shop_name}` : ''}</td>
                         <td className="px-4 py-3">
                           <div className="font-mono text-status-ai">{e.regulation_code}</div>
-                          <div className="text-[var(--text-muted)]">{e.event_type}</div>
+                          <div className="text-(--text-muted)">{e.event_type}</div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
@@ -260,7 +299,7 @@ export function CompliancePage() {
                             {!e.entity_consistency_ok && <Badge variant="danger">主体不一致</Badge>}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-[var(--text-secondary)] max-w-md">{e.summary}</td>
+                        <td className="px-4 py-3 text-(--text-secondary) max-w-md">{e.summary}</td>
                         <td className="px-4 py-3">
                           <Badge variant={e.status === 'resolved' ? 'success' : e.status === 'remediating' ? 'info' : 'warning'}>{e.status}</Badge>
                         </td>
@@ -275,7 +314,7 @@ export function CompliancePage() {
                               </Button>
                             </div>
                           ) : (
-                            <span className="text-[var(--text-muted)]">已归档</span>
+                            <span className="text-(--text-muted)">已归档</span>
                           )}
                         </td>
                       </tr>

@@ -102,7 +102,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void handleSearch()
               }}
-              className={`${INPUT_CLS} min-w-[240px] flex-1`}
+              className={`${INPUT_CLS} min-w-60 flex-1`}
             />
             <select
               value={selectedCollection}
@@ -120,7 +120,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
               placeholder="业务键过滤（可选）"
               value={businessKey}
               onChange={(e) => setBusinessKey(e.target.value)}
-              className="w-40 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-subtle)]"
+              className="w-40 rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-2 text-xs text-(--text-primary) placeholder:text-(--text-subtle)"
             />
             <select
               value={topK}
@@ -150,8 +150,8 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
                 <Badge variant={searchResult.degraded ? 'warning' : 'success'}>
                   检索模式：{searchResult.mode}
                 </Badge>
-                <span className="text-[var(--text-muted)]">耗时 {searchResult.tookMs} ms</span>
-                <span className="text-[var(--text-muted)]">命中 {searchResult.hits.length} 条切片</span>
+                <span className="text-(--text-muted)">耗时 {searchResult.tookMs} ms</span>
+                <span className="text-(--text-muted)">命中 {searchResult.hits.length} 条切片</span>
                 {searchResult.degraded && (
                   <span className="text-[11px] text-status-warning">
                     已降级为关键词检索（{searchResult.degradedReason || '未配置向量或模型不可用'}）
@@ -160,7 +160,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
               </div>
 
               {searchResult.hits.length === 0 ? (
-                <p className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-6 text-center text-xs text-[var(--text-muted)]">
+                <p className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-6 text-center text-xs text-(--text-muted)">
                   没有命中相关切片，请尝试调整关键词或切换集合。
                 </p>
               ) : (
@@ -169,15 +169,15 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
                     <div key={hit.chunkId} className="rounded-lg border border-orbit-border bg-orbit-surface2 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-semibold text-[var(--text-primary)]">{hit.documentName}</span>
+                          <span className="font-semibold text-(--text-primary)">{hit.documentName}</span>
                           <Badge variant="info">{hit.collectionCode}</Badge>
                           <Badge variant="success">相似度 {Math.round(hit.score * 100)}%</Badge>
                           <Badge variant="neutral">{hit.retrieval}</Badge>
                           {hit.pageNo !== null && (
-                            <span className="text-[11px] text-[var(--text-muted)]">第 {hit.pageNo} 页</span>
+                            <span className="text-[11px] text-(--text-muted)">第 {hit.pageNo} 页</span>
                           )}
                           {hit.startMs !== null && (
-                            <span className="text-[11px] text-[var(--text-muted)]">
+                            <span className="text-[11px] text-(--text-muted)">
                               {Math.floor(hit.startMs / 1000)}s–{Math.floor((hit.endMs ?? hit.startMs) / 1000)}s
                             </span>
                           )}
@@ -187,7 +187,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
                           切片回溯
                         </Button>
                       </div>
-                      <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-(--text-secondary)">
                         {hit.content}
                       </p>
                     </div>
@@ -205,7 +205,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
           title="入库作业流水线监控"
           subtitle="追踪文档清洗、分块与向量化作业状态（queued → running → succeeded / failed）。"
           actions={
-            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1 text-xs text-(--text-muted)">
               <Activity className="h-3.5 w-3.5 text-status-ai" />
               最近 {jobs.length} 条记录
             </span>
@@ -215,7 +215,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
           <div className="overflow-x-auto rounded-lg border border-orbit-border">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-[var(--text-muted)]">
+                <tr className="border-b border-orbit-border bg-orbit-surface2/60 text-[11px] text-(--text-muted)">
                   <th className="px-3 py-2 font-semibold">状态</th>
                   <th className="px-3 py-2 font-semibold">集合</th>
                   <th className="px-3 py-2 font-semibold">文档标题</th>
@@ -228,7 +228,7 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
               <tbody className="divide-y divide-orbit-border/60">
                 {jobs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-8 text-center text-xs text-[var(--text-muted)]">
+                    <td colSpan={7} className="px-3 py-8 text-center text-xs text-(--text-muted)">
                       暂无入库作业记录
                     </td>
                   </tr>
@@ -248,13 +248,13 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
                           {job.status}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 text-[var(--text-secondary)]">{job.collectionCode}</td>
-                      <td className="px-3 py-2 font-medium text-[var(--text-primary)]">
+                      <td className="px-3 py-2 text-(--text-secondary)">{job.collectionCode}</td>
+                      <td className="px-3 py-2 font-medium text-(--text-primary)">
                         {job.documentTitle || '—'}
                       </td>
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-[var(--text-secondary)]">
+                          <span className="text-[11px] text-(--text-secondary)">
                             {job.stage} · {job.progress}%
                           </span>
                           <div className="h-1.5 w-20 overflow-hidden rounded-full bg-orbit-surface3">
@@ -265,8 +265,8 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-[var(--text-secondary)]">{job.chunkCount}</td>
-                      <td className="px-3 py-2 text-[11px] text-[var(--text-subtle)]">{formatTime(job.createdAt)}</td>
+                      <td className="px-3 py-2 text-(--text-secondary)">{job.chunkCount}</td>
+                      <td className="px-3 py-2 text-[11px] text-(--text-subtle)">{formatTime(job.createdAt)}</td>
                       <td className="max-w-xs truncate px-3 py-2 text-[11px] text-status-danger">
                         {job.error || '—'}
                       </td>
@@ -287,24 +287,24 @@ export function RetrieveAndJobsWorkspace({ collections, jobs, onNotify }: Retrie
             <DialogDescription>核对被 AI 检索命中的本地切片原文、所属文档版本及定位信息。</DialogDescription>
           </DialogHeader>
           {trailLoading ? (
-            <p className="py-6 text-center text-xs text-[var(--text-muted)]">正在加载切片原文…</p>
+            <p className="py-6 text-center text-xs text-(--text-muted)">正在加载切片原文…</p>
           ) : trail ? (
             <div className="space-y-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[var(--text-primary)]">{trail.documentName}</span>
+                <span className="font-semibold text-(--text-primary)">{trail.documentName}</span>
                 <Badge variant="info">{trail.collectionCode}</Badge>
                 <Badge variant="neutral">v{trail.docVersion}</Badge>
-                {trail.pageNo !== null && <span className="text-[var(--text-muted)]">第 {trail.pageNo} 页</span>}
+                {trail.pageNo !== null && <span className="text-(--text-muted)">第 {trail.pageNo} 页</span>}
                 {trail.startMs !== null && (
-                  <span className="text-[var(--text-muted)]">
+                  <span className="text-(--text-muted)">
                     {Math.floor(trail.startMs / 1000)}s–{Math.floor((trail.endMs ?? trail.startMs) / 1000)}s
                   </span>
                 )}
               </div>
               <div className="rounded-lg border border-orbit-border bg-orbit-surface2 p-3">
-                <p className="whitespace-pre-wrap leading-relaxed text-[var(--text-secondary)]">{trail.content}</p>
+                <p className="whitespace-pre-wrap leading-relaxed text-(--text-secondary)">{trail.content}</p>
               </div>
-              <p className="text-[11px] text-[var(--text-subtle)]">
+              <p className="text-[11px] text-(--text-subtle)">
                 Chunk ID: <code>{trail.chunkId}</code> · Document ID: <code>{trail.documentId}</code>
               </p>
             </div>

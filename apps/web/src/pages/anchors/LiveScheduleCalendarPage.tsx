@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   ChevronLeft, ChevronRight, RefreshCw, CalendarDays, Users, AlertTriangle,
   Pencil, X, Save, Plus, Trash2, Coffee,
 } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ScheduleTimeline } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { api } from '@/services/api'
@@ -145,6 +147,7 @@ export function buildMonthGrid(year: number, month: number): Array<{ date: strin
  */
 export function LiveScheduleCalendarPage() {
   const { currentPlatform } = usePlatform()
+  const [searchParams] = useSearchParams()
   // 上海时区「今天」拆年月（shMonth 为 1..12，本页统一使用 0..11 的 0-based 月份索引）
   const [shYear, shMonth] = shanghaiToday(0).split('-').map(Number)
   const [year, setYear] = useState(shYear)
@@ -154,7 +157,10 @@ export function LiveScheduleCalendarPage() {
   const [roles, setRoles] = useState<StaffRole[]>([])
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState('')
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => {
+    const d = searchParams.get('date')
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null
+  })
   // 视图模式：sessions=场次格视图 / roles=按岗位视图（老大要求：所有岗位都要在日历里体现）
   const [viewMode, setViewMode] = useState<'sessions' | 'roles'>('sessions')
 
@@ -162,8 +168,21 @@ export function LiveScheduleCalendarPage() {
   const [editing, setEditing] = useState<CalendarSession | null>(null)
   const [draft, setDraft] = useState<Record<string, string[]>>({})
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [confirmDeleteInModal, setConfirmDeleteInModal] = useState(false)
+  const [confirmDeleteCardId, setConfirmDeleteCardId] = useState<number | null>(null)
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [modalErr, setModalErr] = useState('')
+
+  useEffect(() => {
+    const d = searchParams.get('date')
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      const [qy, qm] = d.split('-').map(Number)
+      setYear(qy)
+      setMonth(qm - 1)
+      setSelectedDate(d)
+    }
+  }, [searchParams])
 
   // 排休弹窗
   const [restOpen, setRestOpen] = useState(false)
@@ -226,8 +245,30 @@ export function LiveScheduleCalendarPage() {
     }
     setDraft(d)
     setEditing(s)
+    setConfirmDeleteInModal(false)
     setModalErr('')
     setMsg(null)
+  }
+
+  const handleDeleteSession = async (session: CalendarSession) => {
+    setDeleting(true)
+    setModalErr('')
+    setMsg(null)
+    try {
+      const res: any = await api.delete(`/schedule/sessions/${session.id}`)
+      const cancelled = Boolean(res?.cancelled)
+      setMsg({ type: 'ok', text: cancelled ? `已取消场次「${session.title || session.roomName || session.id}」` : `已删除排班「${session.title || session.roomName || session.id}」` })
+      if (editing?.id === session.id) setEditing(null)
+      setConfirmDeleteInModal(false)
+      setConfirmDeleteCardId(null)
+      await load()
+    } catch (e: any) {
+      const errText = e?.message || '删除排班失败'
+      if (editing?.id === session.id) setModalErr(errText)
+      else setMsg({ type: 'err', text: errText })
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const addStaff = (roleCode: string) => {
@@ -344,19 +385,19 @@ export function LiveScheduleCalendarPage() {
     <div className="space-y-4">
       <motion.div {...fadeIn} className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-(--text-primary) flex items-center gap-2">
             <CalendarDays className="w-6 h-6 text-orbit-primary" /> 直播排班
           </h1>
-          <p className="text-[var(--text-muted)] text-xs mt-1">
+          <p className="text-(--text-muted) text-xs mt-1">
             月历查看每场直播的岗位编排（主播/中控/运营/投手/拍剪/编导）；休息按「人 × 天」单独标记，不挂场次
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={goToday}>今天</Button>
           <div className="flex items-center rounded-lg border border-orbit-border overflow-hidden">
-            <button onClick={goPrev} className="px-2 py-1.5 hover:bg-[var(--hover-bg)] text-[var(--text-secondary)]"><ChevronLeft className="w-4 h-4" /></button>
-            <span className="px-3 py-1.5 text-xs text-[var(--text-secondary)] font-medium tabular-nums">{year} 年 {month + 1} 月</span>
-            <button onClick={goNext} className="px-2 py-1.5 hover:bg-[var(--hover-bg)] text-[var(--text-secondary)]"><ChevronRight className="w-4 h-4" /></button>
+            <button onClick={goPrev} className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronLeft className="w-4 h-4" /></button>
+            <span className="px-3 py-1.5 text-xs text-(--text-secondary) font-medium tabular-nums">{year} 年 {month + 1} 月</span>
+            <button onClick={goNext} className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronRight className="w-4 h-4" /></button>
           </div>
           <Button variant="secondary" onClick={() => { setRestDate(selectedDate || todayStr); setModalErr(''); setRestOpen(true) }}>
             <Coffee className="w-4 h-4" /> 排休
@@ -380,26 +421,42 @@ export function LiveScheduleCalendarPage() {
         <Badge variant="neutral">本月场次 {monthSessionCount}</Badge>
         <Badge variant="info">全月记录 {data?.totals.sessions ?? 0}</Badge>
         <Badge variant="success">核心岗位齐备 {data?.totals.fullyStaffed ?? 0}</Badge>
-        <span className="text-[11px] text-[var(--text-muted)] ml-1">已覆盖：{(data?.totals.rolesCovered || []).join(' / ') || '—'}</span>
+        <span className="text-[11px] text-(--text-muted) ml-1">已覆盖：{(data?.totals.rolesCovered || []).join(' / ') || '—'}</span>
       </div>
+
+      {(data?.sessions?.length ?? 0) > 0 && (
+        <ScheduleTimeline
+          title="本月排班时间轴"
+          subtitle="按日期展示各直播间排班场次"
+          items={(data?.sessions || []).slice(0, 40).map((s) => ({
+            id: s.id,
+            label: s.title || s.roomName || `场次 #${s.id}`,
+            start: `${s.date}T${s.startTime || '00:00'}`,
+            end: `${s.date}T${s.endTime || '23:59'}`,
+            group: s.roomName || '未分配直播间',
+            meta: s.status,
+          }))}
+          caliber={[{ label: '口径', value: '排班场次起止时间' }]}
+        />
+      )}
 
       {/* 视图切换 */}
       <div className="flex items-center gap-2">
         <div className="flex rounded-lg border border-orbit-border overflow-hidden">
           <button
             onClick={() => setViewMode('sessions')}
-            className={`px-3 py-1.5 text-xs transition ${viewMode === 'sessions' ? 'bg-orbit-primary/15 text-orbit-primary' : 'text-[var(--text-muted)] hover:bg-[var(--hover-bg)]'}`}
+            className={`px-3 py-1.5 text-xs transition ${viewMode === 'sessions' ? 'bg-orbit-primary/15 text-orbit-primary' : 'text-(--text-muted) hover:bg-(--hover-bg)'}`}
           >
             场次视图
           </button>
           <button
             onClick={() => setViewMode('roles')}
-            className={`px-3 py-1.5 text-xs transition ${viewMode === 'roles' ? 'bg-orbit-primary/15 text-orbit-primary' : 'text-[var(--text-muted)] hover:bg-[var(--hover-bg)]'}`}
+            className={`px-3 py-1.5 text-xs transition ${viewMode === 'roles' ? 'bg-orbit-primary/15 text-orbit-primary' : 'text-(--text-muted) hover:bg-(--hover-bg)'}`}
           >
             按岗位视图
           </button>
         </div>
-        <span className="text-[11px] text-[var(--text-muted)]">
+        <span className="text-[11px] text-(--text-muted)">
           {viewMode === 'sessions' ? '按场次查看岗位色块' : '按岗位查看每天在岗人员（6 个岗位全部体现）'}
         </span>
       </div>
@@ -408,7 +465,7 @@ export function LiveScheduleCalendarPage() {
         /* ─── 按岗位视图：纵向 6 个岗位，横向整月日期 ─── */
         <Card>
           <CardHeader>
-            <span className="text-sm font-semibold text-[var(--text-secondary)]">按岗位排班表（{year} 年 {month + 1} 月）</span>
+            <span className="text-sm font-semibold text-(--text-secondary)">按岗位排班表（{year} 年 {month + 1} 月）</span>
             <Badge variant="info">{roles.length} 个岗位</Badge>
           </CardHeader>
           <CardBody className="p-0">
@@ -416,7 +473,7 @@ export function LiveScheduleCalendarPage() {
               <table className="text-[10px] border-collapse">
                 <thead>
                   <tr>
-                    <th className="sticky left-0 z-10 bg-orbit-surface px-2 py-1.5 text-left text-[var(--text-muted)] font-medium border-b border-r border-orbit-border min-w-[64px]">
+                    <th className="sticky left-0 z-10 bg-orbit-surface px-2 py-1.5 text-left text-(--text-muted) font-medium border-b border-r border-orbit-border min-w-16">
                       岗位
                     </th>
                     {monthDays.map(d => {
@@ -428,10 +485,10 @@ export function LiveScheduleCalendarPage() {
                       return (
                         <th
                           key={d}
-                          className={`px-1 py-1.5 text-center font-normal border-b border-orbit-border min-w-[72px] ${
+                          className={`px-1 py-1.5 text-center font-normal border-b border-orbit-border min-w-18 ${
                             isToday ? 'text-orbit-primary font-bold bg-orbit-primary/5' :
                             isW ? 'text-status-warning font-semibold bg-orbit-warning/5' :
-                            'text-[var(--text-primary)] dark:text-[var(--text-muted)] font-medium'
+                            'text-(--text-primary) dark:text-(--text-muted) font-medium'
                           }`}
                         >
                           <div>{day}</div>
@@ -454,7 +511,7 @@ export function LiveScheduleCalendarPage() {
                     return (
                       <tr key={r.code}>
                         <td className="sticky left-0 z-10 bg-orbit-surface px-2 py-1 border-b border-r border-orbit-border">
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[r.code] || 'bg-[var(--hover-bg3)] text-[var(--text-secondary)] border-orbit-border/60'}`}>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[r.code] || 'bg-(--hover-bg3) text-(--text-secondary) border-orbit-border/60'}`}>
                             {r.name}
                           </span>
                         </td>
@@ -464,11 +521,11 @@ export function LiveScheduleCalendarPage() {
                           return (
                             <td key={d} className={`px-1 py-1 align-top border-b border-r border-orbit-border/40 ${isToday ? 'bg-orbit-primary/5' : ''}`}>
                               {names.length === 0 ? (
-                                <span className="text-[var(--text-muted)] dark:text-[var(--text-primary)] font-bold">·</span>
+                                <span className="text-(--text-muted) dark:text-(--text-primary) font-bold">·</span>
                               ) : (
                                 <div className="space-y-0.5">
                                   {names.map((n, i) => (
-                                    <div key={i} className="text-[10px] text-[var(--text-primary)] truncate" title={n}>{n}</div>
+                                    <div key={i} className="text-[10px] text-(--text-primary) truncate" title={n}>{n}</div>
                                   ))}
                                 </div>
                               )}
@@ -487,7 +544,7 @@ export function LiveScheduleCalendarPage() {
                       const rests = restByDate.get(d) || []
                       return (
                         <td key={d} className="px-1 py-1 align-top border-b border-r border-orbit-border/40">
-                          {rests.length === 0 ? <span className="text-[var(--text-muted)] dark:text-[var(--text-primary)] font-bold">·</span> : (
+                          {rests.length === 0 ? <span className="text-(--text-muted) dark:text-(--text-primary) font-bold">·</span> : (
                             <div className="space-y-0.5">
                               {rests.map((n, i) => (
                                 <div key={i} className="text-[10px] text-status-warning dark:text-status-warning font-medium truncate" title={n}>{n}</div>
@@ -501,7 +558,7 @@ export function LiveScheduleCalendarPage() {
                 </tbody>
               </table>
             </div>
-            <p className="px-3 py-2 text-[10px] text-[var(--text-muted)] border-t border-orbit-border">
+            <p className="px-3 py-2 text-[10px] text-(--text-muted) border-t border-orbit-border">
               左右滚动查看整月；每个岗位一行，格内为该日该岗位在岗人员。最后一行是当日排休/请假人员。
             </p>
           </CardBody>
@@ -517,7 +574,7 @@ export function LiveScheduleCalendarPage() {
                   className={`px-2 py-2 text-center text-[11px] font-semibold ${
                     idx >= 5
                       ? 'text-status-warning dark:text-amber-400 bg-orbit-warning/5'
-                      : 'text-[var(--text-primary)] dark:text-[var(--text-muted)]'
+                      : 'text-(--text-primary) dark:text-(--text-muted)'
                   }`}
                 >
                   周{w} {idx >= 5 ? '(周末)' : ''}
@@ -537,7 +594,7 @@ export function LiveScheduleCalendarPage() {
                   <button
                     key={cell.date}
                     onClick={() => setSelectedDate(cell.date)}
-                    className={`min-h-[118px] border-b border-r border-orbit-border/50 p-1.5 text-left align-top transition ${
+                    className={`min-h-29.5 border-b border-r border-orbit-border/50 p-1.5 text-left align-top transition ${
                       isSelected ? 'bg-orbit-primary/10 ring-1 ring-inset ring-orbit-primary/40' :
                       isWeekend ? 'bg-orbit-surface2/30 hover:bg-orbit-surface2/60' : 'hover:bg-orbit-surface2/60'
                     } ${cell.inMonth ? '' : 'opacity-40'}`}
@@ -547,12 +604,12 @@ export function LiveScheduleCalendarPage() {
                         <span className={`text-[11px] tabular-nums ${
                           isToday ? 'text-orbit-primary font-bold' :
                           isWeekend ? 'text-status-warning font-semibold' :
-                          'text-[var(--text-primary)] font-medium'
+                          'text-(--text-primary) font-medium'
                         }`}>
                           {Number(cell.date.slice(8, 10))}
                         </span>
                         {dateTag && dateTag.type === 'promo' && (
-                          <span className="px-1 py-0.2 rounded text-[9px] bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold tracking-tight shadow-sm">
+                          <span className="px-1 py-0.2 rounded text-[9px] bg-linear-to-r from-red-500 to-rose-600 text-white font-bold tracking-tight shadow-sm">
                             {dateTag.text}
                           </span>
                         )}
@@ -567,27 +624,27 @@ export function LiveScheduleCalendarPage() {
                           </span>
                         )}
                       </div>
-                      {list.length > 0 && <span className="text-[10px] text-[var(--text-muted)] font-medium">{list.length} 场</span>}
+                      {list.length > 0 && <span className="text-[10px] text-(--text-muted) font-medium">{list.length} 场</span>}
                     </div>
                     <div className="space-y-1">
                       {list.slice(0, 2).map((s: CalendarSession) => (
                         <div key={s.id} className="rounded px-1 py-0.5 bg-orbit-surface2 border border-orbit-border">
-                          <div className="text-[10px] text-[var(--text-primary)] font-medium truncate">
-                            {s.startTime ? String(s.startTime).slice(0, 5) : '—'} {s.roomName || s.title}
+                          <div className="text-[10px] text-(--text-primary) font-medium truncate">
+                            {s.startTime ? String(s.startTime).slice(0, 5) : '—'} {s.title || s.roomName}
                           </div>
                           <div className="flex flex-wrap gap-0.5 mt-0.5">
                             {s.staff.slice(0, 3).map((st, i) => (
                               <span key={`${st.roleCode}-${st.name}-${i}`}
-                                className={`text-[9px] px-1 rounded border font-medium ${ROLE_COLOR[st.roleCode] || 'bg-orbit-surface3 text-[var(--text-primary)] border-orbit-border'}`}
+                                className={`text-[9px] px-1 rounded border font-medium max-w-full truncate ${ROLE_COLOR[st.roleCode] || 'bg-orbit-surface3 text-(--text-primary) border-orbit-border'}`}
                                 title={`${st.roleName}：${st.name}`}>
-                                {st.roleName}
+                                {st.roleName}·{st.name}
                               </span>
                             ))}
-                            {s.staff.length > 3 && <span className="text-[9px] text-[var(--text-muted)]">+{s.staff.length - 3}</span>}
+                            {s.staff.length > 3 && <span className="text-[9px] text-(--text-muted)">+{s.staff.length - 3}</span>}
                           </div>
                         </div>
                       ))}
-                      {list.length > 2 && <div className="text-[10px] text-[var(--text-muted)] pl-1">还有 {list.length - 2} 场…</div>}
+                      {list.length > 2 && <div className="text-[10px] text-(--text-muted) pl-1">还有 {list.length - 2} 场…</div>}
                       {rests.length > 0 && (
                         <div className="text-[9px] text-status-warning dark:text-status-warning pl-0.5 font-medium truncate" title={rests.map(r => `${r.staffName}(${DAY_STATUS_LABEL[r.status]})`).join('、')}>
                           休 {rests.length} 人
@@ -603,15 +660,15 @@ export function LiveScheduleCalendarPage() {
 
         <Card>
           <CardHeader>
-            <span className="text-sm font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-(--text-secondary) flex items-center gap-1.5">
               <Users className="w-4 h-4" /> {selectedDate || '选择日期'}
             </span>
             {selectedSessions.length > 0 && <Badge variant="neutral">{selectedSessions.length} 场</Badge>}
           </CardHeader>
           <CardBody className="max-h-[72vh] overflow-y-auto space-y-2">
-            {!selectedDate && <p className="text-xs text-[var(--text-muted)] py-8 text-center">点击日历中的某一天查看岗位编排</p>}
+            {!selectedDate && <p className="text-xs text-(--text-muted) py-8 text-center">点击日历中的某一天查看岗位编排</p>}
             {selectedDate && selectedSessions.length === 0 && selectedRests.length === 0 && (
-              <p className="text-xs text-[var(--text-muted)] py-8 text-center">当天没有排班</p>
+              <p className="text-xs text-(--text-muted) py-8 text-center">当天没有排班</p>
             )}
 
             {selectedRests.length > 0 && (
@@ -630,20 +687,53 @@ export function LiveScheduleCalendarPage() {
             {selectedSessions.map(s => (
               <div key={s.id} className="rounded-lg border border-orbit-border/60 p-2.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[var(--text-primary)] truncate">{s.roomName || s.title}</span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-(--text-primary) truncate">{s.title || s.roomName}</div>
+                    {s.roomName && s.title && s.title !== s.roomName && (
+                      <div className="text-[10px] text-(--text-muted) truncate">{s.roomName}</div>
+                    )}
+                  </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <span className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${
                       s.status === 'completed' ? 'border-orbit-success/30 text-status-success dark:text-status-success'
                       : s.status === 'live' ? 'border-orbit-danger/30 text-status-danger dark:text-status-danger'
-                      : 'border-orbit-border text-[var(--text-primary)] dark:text-[var(--text-muted)]'}`}>
+                      : 'border-orbit-border text-(--text-primary) dark:text-(--text-muted)'}`}>
                       {STATUS_LABEL[s.status] || s.status}
                     </span>
-                    <button onClick={() => openEdit(s)} className="p-1 rounded text-[var(--text-muted)] hover:text-orbit-primary hover:bg-[var(--hover-bg)]" title="编辑岗位">
+                    <button onClick={() => openEdit(s)} className="p-1 rounded text-(--text-muted) hover:text-orbit-primary hover:bg-(--hover-bg)" title="编辑岗位">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
+                    {confirmDeleteCardId === s.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={deleting}
+                          onClick={() => void handleDeleteSession(s)}
+                          className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orbit-danger text-white hover:opacity-90 disabled:opacity-50"
+                        >
+                          {deleting ? '删除中' : '确认'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteCardId(null)}
+                          className="px-1.5 py-0.5 rounded text-[10px] border border-orbit-border text-(--text-muted) hover:text-(--text-primary)"
+                        >
+                          取消
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteCardId(s.id)}
+                        className="p-1 rounded text-(--text-muted) hover:text-status-danger hover:bg-orbit-danger/10"
+                        title={s.status === 'scheduled' ? '删除排班' : '取消场次'}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
-                <div className="text-[11px] text-[var(--text-muted)]">
+                <div className="text-[11px] text-(--text-muted)">
                   {s.startTime ? String(s.startTime).slice(0, 5) : '—'} – {s.endTime ? String(s.endTime).slice(0, 5) : '—'}
                   {s.durationMin ? ` · ${s.durationMin} 分钟` : ''}
                 </div>
@@ -651,7 +741,7 @@ export function LiveScheduleCalendarPage() {
                   {s.staff.length === 0 && <span className="text-[11px] text-status-warning">未编排岗位</span>}
                   {s.staff.map((st, i) => (
                     <span key={`${st.roleCode}-${st.name}-${i}`}
-                      className={`text-[10px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[st.roleCode] || 'bg-[var(--hover-bg3)] text-[var(--text-secondary)] border-orbit-border/60'}`}>
+                      className={`text-[10px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[st.roleCode] || 'bg-(--hover-bg3) text-(--text-secondary) border-orbit-border/60'}`}>
                       {st.roleName}：{st.name}
                     </span>
                   ))}
@@ -669,12 +759,12 @@ export function LiveScheduleCalendarPage() {
           <div className="bg-orbit-surface border border-orbit-border rounded-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b border-orbit-border">
               <div>
-                <div className="text-sm font-semibold text-[var(--text-primary)]">编辑岗位编排</div>
-                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                <div className="text-sm font-semibold text-(--text-primary)">编辑岗位编排</div>
+                <div className="text-[11px] text-(--text-muted) mt-0.5">
                   {editing.date} · {editing.roomName || editing.title}
                 </div>
               </div>
-              <button onClick={() => setEditing(null)} className="p-1.5 rounded hover:bg-[var(--hover-bg)] text-[var(--text-muted)]"><X className="w-4 h-4" /></button>
+              <button onClick={() => setEditing(null)} className="p-1.5 rounded hover:bg-(--hover-bg) text-(--text-muted)"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-4 space-y-3">
               {modalErr && (
@@ -685,7 +775,7 @@ export function LiveScheduleCalendarPage() {
               {roles.map(r => (
                 <div key={r.code} className="rounded-lg border border-orbit-border/60 p-2.5">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className={`text-[11px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[r.code] || 'bg-[var(--hover-bg3)] text-[var(--text-secondary)] border-orbit-border/60'}`}>
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded border ${ROLE_COLOR[r.code] || 'bg-(--hover-bg3) text-(--text-secondary) border-orbit-border/60'}`}>
                       {r.name}
                     </span>
                     <button onClick={() => addStaff(r.code)} className="text-[11px] text-orbit-primary hover:underline flex items-center gap-0.5">
@@ -694,7 +784,7 @@ export function LiveScheduleCalendarPage() {
                   </div>
                   <div className="space-y-1">
                     {(draft[r.code] || []).length === 0 && (
-                      <span className="text-[11px] text-[var(--text-primary)]">未指定</span>
+                      <span className="text-[11px] text-(--text-primary)">未指定</span>
                     )}
                     {(draft[r.code] || []).map((name, idx) => (
                       <div key={idx} className="flex items-center gap-1">
@@ -702,7 +792,7 @@ export function LiveScheduleCalendarPage() {
                           value={name}
                           onChange={e => setStaffAt(r.code, idx, e.target.value)}
                           placeholder={`${r.name}姓名`}
-                          className="flex-1 text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1 text-[var(--text-secondary)]"
+                          className="flex-1 text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1 text-(--text-secondary)"
                         />
                         <button onClick={() => removeStaff(r.code, idx)} className="p-1 rounded text-status-danger hover:bg-orbit-danger/10">
                           <Trash2 className="w-3.5 h-3.5" />
@@ -713,11 +803,42 @@ export function LiveScheduleCalendarPage() {
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-orbit-border">
-              <Button variant="secondary" onClick={() => setEditing(null)}>取消</Button>
-              <Button onClick={handleSaveStaff} disabled={saving}>
-                <Save className="w-4 h-4" /> {saving ? '保存中…' : '保存'}
-              </Button>
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-orbit-border">
+              <div>
+                {confirmDeleteInModal ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-status-danger font-medium">
+                      {editing.status === 'scheduled' ? '确认删除该排班？' : '确认取消该场次？'}
+                    </span>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => void handleDeleteSession(editing)}
+                      disabled={deleting || saving}
+                    >
+                      {deleting ? '删除中…' : '确认删除'}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteInModal(false)} disabled={deleting}>
+                      算了
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    className="text-status-danger hover:bg-orbit-danger/10"
+                    onClick={() => setConfirmDeleteInModal(true)}
+                    disabled={saving || deleting}
+                  >
+                    <Trash2 className="w-4 h-4" /> {editing.status === 'scheduled' ? '删除排班' : '取消场次'}
+                  </Button>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" onClick={() => setEditing(null)}>取消</Button>
+                <Button onClick={handleSaveStaff} disabled={saving || deleting}>
+                  <Save className="w-4 h-4" /> {saving ? '保存中…' : '保存'}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -728,8 +849,8 @@ export function LiveScheduleCalendarPage() {
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setRestOpen(false)}>
           <div className="bg-orbit-surface border border-orbit-border rounded-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b border-orbit-border">
-              <div className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5"><Coffee className="w-4 h-4" /> 标记排休 / 请假</div>
-              <button onClick={() => setRestOpen(false)} className="p-1.5 rounded hover:bg-[var(--hover-bg)] text-[var(--text-muted)]"><X className="w-4 h-4" /></button>
+              <div className="text-sm font-semibold text-(--text-primary) flex items-center gap-1.5"><Coffee className="w-4 h-4" /> 标记排休 / 请假</div>
+              <button onClick={() => setRestOpen(false)} className="p-1.5 rounded hover:bg-(--hover-bg) text-(--text-muted)"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-4 space-y-3">
               {modalErr && (
@@ -738,26 +859,26 @@ export function LiveScheduleCalendarPage() {
                 </div>
               )}
               <div>
-                <label className="text-[11px] text-[var(--text-muted)] block mb-1">人员姓名</label>
+                <label className="text-[11px] text-(--text-muted) block mb-1">人员姓名</label>
                 <input value={restStaff} onChange={e => setRestStaff(e.target.value)}
                   placeholder="如：沈知微"
-                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-[var(--text-secondary)]" />
+                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-(--text-secondary)" />
               </div>
               <div>
-                <label className="text-[11px] text-[var(--text-muted)] block mb-1">日期</label>
+                <label className="text-[11px] text-(--text-muted) block mb-1">日期</label>
                 <input type="date" value={restDate} onChange={e => setRestDate(e.target.value)}
-                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-[var(--text-secondary)]" />
+                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-(--text-secondary)" />
               </div>
               <div>
-                <label className="text-[11px] text-[var(--text-muted)] block mb-1">状态</label>
+                <label className="text-[11px] text-(--text-muted) block mb-1">状态</label>
                 <select value={restStatus} onChange={e => setRestStatus(e.target.value)}
-                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-[var(--text-secondary)]">
+                  className="w-full text-xs bg-orbit-bg border border-orbit-border rounded px-2 py-1.5 text-(--text-secondary)">
                   <option value="rest">排休</option>
                   <option value="leave">请假</option>
                   <option value="sick">病假</option>
                 </select>
               </div>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-[11px] text-(--text-muted)">
                 休息不关联场次；标记后该人在此日不计入缺勤统计。
               </p>
             </div>

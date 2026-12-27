@@ -21,7 +21,7 @@ export interface DecisionMatrixProps {
 }
 
 const RISK_STYLE: Record<string, string> = {
-  R0: 'text-[var(--text-muted)] border-[var(--border)]',
+  R0: 'text-(--text-muted) border-orbit-border',
   R1: 'text-status-success border-orbit-success/30 bg-orbit-success/10',
   R2: 'text-status-warning border-orbit-warning/30 bg-orbit-warning/10',
   R3: 'text-status-danger border-orbit-danger/30 bg-orbit-danger/10',
@@ -56,9 +56,9 @@ export function DecisionMatrix({
       className={className}
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse text-[12px]">
+        <table className="w-full min-w-215 border-collapse text-xs">
           <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wider text-[var(--text-subtle)]">
+            <tr className="text-left text-[11px] uppercase tracking-wider text-(--text-subtle)">
               <th className="px-3 py-2 font-semibold">方案</th>
               <th className="px-3 py-2 font-semibold">GMV 增量</th>
               <th className="px-3 py-2 font-semibold">净利增量</th>
@@ -78,21 +78,21 @@ export function DecisionMatrix({
                   key={row.optionKey}
                   onClick={() => onSelect?.(row.optionKey)}
                   className={cn(
-                    'border-t border-[var(--border)] transition-colors',
+                    'border-t border-orbit-border transition-colors',
                     onSelect && 'cursor-pointer hover:bg-orbit-surface2/60',
                     isSelected && 'bg-orbit-success/10',
                   )}
                 >
-                  <td className="max-w-[240px] px-3 py-2.5">
+                  <td className="max-w-60 px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[var(--text-primary)]">{row.label}</span>
+                      <span className="font-semibold text-(--text-primary)">{row.label}</span>
                       {isRecommended && (
                         <span className="rounded bg-orbit-accent/40 px-1.5 py-0.5 text-[10px] font-bold text-orbit-ink dark:bg-orbit-accent/20 dark:text-orbit-accent">
                           推荐
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-[10.5px] text-[var(--text-subtle)]">{row.optionKey}</span>
+                    <span className="font-mono text-[10.5px] text-(--text-subtle)">{row.optionKey}</span>
                   </td>
                   <td className="px-3 py-2.5 font-mono">{fmt(row.expectedGmvDelta, ' 元')}</td>
                   <td className="px-3 py-2.5 font-mono">{fmt(row.expectedNetProfitDelta, ' 元')}</td>
@@ -104,10 +104,10 @@ export function DecisionMatrix({
                       {row.riskLevel}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-[11px] text-[var(--text-muted)]">{row.reversibility}</td>
+                  <td className="px-3 py-2.5 text-[11px] text-(--text-muted)">{row.reversibility}</td>
                   <td className="px-3 py-2.5">
                     {row.score == null ? (
-                      <span className="text-[11px] text-[var(--text-subtle)]">不可评估</span>
+                      <span className="text-[11px] text-(--text-subtle)">不可评估</span>
                     ) : (
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-orbit-surface2">
@@ -132,7 +132,7 @@ export function DecisionMatrix({
                           'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors',
                           isSelected
                             ? 'border-orbit-success/50 bg-orbit-success/20 text-status-ai'
-                            : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2',
+                            : 'border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2',
                         )}
                       >
                         {isSelected && <Check className="h-3 w-3" />}

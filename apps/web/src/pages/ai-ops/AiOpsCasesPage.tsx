@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import {
   GitBranch,
   CheckCircle2,
@@ -64,7 +65,7 @@ const STATUS_LABEL: Record<DecisionCaseStatus, string> = {
 }
 
 const STATUS_STYLE: Record<DecisionCaseStatus, string> = {
-  DRAFT: 'text-[var(--text-muted)] border-[var(--border)] bg-orbit-surface2',
+  DRAFT: 'text-(--text-muted) border-orbit-border bg-orbit-surface2',
   INVESTIGATING: 'text-status-ai border-orbit-success/30 bg-orbit-success/10',
   OPTION_SELECTION: 'text-status-warning border-orbit-warning/30 bg-orbit-warning/10',
   PROPOSED: 'text-status-ai border-orbit-success/30 bg-orbit-success/10',
@@ -74,11 +75,11 @@ const STATUS_STYLE: Record<DecisionCaseStatus, string> = {
   AWAITING_REVIEW: 'text-status-warning border-orbit-warning/30 bg-orbit-warning/10',
   REVIEWED: 'text-status-success border-orbit-success/30 bg-orbit-success/10',
   LEARNED: 'text-status-ai border-orbit-success/40 bg-orbit-success/20',
-  ARCHIVED: 'text-[var(--text-muted)] border-[var(--border)] bg-orbit-surface2',
+  ARCHIVED: 'text-(--text-muted) border-orbit-border bg-orbit-surface2',
   DATA_INSUFFICIENT: 'text-status-danger border-orbit-danger/30 bg-orbit-danger/10',
   BLOCKED: 'text-status-danger border-orbit-danger/30 bg-orbit-danger/10',
   REJECTED: 'text-status-danger border-orbit-danger/30 bg-orbit-danger/10',
-  CANCELLED: 'text-[var(--text-muted)] border-[var(--border)] bg-orbit-surface2',
+  CANCELLED: 'text-(--text-muted) border-orbit-border bg-orbit-surface2',
 }
 
 const GATE_LABEL: Record<string, string> = {
@@ -168,12 +169,12 @@ function renderFactsSection(title: string, value: unknown, tag: string) {
   const list = Array.isArray(value) ? value : [value]
   if (list.length === 0) return null
   return (
-    <div className="rounded-lg border border-[var(--border)] p-3 space-y-1.5">
+    <div className="rounded-lg border border-orbit-border p-3 space-y-1.5">
       <p className="text-xs font-bold">{title}</p>
       {list.map((entry, i) => {
         const text = memoText(entry)
         return (
-          <p key={i} className="text-[11.5px] text-[var(--text-muted)] leading-relaxed">
+          <p key={i} className="text-[11.5px] text-(--text-muted) leading-relaxed">
             {text.trim().startsWith(tag) ? text : `${tag} ${text}`}
           </p>
         )
@@ -302,7 +303,7 @@ export function AiOpsCasesPage() {
     const disabled = busyId === item.id
     const gateBlocked = item.dataGateStatus !== 'PASS'
     const btn = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
-    const secondary = 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2'
+    const secondary = 'border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2'
 
     const gateHint = gateBlocked
       ? `数据门禁为「${GATE_LABEL[item.dataGateStatus] || item.dataGateStatus}」，不可提案 / 提交 / 审批`
@@ -450,8 +451,8 @@ export function AiOpsCasesPage() {
   })
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-border">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orbit-success/20 text-status-ai border border-orbit-success/30">
@@ -462,7 +463,7 @@ export function AiOpsCasesPage() {
             <GitBranch className="w-5 h-5 text-status-ai" />
             调查与决策
           </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <p className="text-sm text-(--text-muted) mt-0.5">
             每个决策案至少两个方案并包含「不做」；数据门禁非 PASS 时不可提案、提交或审批（异常态：数据不足 / 阻断 / 驳回 / 取消）。
           </p>
         </div>
@@ -476,16 +477,16 @@ export function AiOpsCasesPage() {
               onClick={() => { setStatus(f.key); setReviewWindow(null) }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 status === f.key && reviewWindow === null
-                  ? 'bg-orbit-ink text-orbit-snow border-orbit-ink'
-                  : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-orbit-surface2'
+                  ? 'bg-orbit-ink text-orbit-snow border-orbit-ink dark:bg-orbit-snow dark:text-orbit-ink dark:border-orbit-snow'
+                  : 'border-orbit-border text-(--text-secondary) hover:bg-orbit-surface2'
               }`}
             >
               {f.label}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-1 text-xs border border-[var(--border)] rounded-lg p-1 bg-orbit-surface2/30">
-          <span className="text-[11px] text-[var(--text-muted)] px-1.5 flex items-center gap-1 font-semibold">
+        <div className="flex items-center gap-1 text-xs border border-orbit-border rounded-lg p-1 bg-orbit-surface2/30">
+          <span className="text-[11px] text-(--text-muted) px-1.5 flex items-center gap-1 font-semibold">
             <Calendar className="w-3.5 h-3.5 text-status-ai" />
             复核调度:
           </span>
@@ -497,7 +498,7 @@ export function AiOpsCasesPage() {
               className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                 reviewWindow === days
                   ? 'bg-orbit-primary text-white'
-                  : 'text-[var(--text-secondary)] hover:bg-orbit-surface2'
+                  : 'text-(--text-secondary) hover:bg-orbit-surface2'
               }`}
             >
               T+{days}天
@@ -506,12 +507,42 @@ export function AiOpsCasesPage() {
         </div>
       </div>
 
+      {cases.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ShareChart
+            title="决策案状态分布"
+            variant="stacked"
+            unit="条"
+            data={(Object.keys(STATUS_LABEL) as Array<keyof typeof STATUS_LABEL>).map((key) => ({
+              name: STATUS_LABEL[key],
+              value: cases.filter((c) => c.status === key).length,
+            }))}
+            caliber={[{ label: '口径', value: '按决策案当前状态统计' }]}
+          />
+          <ComparisonBars
+            title="各领域决策案数量"
+            subtitle="按业务领域汇总"
+            data={Object.entries(
+              cases.reduce<Record<string, number>>((acc, c) => {
+                const key = c.domain || '未分类'
+                acc[key] = (acc[key] || 0) + 1
+                return acc
+              }, {}),
+            ).map(([name, value]) => ({ name, value }))}
+            categoryKey="name"
+            series={[{ key: 'value', label: '决策案数' }]}
+            height={220}
+            caliber={[{ label: '口径', value: '按决策案业务领域统计' }]}
+          />
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center p-12 text-status-ai">
           <div className="w-8 h-8 border-2 border-orbit-success border-t-transparent rounded-full animate-spin" />
         </div>
       ) : displayCases.length === 0 ? (
-        <div className="p-10 rounded-2xl border border-[var(--border)] bg-orbit-surface text-center text-sm text-[var(--text-muted)]">
+        <div className="p-10 rounded-2xl border border-orbit-border bg-orbit-surface text-center text-sm text-(--text-muted)">
           暂无决策案。在复盘页点击「行动项生成决策案」即可产生。
         </div>
       ) : (
@@ -523,11 +554,11 @@ export function AiOpsCasesPage() {
             const memoIssues = getMemoTagIssues(impact)
             const schedule = scheduleMap[item.id]
             return (
-              <div key={item.id} className="rounded-2xl border border-[var(--border)] bg-orbit-surface p-5 space-y-3">
+              <div key={item.id} className="rounded-2xl border border-orbit-border bg-orbit-surface p-5 space-y-3">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orbit-surface2 border border-orbit-border text-[var(--text-muted)]">{item.caseNo}</span>
+                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-orbit-surface2 border border-orbit-border text-(--text-muted)">{item.caseNo}</span>
                       <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${STATUS_STYLE[item.status] || STATUS_STYLE.DRAFT}`}>
                         {STATUS_LABEL[item.status] || item.status}
                       </span>
@@ -545,7 +576,7 @@ export function AiOpsCasesPage() {
                       </span>
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
-                          ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.style || 'border-[var(--border)]'
+                          ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.style || 'border-orbit-border'
                         }`}
                       >
                         归因 {item.attributionGradeLabel || ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.label || item.attributionGrade}
@@ -562,17 +593,17 @@ export function AiOpsCasesPage() {
                           {reminderMap[item.id].reminder.message}
                         </span>
                       )}
-                      <span className="text-[11px] text-[var(--text-muted)]">{item.domain}</span>
+                      <span className="text-[11px] text-(--text-muted)">{item.domain}</span>
                     </div>
                     <h3 className="text-[15px] font-bold truncate">{item.title}</h3>
-                    <p className="text-xs text-[var(--text-muted)] line-clamp-2">{item.problemStatement}</p>
+                    <p className="text-xs text-(--text-muted) line-clamp-2">{item.problemStatement}</p>
                   </div>
-                  <div className="flex-shrink-0">{renderActions(item)}</div>
+                  <div className="shrink-0">{renderActions(item)}</div>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs rounded-lg border border-[var(--border)] bg-orbit-surface2 p-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs rounded-lg border border-orbit-border bg-orbit-surface2 p-3">
                   <div>
-                    <span className="block text-[10.5px] text-[var(--text-subtle)]">预期影响</span>
+                    <span className="block text-[10.5px] text-(--text-subtle)">预期影响</span>
                     <span className="font-mono">
                       {impact.metricCode
                         ? `${impact.metricCode}: ${impact.from} → ${impact.to}${impact.unit || ''}`
@@ -580,15 +611,15 @@ export function AiOpsCasesPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[10.5px] text-[var(--text-subtle)]">责任岗</span>
+                    <span className="block text-[10.5px] text-(--text-subtle)">责任岗</span>
                     <span>{item.ownerName || '未指定'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10.5px] text-[var(--text-subtle)]">度量日</span>
+                    <span className="block text-[10.5px] text-(--text-subtle)">度量日</span>
                     <span className="font-mono">{item.measureAfter}</span>
                   </div>
                   <div>
-                    <span className="block text-[10.5px] text-[var(--text-subtle)]">度量结果</span>
+                    <span className="block text-[10.5px] text-(--text-subtle)">度量结果</span>
                     <span className="font-mono">
                       {item.outcome?.actual != null ? `${item.outcome.actual}（${item.outcome.samples} 场）` : item.outcomeStatus}
                     </span>
@@ -604,27 +635,27 @@ export function AiOpsCasesPage() {
 
                 {isOpen && (
                   <div className="space-y-3">
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs rounded-lg border border-[var(--border)] p-3">
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs rounded-lg border border-orbit-border p-3">
                       <div>
-                        <span className="block text-[10.5px] text-[var(--text-subtle)]">场景</span>
+                        <span className="block text-[10.5px] text-(--text-subtle)">场景</span>
                         <span className="font-mono">{item.sceneKey}</span>
                       </div>
                       <div>
-                        <span className="block text-[10.5px] text-[var(--text-subtle)]">归因等级</span>
-                        <span className={`inline-block font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded border mt-0.5 ${ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.style || 'border-[var(--border)]'}`}>
+                        <span className="block text-[10.5px] text-(--text-subtle)">归因等级</span>
+                        <span className={`inline-block font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded border mt-0.5 ${ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.style || 'border-orbit-border'}`}>
                           {item.attributionGradeLabel || ATTRIBUTION_GRADE_MAP[item.attributionGrade]?.label || item.attributionGrade}
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10.5px] text-[var(--text-subtle)]">金额状态</span>
+                        <span className="block text-[10.5px] text-(--text-subtle)">金额状态</span>
                         <span className="font-mono">{item.amountState}</span>
                       </div>
                       <div>
-                        <span className="block text-[10.5px] text-[var(--text-subtle)]">指标合同</span>
+                        <span className="block text-[10.5px] text-(--text-subtle)">指标合同</span>
                         <span className="font-mono">{item.metricContractVersion}</span>
                       </div>
                       <div>
-                        <span className="block text-[10.5px] text-[var(--text-subtle)]">Memo 版本</span>
+                        <span className="block text-[10.5px] text-(--text-subtle)">Memo 版本</span>
                         <span className="font-mono">v{item.memoVersion}</span>
                       </div>
                     </div>
@@ -635,11 +666,11 @@ export function AiOpsCasesPage() {
                           <ClipboardCheck className="w-4 h-4" />
                           已沉淀为决策记忆 (Learned)
                         </div>
-                        <p className="text-[var(--text-secondary)]">{item.learningSummary || '复盘结论已固化，纳入系统决策记忆。'}</p>
+                        <p className="text-(--text-secondary)">{item.learningSummary || '复盘结论已固化，纳入系统决策记忆。'}</p>
                       </div>
                     )}
 
-                    <div className="rounded-lg border border-[var(--border)] p-3 space-y-2 bg-orbit-surface2/60">
+                    <div className="rounded-lg border border-orbit-border p-3 space-y-2 bg-orbit-surface2/60">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold flex items-center gap-1.5">
                           <ShieldAlert className="w-4 h-4 text-status-ai" />
@@ -657,13 +688,13 @@ export function AiOpsCasesPage() {
                       {gatesMap[item.id] ? (
                         <div className="space-y-1.5 pt-1">
                           {gatesMap[item.id].map((g, idx) => (
-                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] p-2 rounded bg-orbit-surface2 border border-[var(--border)]">
+                            <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] p-2 rounded bg-orbit-surface2 border border-orbit-border">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${g.gateTier === 'GATE_1_HARD' ? 'bg-orbit-danger/20 text-status-danger border border-orbit-danger/30' : 'bg-orbit-warning/20 text-status-warning border border-orbit-warning/30'}`}>
                                   {g.gateTier === 'GATE_1_HARD' ? 'Gate 1 硬性' : 'Gate 2 可信度'}
                                 </span>
-                                <span className="font-mono text-[var(--text-primary)] font-semibold">{g.checkItem}</span>
-                                <span className="text-[var(--text-muted)] text-[10.5px]">{g.message}</span>
+                                <span className="font-mono text-(--text-primary) font-semibold">{g.checkItem}</span>
+                                <span className="text-(--text-muted) text-[10.5px]">{g.message}</span>
                               </div>
                               <span className={`font-bold px-2 py-0.5 rounded text-[10px] self-start sm:self-auto ${g.status === 'PASS' ? 'text-status-success bg-orbit-success/15' : 'text-status-danger bg-orbit-danger/15'}`}>
                                 {g.status}
@@ -672,25 +703,25 @@ export function AiOpsCasesPage() {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[11px] text-[var(--text-muted)]">点击右上角“执行门禁诊断”即可对广告消耗、订单归因、商品成本等硬性门禁进行秒级核查。</p>
+                        <p className="text-[11px] text-(--text-muted)">点击右上角“执行门禁诊断”即可对广告消耗、订单归因、商品成本等硬性门禁进行秒级核查。</p>
                       )}
                     </div>
 
                     {/* ── 结构化决策备忘录 (Decision Memo 八段结构) ── */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                        <h4 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                      <div className="flex items-center justify-between border-b border-orbit-border pb-2">
+                        <h4 className="text-xs font-bold text-(--text-primary) flex items-center gap-1.5">
                           <FileText className="w-4 h-4 text-status-ai" />
                           结构化决策备忘录 (Decision Memo 八段全量结构)
                         </h4>
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-[var(--text-subtle)]">
+                          <span className="text-[11px] font-mono text-(--text-subtle)">
                             Memo v{item.memoVersion} · {item.metricContractVersion}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleExportMemo(item.id, item.caseNo)}
-                            className="inline-flex items-center gap-1 rounded bg-orbit-surface2 hover:bg-orbit-surface3 border border-[var(--border)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors"
+                            className="inline-flex items-center gap-1 rounded bg-orbit-surface2 hover:bg-orbit-surface3 border border-orbit-border px-2 py-0.5 text-[11px] font-medium text-(--text-secondary) transition-colors"
                           >
                             <Download className="w-3 h-3 text-status-ai" />
                             <span>导出 Memo</span>
@@ -711,11 +742,11 @@ export function AiOpsCasesPage() {
                       </div>
 
                       {/* 1. 核心问题 */}
-                      <div className="rounded-lg border border-[var(--border)] p-3 bg-orbit-surface2/40">
+                      <div className="rounded-lg border border-orbit-border p-3 bg-orbit-surface2/40">
                         <span className="text-[10px] font-bold text-status-ai uppercase tracking-wider block mb-1">
                           【1. 核心问题 / Core Question】
                         </span>
-                        <p className="text-xs text-[var(--text-primary)] font-medium leading-relaxed">
+                        <p className="text-xs text-(--text-primary) font-medium leading-relaxed">
                           {impact.core_question || item.problemStatement}
                         </p>
                       </div>
@@ -728,7 +759,7 @@ export function AiOpsCasesPage() {
                       </div>
 
                       {/* 5. 方案对比 */}
-                      <div className="rounded-lg border border-[var(--border)] p-3 space-y-2">
+                      <div className="rounded-lg border border-orbit-border p-3 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-bold text-status-ai uppercase tracking-wider">
                             【5. 决策方案对比 / Options】（共 {item.options.length} 个方案）
@@ -746,26 +777,26 @@ export function AiOpsCasesPage() {
                               className={`rounded-md p-2.5 text-xs border ${
                                 item.chosenOption === o.key
                                   ? 'border-orbit-success/40 bg-orbit-success/10'
-                                  : 'border-[var(--border)]'
+                                  : 'border-orbit-border'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-[var(--text-primary)]">{o.label}</span>
+                                <span className="font-semibold text-(--text-primary)">{o.label}</span>
                                 {item.chosenOption === o.key ? (
                                   <span className="text-[10px] text-status-ai font-bold px-1.5 py-0.5 rounded bg-orbit-success/20">
                                     已选执行方案
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] text-[var(--text-muted)] font-mono">{o.key}</span>
+                                  <span className="text-[10px] text-(--text-muted) font-mono">{o.key}</span>
                                 )}
                               </div>
                               {o.pros && (
-                                <p className="text-[var(--text-muted)] mt-1 text-[11.5px]">
+                                <p className="text-(--text-muted) mt-1 text-[11.5px]">
                                   <span className="text-emerald-400 font-medium">优点：</span>{o.pros}
                                 </p>
                               )}
                               {o.cons && (
-                                <p className="text-[var(--text-muted)] text-[11.5px]">
+                                <p className="text-(--text-muted) text-[11.5px]">
                                   <span className="text-rose-400 font-medium">代价/风险：</span>{o.cons}
                                 </p>
                               )}
@@ -775,21 +806,21 @@ export function AiOpsCasesPage() {
                       </div>
 
                       {/* 6. 证据链条 */}
-                      <div className="rounded-lg border border-[var(--border)] p-3 space-y-2">
+                      <div className="rounded-lg border border-orbit-border p-3 space-y-2">
                         <span className="text-[10px] font-bold text-status-ai uppercase tracking-wider block">
                           【6. 证据快照与指标合同 / Evidence Items】
                         </span>
                         {item.evidence.length === 0 ? (
-                          <p className="text-xs text-[var(--text-muted)]">无独立指标快照引用，数据由底层事实表直接汇总</p>
+                          <p className="text-xs text-(--text-muted)">无独立指标快照引用，数据由底层事实表直接汇总</p>
                         ) : (
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                             {item.evidence.map((e: any, i: number) => (
                               <div
                                 key={i}
-                                className="text-[11px] p-2 rounded bg-orbit-surface2 border border-[var(--border)] font-mono flex items-center justify-between"
+                                className="text-[11px] p-2 rounded bg-orbit-surface2 border border-orbit-border font-mono flex items-center justify-between"
                               >
-                                <span className="text-[var(--text-muted)] truncate">{e.metric}</span>
-                                <span className="font-bold text-[var(--text-primary)]">{String(e.value ?? '')}</span>
+                                <span className="text-(--text-muted) truncate">{e.metric}</span>
+                                <span className="font-bold text-(--text-primary)">{String(e.value ?? '')}</span>
                               </div>
                             ))}
                           </div>
@@ -797,21 +828,21 @@ export function AiOpsCasesPage() {
                       </div>
 
                       {/* 7. 执行与责任人 */}
-                      <div className="rounded-lg border border-[var(--border)] p-3 bg-orbit-surface2/30">
+                      <div className="rounded-lg border border-orbit-border p-3 bg-orbit-surface2/30">
                         <span className="text-[10px] font-bold text-status-ai uppercase tracking-wider block mb-1">
                           【7. 执行与责任人 / Execution & Owners】
                         </span>
                         <div className="flex flex-wrap items-center gap-4 text-xs">
                           <div>
-                            <span className="text-[var(--text-muted)]">核心责任人：</span>
-                            <span className="font-semibold text-[var(--text-primary)]">{item.ownerName || '运营操盘负责人'}</span>
+                            <span className="text-(--text-muted)">核心责任人：</span>
+                            <span className="font-semibold text-(--text-primary)">{item.ownerName || '运营操盘负责人'}</span>
                           </div>
                           <div>
-                            <span className="text-[var(--text-muted)]">度量验证周期：</span>
+                            <span className="text-(--text-muted)">度量验证周期：</span>
                             <span className="font-mono text-status-ai">{item.measureAfter || 'T+7 天复核'}</span>
                           </div>
                           <div>
-                            <span className="text-[var(--text-muted)]">协同团队：</span>
+                            <span className="text-(--text-muted)">协同团队：</span>
                             <span>
                               {Array.isArray(impact.execution_owners)
                                 ? impact.execution_owners.join(', ')
@@ -822,11 +853,11 @@ export function AiOpsCasesPage() {
                       </div>
 
                       {/* 8. 复核与学习 */}
-                      <div className="rounded-lg border border-[var(--border)] p-3 bg-orbit-surface2/30">
+                      <div className="rounded-lg border border-orbit-border p-3 bg-orbit-surface2/30">
                         <span className="text-[10px] font-bold text-status-ai uppercase tracking-wider block mb-1">
                           【8. 复核与学习 / Review & Learning】
                         </span>
-                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        <p className="text-xs text-(--text-secondary) leading-relaxed">
                           {item.learningSummary ||
                             impact.review_learning ||
                             (item.status === 'LEARNED'
@@ -838,11 +869,11 @@ export function AiOpsCasesPage() {
 
                     {/* ── D7/D14/D30 复核排期（Migration 251） ── */}
                     {schedule && schedule.checkpoints.length > 0 && (
-                      <div className="rounded-lg border border-[var(--border)] p-3 space-y-2">
+                      <div className="rounded-lg border border-orbit-border p-3 space-y-2">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-bold text-[var(--text-primary)]">复核排期（D7 / D14 / D30）</p>
+                          <p className="text-xs font-bold text-(--text-primary)">复核排期（D7 / D14 / D30）</p>
                           {!schedule.started && (
-                            <span className="text-[10.5px] text-[var(--text-subtle)]">执行后开始计时</span>
+                            <span className="text-[10.5px] text-(--text-subtle)">执行后开始计时</span>
                           )}
                         </div>
                         <div className="grid grid-cols-3 gap-2">
@@ -854,7 +885,7 @@ export function AiOpsCasesPage() {
                                   ? 'border-orbit-danger/30 bg-orbit-danger/10'
                                   : cp.status === 'DONE'
                                     ? 'border-orbit-success/30 bg-orbit-success/10'
-                                    : 'border-[var(--border)] bg-orbit-surface2'
+                                    : 'border-orbit-border bg-orbit-surface2'
                               }`}
                             >
                               <div className="flex items-center justify-between font-bold">
@@ -865,14 +896,14 @@ export function AiOpsCasesPage() {
                                       ? 'text-status-danger'
                                       : cp.status === 'DONE'
                                         ? 'text-status-ai'
-                                        : 'text-[var(--text-muted)]'
+                                        : 'text-(--text-muted)'
                                   }
                                 >
                                   {REVIEW_STATUS_LABEL[cp.status]}
                                 </span>
                               </div>
-                              <p className="font-mono text-[var(--text-muted)]">{cp.dueDate}</p>
-                              <p className="text-[10.5px] text-[var(--text-subtle)]">
+                              <p className="font-mono text-(--text-muted)">{cp.dueDate}</p>
+                              <p className="text-[10.5px] text-(--text-subtle)">
                                 {cp.status === 'DONE'
                                   ? '已录入复核'
                                   : cp.daysUntil < 0
@@ -890,29 +921,29 @@ export function AiOpsCasesPage() {
                       (snapshotsMap[item.id] && snapshotsMap[item.id].length > 0)) && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                         {reviewsMap[item.id]?.length > 0 && (
-                          <div className="rounded-lg border border-[var(--border)] p-3 space-y-2">
-                            <p className="text-xs font-bold text-[var(--text-primary)]">
+                          <div className="rounded-lg border border-orbit-border p-3 space-y-2">
+                            <p className="text-xs font-bold text-(--text-primary)">
                               决策复核历史 ({reviewsMap[item.id].length})
                             </p>
                             {reviewsMap[item.id].map((rev) => (
                               <div
                                 key={rev.id}
-                                className="text-[11px] p-2 rounded bg-orbit-surface2 border border-[var(--border)] space-y-1"
+                                className="text-[11px] p-2 rounded bg-orbit-surface2 border border-orbit-border space-y-1"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="font-mono text-[var(--text-subtle)]">
+                                  <span className="font-mono text-(--text-subtle)">
                                     {new Date(rev.reviewDate || rev.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}
                                   </span>
                                   <span className="font-bold text-status-ai">{rev.status}</span>
                                 </div>
-                                <p className="text-[var(--text-muted)]">{rev.learnings || '无复盘总结记录'}</p>
+                                <p className="text-(--text-muted)">{rev.learnings || '无复盘总结记录'}</p>
                               </div>
                             ))}
                           </div>
                         )}
                         {snapshotsMap[item.id]?.length > 0 && (
-                          <div className="rounded-lg border border-[var(--border)] p-3 space-y-2">
-                            <p className="text-xs font-bold text-[var(--text-primary)]">
+                          <div className="rounded-lg border border-orbit-border p-3 space-y-2">
+                            <p className="text-xs font-bold text-(--text-primary)">
                               阶段指标快照 ({snapshotsMap[item.id].length})
                             </p>
                             <div className="space-y-1">
@@ -921,10 +952,10 @@ export function AiOpsCasesPage() {
                                   key={snap.id}
                                   className="flex items-center justify-between text-[11px] p-1.5 rounded bg-orbit-surface2 font-mono"
                                 >
-                                  <span className="text-[var(--text-muted)]">
+                                  <span className="text-(--text-muted)">
                                     [{snap.snapshotStage}] {snap.metricCode}
                                   </span>
-                                  <span className="font-bold text-[var(--text-primary)]">{snap.metricValue}</span>
+                                  <span className="font-bold text-(--text-primary)">{snap.metricValue}</span>
                                 </div>
                               ))}
                             </div>

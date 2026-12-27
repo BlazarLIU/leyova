@@ -8,9 +8,9 @@ export function AnchorCenterPage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'capabilities'>('profile')
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--background)]">
+    <div className="flex flex-1 flex-col overflow-hidden bg-(--background)">
       {/* 顶部标签切换栏 */}
-      <div className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-6 pt-3">
+      <div className="shrink-0 border-b border-orbit-border bg-orbit-surface px-6 pt-3">
         <div className="flex gap-2">
           <button
             type="button"
@@ -19,7 +19,7 @@ export function AnchorCenterPage() {
               'flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
               activeTab === 'profile'
                 ? 'border-orbit-primary text-orbit-primary'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
             )}
           >
             <UserRound className="h-4 w-4" />
@@ -33,7 +33,7 @@ export function AnchorCenterPage() {
               'flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-semibold transition-colors',
               activeTab === 'capabilities'
                 ? 'border-orbit-primary text-orbit-primary'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
             )}
           >
             <BarChart3 className="h-4 w-4" />

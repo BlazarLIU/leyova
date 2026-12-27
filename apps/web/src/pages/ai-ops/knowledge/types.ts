@@ -184,10 +184,10 @@ export const SOURCE_TYPE_LABEL: Record<string, string> = {
 }
 
 export const INPUT_CLS =
-  'w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:border-orbit-primary/60 focus:outline-none'
+  'w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-(--text-primary) placeholder:text-(--text-subtle) focus:border-orbit-primary/60 focus:outline-none'
 
 export const SELECT_CLS =
-  'rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-orbit-primary/60 focus:outline-none'
+  'rounded-lg border border-orbit-border bg-orbit-surface2 px-2.5 py-2 text-xs text-(--text-primary) focus:border-orbit-primary/60 focus:outline-none'
 
 export function formatTime(iso?: string | null): string {
   if (!iso) return '—'

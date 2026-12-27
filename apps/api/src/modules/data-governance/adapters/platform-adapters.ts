@@ -1,9 +1,9 @@
 /**
- * platform-adapters.ts — 7 大主流电商平台开放平台真实 HTTP/OAuth 适配器
+ * platform-adapters.ts — 主流电商平台开放平台真实 HTTP/OAuth 适配器
  *
  * 严格规范：
  * 1. 绝不生成或返回硬编码模拟订单/假 Token；当店铺处于 manual_only / unauthorized 或未配置真实凭证时 fail-closed 返回空集。
- * 2. 7 大平台均通过真实 `fetch()`（`httpRequestJson`）与官方签名算法完成 OAuth 授权码换 Token、Token 刷新、订单增量拉取与售后退款拉取。
+ * 2. 各平台均通过真实 `fetch()`（`httpRequestJson`）与官方签名算法完成 OAuth 授权码换 Token、Token 刷新、订单增量拉取与售后退款拉取。
  * 3. Webhook 推送验签使用 constant-time HMAC / MD5 摘要比对。
  */
 

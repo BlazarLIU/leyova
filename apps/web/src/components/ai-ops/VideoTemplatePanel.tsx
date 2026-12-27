@@ -264,12 +264,12 @@ export function VideoTemplatePanel() {
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <Clapperboard className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                <span className="text-sm text-[var(--text-primary)]">{item.name}</span>
+                <Clapperboard className="h-3.5 w-3.5 text-(--text-muted)" />
+                <span className="text-sm text-(--text-primary)">{item.name}</span>
                 <Badge variant={item.status === 'active' ? 'success' : 'warning'}>{item.status}</Badge>
-                <span className="ml-auto text-[10px] text-[var(--text-subtle)]">v{item.latestVersion ?? '-'}</span>
+                <span className="ml-auto text-[10px] text-(--text-subtle)">v{item.latestVersion ?? '-'}</span>
               </div>
-              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              <p className="mt-1 text-[11px] text-(--text-muted)">
                 {CATEGORY_LABEL[item.category] || item.category} · {item.aspect} · {item.minDurationSec}–{item.maxDurationSec}s · 灰度 {item.grayRatio}%
               </p>
             </button>
@@ -278,7 +278,7 @@ export function VideoTemplatePanel() {
       </Card>
 
       <div className="space-y-4">
-        {message && <p className="text-xs text-[var(--text-muted)]">{message}</p>}
+        {message && <p className="text-xs text-(--text-muted)">{message}</p>}
 
         {detail ? (
           <Card>
@@ -289,21 +289,21 @@ export function VideoTemplatePanel() {
             />
             <CardBody className="space-y-3">
               <div>
-                <label className="mb-1 block text-[11px] text-[var(--text-muted)]">项目标题</label>
+                <label className="mb-1 block text-[11px] text-(--text-muted)">项目标题</label>
                 <input
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                  className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                 />
               </div>
               {slots.map((slot) => (
                 <div key={slot.key}>
-                  <label className="mb-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                  <label className="mb-1 flex items-center gap-2 text-[11px] text-(--text-muted)">
                     <span>{slot.label || slot.key}</span>
-                    <span className="font-mono text-[10px] text-[var(--text-subtle)]">{slot.key}</span>
+                    <span className="font-mono text-[10px] text-(--text-subtle)">{slot.key}</span>
                     {slot.required && <Badge variant="danger">必填</Badge>}
                     {(slot.countMin != null || slot.countMax != null) && (
-                      <span className="text-[10px] text-[var(--text-subtle)]">
+                      <span className="text-[10px] text-(--text-subtle)">
                         {slot.countMin ?? 0}–{slot.countMax ?? '∞'} 条
                       </span>
                     )}
@@ -312,7 +312,7 @@ export function VideoTemplatePanel() {
                     <select
                       value={String(values[slot.key] ?? '')}
                       onChange={(event) => updateValue(slot.key, event.target.value)}
-                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                     >
                       <option value="">未选择</option>
                       {(slot.options || []).map((option) => (
@@ -325,7 +325,7 @@ export function VideoTemplatePanel() {
                       value={String(values[slot.key] ?? '')}
                       onChange={(event) => updateValue(slot.key, event.target.value)}
                       placeholder={slot.type === 'json' ? '{"key": "value"}' : '每行一条'}
-                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 font-mono text-xs text-(--text-primary)"
                     />
                   ) : (
                     <input
@@ -333,7 +333,7 @@ export function VideoTemplatePanel() {
                       value={values[slot.key] ?? ''}
                       onChange={(event) => updateValue(slot.key, event.target.value)}
                       maxLength={slot.maxLength}
-                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+                      className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
                     />
                   )}
                 </div>
@@ -348,7 +348,7 @@ export function VideoTemplatePanel() {
         ) : (
           <Card>
             <CardBody>
-              <p className="text-xs text-[var(--text-muted)]">从左侧选择一个模板开始装配。</p>
+              <p className="text-xs text-(--text-muted)">从左侧选择一个模板开始装配。</p>
             </CardBody>
           </Card>
         )}
@@ -357,7 +357,7 @@ export function VideoTemplatePanel() {
           <CardHeader title="装配项目" subtitle="点击项目查看分镜与渲染任务" actions={<Badge variant="info">{projects.length} 个</Badge>} />
           <CardBody className="space-y-1">
             {projects.length === 0 ? (
-              <p className="text-xs text-[var(--text-muted)]">暂无项目</p>
+              <p className="text-xs text-(--text-muted)">暂无项目</p>
             ) : (
               projects.map((item) => (
                 <button
@@ -370,12 +370,12 @@ export function VideoTemplatePanel() {
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="text-sm text-[var(--text-primary)]">{item.title}</span>
+                    <span className="text-sm text-(--text-primary)">{item.title}</span>
                     <Badge variant={item.status === 'rendered' ? 'success' : item.status === 'failed' ? 'danger' : 'info'}>
                       {STATUS_LABEL[item.status] || item.status}
                     </Badge>
-                    <span className="text-[var(--text-muted)]">{item.templateName} · {item.shotCount} 镜头</span>
-                    <span className="ml-auto text-[var(--text-subtle)]">{String(item.createdAt).slice(0, 19).replace('T', ' ')}</span>
+                    <span className="text-(--text-muted)">{item.templateName} · {item.shotCount} 镜头</span>
+                    <span className="ml-auto text-(--text-subtle)">{String(item.createdAt).slice(0, 19).replace('T', ' ')}</span>
                   </div>
                 </button>
               ))
@@ -399,16 +399,16 @@ export function VideoTemplatePanel() {
                 {project.shots.map((shot) => (
                   <div key={shot.id} className="flex flex-wrap items-center gap-2 rounded border border-orbit-border px-3 py-1.5 text-[11px]">
                     <Badge variant="info">{shot.seq + 1}</Badge>
-                    <span className="text-[var(--text-primary)]">{shot.title}</span>
-                    <span className="text-[var(--text-muted)]">{shot.shotType}</span>
-                    <span className="truncate text-[var(--text-subtle)] max-w-[50%]">{shot.scriptText}</span>
-                    <span className="ml-auto text-[var(--text-subtle)]">{(shot.durationMs / 1000).toFixed(1)}s</span>
+                    <span className="text-(--text-primary)">{shot.title}</span>
+                    <span className="text-(--text-muted)">{shot.shotType}</span>
+                    <span className="truncate text-(--text-subtle) max-w-1/2">{shot.scriptText}</span>
+                    <span className="ml-auto text-(--text-subtle)">{(shot.durationMs / 1000).toFixed(1)}s</span>
                   </div>
                 ))}
               </div>
               {project.renderJobs.length > 0 && (
                 <div className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2">
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="text-[11px] text-(--text-muted)">
                     最近渲染：{STATUS_LABEL[project.renderJobs[0].status] || project.renderJobs[0].status}
                     {project.renderJobs[0].gateResult?.blockers?.length
                       ? ` · 拦截项：${project.renderJobs[0].gateResult.blockers.join('、')}`
@@ -417,8 +417,8 @@ export function VideoTemplatePanel() {
                   {(project.renderJobs[0].gateResult?.checks || []).map((check) => (
                     <div key={check.key} className="mt-1 flex items-center gap-2 text-[11px]">
                       <Badge variant={check.passed ? 'success' : 'danger'}>{check.passed ? '通过' : '拦截'}</Badge>
-                      <span className="text-[var(--text-primary)]">{check.label}</span>
-                      <span className="text-[var(--text-subtle)]">{check.detail}</span>
+                      <span className="text-(--text-primary)">{check.label}</span>
+                      <span className="text-(--text-subtle)">{check.detail}</span>
                     </div>
                   ))}
                 </div>

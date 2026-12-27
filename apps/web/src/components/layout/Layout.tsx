@@ -178,7 +178,7 @@ function LayoutShell({
                         return (
                           <Suspense
                             fallback={
-                              <div className="flex flex-1 min-h-[45vh] items-center justify-center text-xs text-[var(--text-muted)]">
+                              <div className="flex flex-1 min-h-[45vh] items-center justify-center text-xs text-(--text-muted)">
                                 正在加载页面模块...
                               </div>
                             }

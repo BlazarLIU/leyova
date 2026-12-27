@@ -10,7 +10,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const toneMap: Record<NonNullable<CardProps['tone']>, string> = {
   default: 'border-orbit-border bg-orbit-surface',
-  ink: 'border-orbit-ink/12 bg-orbit-ink text-orbit-snow',
+  ink: 'border-orbit-ink/12 bg-orbit-ink text-orbit-snow dark:border-orbit-border2 dark:bg-orbit-surface2',
   accent: 'border-orbit-accent/70 bg-orbit-accent text-orbit-ink',
   primary: 'border-orbit-primary/25 bg-orbit-surface',
 }
@@ -21,7 +21,7 @@ export function Card({ className, glass, gradient, tone = 'default', interactive
       className={cn(
         'rounded-2xl border transition-all duration-150 shadow-[0_1px_2px_rgba(20,20,20,0.03),0_8px_24px_-22px_rgba(20,20,20,0.14)]',
         toneMap[tone],
-        interactive && 'hover:-translate-y-[1px] hover:border-orbit-border2 hover:shadow-[0_4px_14px_-8px_rgba(20,20,20,0.14)] cursor-pointer',
+        interactive && 'hover:-translate-y-px hover:border-orbit-border2 hover:shadow-[0_4px_14px_-8px_rgba(20,20,20,0.14)] cursor-pointer',
         glass && 'glass',
         gradient && 'gradient-border',
         className
@@ -47,15 +47,15 @@ export function CardHeader({ title, subtitle, actions, marker = true, className,
       {(title || subtitle) ? (
         <div className="min-w-0">
           {title && (
-            <h3 className="flex items-center gap-2 text-[13.5px] font-bold tracking-tight text-[var(--text-primary)]">
-              {marker && <span className="h-3 w-[3px] shrink-0 rounded-full bg-orbit-primary" />}
+            <h3 className="flex items-center gap-2 text-[13.5px] font-bold tracking-tight text-(--text-primary)">
+              {marker && <span className="h-3 w-0.75 shrink-0 rounded-full bg-orbit-primary" />}
               {title}
             </h3>
           )}
-          {subtitle && <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-[11.5px] leading-relaxed text-(--text-muted)">{subtitle}</p>}
         </div>
       ) : children}
-      {actions && <div className="ml-4 flex-shrink-0">{actions}</div>}
+      {actions && <div className="ml-4 shrink-0">{actions}</div>}
     </div>
   )
 }

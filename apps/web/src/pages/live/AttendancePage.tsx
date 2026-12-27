@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ChevronLeft, ChevronRight, User, Moon, AlertCircle, RefreshCw } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { DataTable } from '@/components/ui/DataTable'
@@ -118,26 +119,26 @@ export function AttendancePage() {
   })
 
   const anchorStatColumns: ColumnDef<AnchorStat>[] = [
-    { accessorKey: 'name', header: '主播', cell: ({ getValue }) => <span className="text-[var(--text-secondary)]">{String(getValue())}</span> },
-    { accessorKey: 'totalDuration', header: '总时长(h)', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{(Number(getValue()) / 60).toFixed(1)}</span> },
+    { accessorKey: 'name', header: '主播', cell: ({ getValue }) => <span className="text-(--text-secondary)">{String(getValue())}</span> },
+    { accessorKey: 'totalDuration', header: '总时长(h)', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{(Number(getValue()) / 60).toFixed(1)}</span> },
     { accessorKey: 'totalGmv', header: '总GMV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-status-success">{Number(getValue()).toFixed(2)}</span> },
     { accessorKey: 'totalGsv', header: '总GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-status-success">{Number(getValue()).toFixed(2)}</span> },
-    { accessorKey: 'avgGsv', header: '单场GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{Number(getValue()).toFixed(2)}</span> },
+    { accessorKey: 'avgGsv', header: '单场GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{Number(getValue()).toFixed(2)}</span> },
     { accessorKey: 'totalReturn', header: '总退货', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-status-danger">{Number(getValue()).toFixed(2)}</span> },
-    { accessorKey: 'nightShiftCount', header: '夜班', meta: { align: 'center' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{Number(getValue())}</span> },
+    { accessorKey: 'nightShiftCount', header: '夜班', meta: { align: 'center' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{Number(getValue())}</span> },
   ]
 
   const operatorStatColumns: ColumnDef<OperatorStat>[] = [
-    { accessorKey: 'name', header: '中控', cell: ({ getValue }) => <span className="text-[var(--text-secondary)]">{String(getValue())}</span> },
-    { accessorKey: 'streamCount', header: '直播场次', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{Number(getValue())}</span> },
+    { accessorKey: 'name', header: '中控', cell: ({ getValue }) => <span className="text-(--text-secondary)">{String(getValue())}</span> },
+    { accessorKey: 'streamCount', header: '直播场次', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{Number(getValue())}</span> },
     { accessorKey: 'totalGmv', header: '总GMV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-status-success">{Number(getValue()).toFixed(2)}</span> },
     { accessorKey: 'totalGsv', header: '总GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-status-success">{Number(getValue()).toFixed(2)}</span> },
-    { accessorKey: 'avgGsv', header: '平均GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{Number(getValue()).toFixed(2)}</span> },
-    { accessorKey: 'nightShiftCount', header: '夜班', meta: { align: 'center' }, cell: ({ getValue }) => <span className="tabular-nums text-[var(--text-secondary)]">{Number(getValue())}</span> },
+    { accessorKey: 'avgGsv', header: '平均GSV', meta: { align: 'right' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{Number(getValue()).toFixed(2)}</span> },
+    { accessorKey: 'nightShiftCount', header: '夜班', meta: { align: 'center' }, cell: ({ getValue }) => <span className="tabular-nums text-(--text-secondary)">{Number(getValue())}</span> },
   ]
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <PageHeader
         title="个人达成"
@@ -153,20 +154,20 @@ export function AttendancePage() {
         <Card>
           <CardBody>
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+              <h3 className="text-lg font-semibold text-(--text-primary)">
                 {year}年{month}月
               </h3>
               <div className="flex items-center gap-2">
                 <button
                   onClick={prevMonth}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border hover:text-[var(--text-primary)] transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg text-(--text-muted) bg-orbit-surface2 border border-orbit-border hover:text-(--text-primary) transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   上月
                 </button>
                 <button
                   onClick={nextMonth}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg text-[var(--text-muted)] bg-orbit-surface2 border border-orbit-border hover:text-[var(--text-primary)] transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg text-(--text-muted) bg-orbit-surface2 border border-orbit-border hover:text-(--text-primary) transition-colors"
                 >
                   下月
                   <ChevronRight className="w-4 h-4" />
@@ -176,6 +177,39 @@ export function AttendancePage() {
           </CardBody>
         </Card>
       </motion.div>
+
+      {data.anchorStats.length > 0 && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <ComparisonBars
+            title="主播月度 GMV Top 10"
+            subtitle={`${year}年${month}月主播总 GMV`}
+            data={[...data.anchorStats]
+              .sort((a, b) => b.totalGmv - a.totalGmv)
+              .slice(0, 10)
+              .map((a) => ({ name: a.name, totalGmv: a.totalGmv }))}
+            categoryKey="name"
+            series={[{ key: 'totalGmv', label: '总 GMV' }]}
+            unit="元"
+            height={260}
+            caliber={[{ label: '口径', value: '当月直播登记汇总 GMV' }]}
+            timeWindow={`${year}-${String(month).padStart(2, '0')}`}
+          />
+          <ComparisonBars
+            title="中控月度 GMV Top 10"
+            subtitle={`${year}年${month}月中控协同场次 GMV`}
+            data={[...data.operatorStats]
+              .sort((a, b) => b.totalGmv - a.totalGmv)
+              .slice(0, 10)
+              .map((o) => ({ name: o.name, totalGmv: o.totalGmv }))}
+            categoryKey="name"
+            series={[{ key: 'totalGmv', label: '总 GMV' }]}
+            unit="元"
+            height={260}
+            caliber={[{ label: '口径', value: '当月中控协同场次 GMV' }]}
+            timeWindow={`${year}-${String(month).padStart(2, '0')}`}
+          />
+        </div>
+      )}
 
       {error && (
         <div className="flex items-center justify-between rounded-xl border border-orbit-danger/30 bg-orbit-danger/10 px-4 py-3 text-sm text-status-danger">
@@ -207,17 +241,17 @@ export function AttendancePage() {
               <table className="w-full text-sm" style={{ minWidth: dates.length * 40 + 200 }}>
                 <thead>
                   <tr className="border-b border-orbit-border">
-                    <th className="text-left text-xs text-[var(--text-muted)] font-medium px-3 py-2 sticky left-0 bg-orbit-surface z-10" style={{ width: 80, minWidth: 80 }}>
+                    <th className="text-left text-xs text-(--text-muted) font-medium px-3 py-2 sticky left-0 bg-orbit-surface z-10" style={{ width: 80, minWidth: 80 }}>
                       姓名
                     </th>
-                    <th className="text-center text-xs text-[var(--text-muted)] font-medium px-2 py-2 sticky left-[80px] bg-orbit-surface z-10" style={{ width: 50, minWidth: 50 }}>
+                    <th className="text-center text-xs text-(--text-muted) font-medium px-2 py-2 sticky left-20 bg-orbit-surface z-10" style={{ width: 50, minWidth: 50 }}>
                       角色
                     </th>
                     {dates.map((d) => (
                       <th
                         key={d.date}
                         className={`text-center text-[11px] px-1 py-2 font-medium ${
-                          d.isWeekend ? 'text-status-warning bg-orbit-warning/5' : 'text-[var(--text-muted)]'
+                          d.isWeekend ? 'text-status-warning bg-orbit-warning/5' : 'text-(--text-muted)'
                         }`}
                         style={{ width: 40, minWidth: 40 }}
                       >
@@ -226,13 +260,13 @@ export function AttendancePage() {
                         <span className="text-[10px]">{d.weekday}</span>
                       </th>
                     ))}
-                    <th className="text-center text-xs text-[var(--text-muted)] font-medium px-2 py-2" style={{ width: 45, minWidth: 45 }}>
+                    <th className="text-center text-xs text-(--text-muted) font-medium px-2 py-2" style={{ width: 45, minWidth: 45 }}>
                       出勤
                     </th>
-                    <th className="text-center text-xs text-[var(--text-muted)] font-medium px-2 py-2" style={{ width: 55, minWidth: 55 }}>
+                    <th className="text-center text-xs text-(--text-muted) font-medium px-2 py-2" style={{ width: 55, minWidth: 55 }}>
                       总时长
                     </th>
-                    <th className="text-center text-xs text-[var(--text-muted)] font-medium px-2 py-2" style={{ width: 45, minWidth: 45 }}>
+                    <th className="text-center text-xs text-(--text-muted) font-medium px-2 py-2" style={{ width: 45, minWidth: 45 }}>
                       夜班
                     </th>
                   </tr>
@@ -240,13 +274,13 @@ export function AttendancePage() {
                 <tbody>
                   {/* 主播区域标题 */}
                   <tr className="border-b border-orbit-border bg-orbit-primary/5">
-                    <td colSpan={dates.length + 4} className="px-3 py-2 text-sm font-semibold text-orbit-primary-light">
+                    <td colSpan={dates.length + 4} className="px-3 py-2 text-sm font-semibold text-status-brand">
                       👤 主播
                     </td>
                   </tr>
                   {anchorsWithData.length === 0 ? (
                     <tr>
-                      <td colSpan={dates.length + 4} className="text-center py-8 text-[var(--text-muted)]">当月暂无主播出勤数据</td>
+                      <td colSpan={dates.length + 4} className="text-center py-8 text-(--text-muted)">当月暂无主播出勤数据</td>
                     </tr>
                   ) : anchorsWithData.map((anchor) => {
                     let attendedDays = 0
@@ -254,10 +288,10 @@ export function AttendancePage() {
                     let nightShifts = 0
 
                     return (
-                      <tr key={`anchor_${anchor.id}`} className="border-b border-orbit-border hover:bg-[var(--hover-bg)] transition-colors">
-                        <td className="px-3 py-2 text-[var(--text-secondary)] font-medium sticky left-0 bg-orbit-surface">
+                      <tr key={`anchor_${anchor.id}`} className="border-b border-orbit-border hover:bg-(--hover-bg) transition-colors">
+                        <td className="px-3 py-2 text-(--text-secondary) font-medium sticky left-0 bg-orbit-surface">
                           <div className="flex items-center gap-1.5">
-                            <User className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+                            <User className="w-3.5 h-3.5 text-(--text-primary)" />
                             {anchor.name}
                           </div>
                         </td>
@@ -278,7 +312,7 @@ export function AttendancePage() {
                                 }`}
                               >
                                 <div className="text-xs">✅</div>
-                                <div className="text-[10px] text-[var(--text-muted)]">
+                                <div className="text-[10px] text-(--text-muted)">
                                   {att.nightShift && <Moon className="w-3 h-3 inline text-orbit-primary" />}
                                   {(att.duration / 60).toFixed(1)}h
                                 </div>
@@ -293,36 +327,36 @@ export function AttendancePage() {
                               }`}
                             >
                               <div className="text-xs">❌</div>
-                              <div className="text-[10px] text-[var(--text-muted)]">-</div>
+                              <div className="text-[10px] text-(--text-muted)">-</div>
                             </td>
                           )
                         })}
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)] font-medium">{attendedDays}</td>
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)]">{(totalDuration / 60).toFixed(1)}</td>
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)]">{nightShifts}</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary) font-medium">{attendedDays}</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary)">{(totalDuration / 60).toFixed(1)}</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary)">{nightShifts}</td>
                       </tr>
                     )
                   })}
 
                   {/* 中控区域标题 */}
                   <tr className="border-b border-orbit-border bg-orbit-accent/5">
-                    <td colSpan={dates.length + 4} className="px-3 py-2 text-sm font-semibold text-orbit-accent-light">
+                    <td colSpan={dates.length + 4} className="px-3 py-2 text-sm font-semibold text-status-ai">
                       👥 中控
                     </td>
                   </tr>
                   {operatorsWithData.length === 0 ? (
                     <tr>
-                      <td colSpan={dates.length + 4} className="text-center py-8 text-[var(--text-muted)]">当月暂无中控出勤数据</td>
+                      <td colSpan={dates.length + 4} className="text-center py-8 text-(--text-muted)">当月暂无中控出勤数据</td>
                     </tr>
                   ) : operatorsWithData.map((op) => {
                     let attendedDays = 0
                     let nightShifts = 0
 
                     return (
-                      <tr key={`operator_${op.id}`} className="border-b border-orbit-border hover:bg-[var(--hover-bg)] transition-colors">
-                        <td className="px-3 py-2 text-[var(--text-secondary)] font-medium sticky left-0 bg-orbit-surface">
+                      <tr key={`operator_${op.id}`} className="border-b border-orbit-border hover:bg-(--hover-bg) transition-colors">
+                        <td className="px-3 py-2 text-(--text-secondary) font-medium sticky left-0 bg-orbit-surface">
                           <div className="flex items-center gap-1.5">
-                            <User className="w-3.5 h-3.5 text-[var(--text-primary)]" />
+                            <User className="w-3.5 h-3.5 text-(--text-primary)" />
                             {op.name}
                           </div>
                         </td>
@@ -342,7 +376,7 @@ export function AttendancePage() {
                                 }`}
                               >
                                 <div className="text-xs">✅</div>
-                                <div className="text-[10px] text-[var(--text-muted)]">
+                                <div className="text-[10px] text-(--text-muted)">
                                   {att.nightShift && <Moon className="w-3 h-3 inline text-orbit-primary" />}
                                 </div>
                               </td>
@@ -359,9 +393,9 @@ export function AttendancePage() {
                             </td>
                           )
                         })}
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)] font-medium">{attendedDays}</td>
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)]">-</td>
-                        <td className="text-center px-2 py-2 text-[var(--text-secondary)]">{nightShifts}</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary) font-medium">{attendedDays}</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary)">-</td>
+                        <td className="text-center px-2 py-2 text-(--text-secondary)">{nightShifts}</td>
                       </tr>
                     )
                   })}
@@ -380,7 +414,7 @@ export function AttendancePage() {
           searchPlaceholder="搜索主播..."
           defaultPageSize={10}
           emptyTitle="暂无主播数据"
-          toolbarLeft={<span className="text-sm font-semibold text-[var(--text-secondary)]">主播数据统计 · {year}年{month}月</span>}
+          toolbarLeft={<span className="text-sm font-semibold text-(--text-secondary)">主播数据统计 · {year}年{month}月</span>}
         />
         <DataTable<OperatorStat>
           data={data.operatorStats}
@@ -388,7 +422,7 @@ export function AttendancePage() {
           searchPlaceholder="搜索中控..."
           defaultPageSize={10}
           emptyTitle="暂无中控数据"
-          toolbarLeft={<span className="text-sm font-semibold text-[var(--text-secondary)]">中控数据统计 · {year}年{month}月</span>}
+          toolbarLeft={<span className="text-sm font-semibold text-(--text-secondary)">中控数据统计 · {year}年{month}月</span>}
         />
       </div>
     </div>

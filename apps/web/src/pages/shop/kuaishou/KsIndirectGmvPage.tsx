@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Zap, Info, ArrowRight, Megaphone } from 'lucide-react'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
+import { ShareChart, ComparisonBars } from '@/components/charts'
 import { Badge } from '@/components/ui/Badge'
 import { api } from '@/services/api'
 import { usePlatform } from '@/hooks/usePlatform'
@@ -79,16 +80,16 @@ export function KsIndirectGmvPage() {
       <motion.div {...fadeIn}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)]">间接成交分析</h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
+            <h1 className="text-2xl font-semibold text-(--text-primary)">间接成交分析</h1>
+            <p className="mt-1 text-sm text-(--text-muted)">
               {currentShop ? currentShop.name : '未选择店铺'} · 快手独有的一级指标
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-orbit-border p-0.5">
             {[7, 30, 90].map((d) => (
               <button key={d} onClick={() => setDays(d)}
                 className={`rounded px-3 py-1.5 text-xs transition ${
-                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  days === d ? 'bg-orbit-success/20 text-status-ai' : 'text-(--text-muted) hover:text-(--text-primary)'
                 }`}>近 {d} 天</button>
             ))}
           </div>
@@ -109,17 +110,49 @@ export function KsIndirectGmvPage() {
       </div>
 
       {loading ? (
-        <div className="py-20 text-center text-sm text-[var(--text-muted)]">加载中…</div>
+        <div className="py-20 text-center text-sm text-(--text-muted)">加载中…</div>
       ) : !hasData ? (
         <Card><CardBody>
           <div className="py-14 text-center">
-            <Zap className="mx-auto h-10 w-10 text-[var(--text-primary)]" />
-            <p className="mt-3 text-sm text-[var(--text-muted)]">该店铺在选定周期内暂无投放数据</p>
-            <p className="mt-1 text-xs text-[var(--text-primary)]">需从磁力金牛导出投放报表（含直接/间接成交拆分）</p>
+            <Zap className="mx-auto h-10 w-10 text-(--text-primary)" />
+            <p className="mt-3 text-sm text-(--text-muted)">该店铺在选定周期内暂无投放数据</p>
+            <p className="mt-1 text-xs text-(--text-primary)">需从磁力金牛导出投放报表（含直接/间接成交拆分）</p>
           </div>
         </CardBody></Card>
       ) : (
         <>
+          <motion.div {...fadeIn} className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <ShareChart
+              title="直接成交 vs 间接成交"
+              subtitle="广告点击后直接下单与延时承接的成交构成"
+              variant="stacked"
+              unit="元"
+              data={[
+                { name: '直接成交', value: indirect!.direct.gmv },
+                { name: '间接成交', value: indirect!.indirect.gmv },
+              ]}
+              caliber={[{ label: '口径', value: '按直接/间接成交归类汇总 GMV' }]}
+              timeWindow={`近 ${days} 天`}
+            />
+            {adRoi && adRoi.spend > 0 && (
+              <ComparisonBars
+                title="磁力金牛 ROI 多口径对比"
+                subtitle="总 ROI / 直接 ROI / 净 ROI / 7日 ROI"
+                data={[
+                  { name: '总 ROI', value: adRoi.rois.totalRoi },
+                  { name: '直接 ROI', value: adRoi.rois.directRoi },
+                  { name: '净 ROI', value: adRoi.rois.netRoi },
+                  { name: '7日 ROI', value: adRoi.rois.roi7d },
+                ].filter((d): d is { name: string; value: number } => d.value != null)}
+                categoryKey="name"
+                series={[{ key: 'value', label: 'ROI' }]}
+                height={220}
+                caliber={[{ label: '口径', value: '消耗与成交口径以磁力金牛报表为准' }]}
+                timeWindow={`近 ${days} 天`}
+              />
+            )}
+          </motion.div>
+
           {/* 直接 vs 间接 */}
           <motion.div {...fadeIn}>
             <Card>
@@ -163,7 +196,7 @@ export function KsIndirectGmvPage() {
                   <Badge variant={ratio >= 30 ? 'success' : ratio >= 15 ? 'info' : 'neutral'}>
                     {ratio >= 30 ? '私域承接强' : ratio >= 15 ? '衔接良好' : '沉淀较弱'}
                   </Badge>
-                  <span className="text-[var(--text-muted)]">{indirect!.assessment}</span>
+                  <span className="text-(--text-muted)">{indirect!.assessment}</span>
                 </div>
               </CardBody>
             </Card>
@@ -187,11 +220,11 @@ export function KsIndirectGmvPage() {
                   </div>
 
                   <div className="mt-4 flex items-center gap-3 rounded-lg bg-orbit-surface2 px-3 py-2 text-xs">
-                    <span className="text-[var(--text-muted)]">花费</span>
-                    <span className="font-mono text-[var(--text-secondary)]">{fmt(adRoi.spend)}</span>
-                    <ArrowRight className="h-3 w-3 text-[var(--text-primary)]" />
-                    <span className="text-[var(--text-muted)]">总成交</span>
-                    <span className="font-mono text-[var(--text-secondary)]">{fmt(adRoi.gmv.total)}</span>
+                    <span className="text-(--text-muted)">花费</span>
+                    <span className="font-mono text-(--text-secondary)">{fmt(adRoi.spend)}</span>
+                    <ArrowRight className="h-3 w-3 text-(--text-primary)" />
+                    <span className="text-(--text-muted)">总成交</span>
+                    <span className="font-mono text-(--text-secondary)">{fmt(adRoi.gmv.total)}</span>
                   </div>
 
                   {/* 双源对账 */}
@@ -199,10 +232,10 @@ export function KsIndirectGmvPage() {
                     <div className="mt-3 rounded-lg border border-orbit-warning/25 bg-orbit-warning/5 p-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="text-status-warning">双源对比</span>
-                        <span className="text-[var(--text-muted)]">金牛口径:</span>
-                        <span className="font-mono text-[var(--text-secondary)]">{fmt(adRoi.comparison.adPlatformGmv)}</span>
-                        <span className="text-[var(--text-muted)]">生意通口径:</span>
-                        <span className="font-mono text-[var(--text-secondary)]">{fmt(adRoi.comparison.merchantGmv)}</span>
+                        <span className="text-(--text-muted)">金牛口径:</span>
+                        <span className="font-mono text-(--text-secondary)">{fmt(adRoi.comparison.adPlatformGmv)}</span>
+                        <span className="text-(--text-muted)">生意通口径:</span>
+                        <span className="font-mono text-(--text-secondary)">{fmt(adRoi.comparison.merchantGmv)}</span>
                         {adRoi.comparison.diffPct !== null && (
                           <Badge variant={Math.abs(adRoi.comparison.diffPct) > 20 ? 'warning' : 'neutral'}>
                             差异 {adRoi.comparison.diffPct > 0 ? '+' : ''}{adRoi.comparison.diffPct}%
@@ -229,15 +262,15 @@ function RoiCard({ label, value, note, highlight }: {
 }) {
   return (
     <div className={`rounded-lg border p-3 ${
-      highlight ? 'border-orbit-success/40 bg-orbit-success/5' : 'border-[var(--border)] bg-orbit-surface2'
+      highlight ? 'border-orbit-success/40 bg-orbit-success/5' : 'border-orbit-border bg-orbit-surface2'
     }`}>
-      <div className={`text-xs ${highlight ? 'text-status-ai' : 'text-[var(--text-muted)]'}`}>{label}</div>
+      <div className={`text-xs ${highlight ? 'text-status-ai' : 'text-(--text-muted)'}`}>{label}</div>
       <div className={`mt-1.5 text-xl font-semibold ${
-        value === null ? 'text-[var(--text-primary)]' : highlight ? 'text-status-ai' : 'text-[var(--text-primary)]'
+        value === null ? 'text-(--text-primary)' : highlight ? 'text-status-ai' : 'text-(--text-primary)'
       }`}>
         {value === null ? '—' : value.toFixed(2)}
       </div>
-      <div className="mt-1 text-[10px] text-[var(--text-muted)]">{note}</div>
+      <div className="mt-1 text-[10px] text-(--text-muted)">{note}</div>
     </div>
   )
 }

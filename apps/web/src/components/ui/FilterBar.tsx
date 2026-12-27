@@ -58,19 +58,19 @@ export function FilterBar({
         {left}
         {onSearchChange && (
           <div className="relative flex h-9 w-60 items-center rounded-lg border border-orbit-border bg-orbit-surface2/60 px-2.5 text-xs transition-colors focus-within:border-orbit-primary focus-within:bg-orbit-surface">
-            <Search className="mr-1.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--text-subtle)]" />
+            <Search className="mr-1.5 h-3.5 w-3.5 shrink-0 text-(--text-subtle)" />
             <input
               type="text"
               value={searchValue ?? ''}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] outline-none placeholder:text-[var(--text-subtle)]"
+              className="min-w-0 flex-1 bg-transparent text-(--text-primary) outline-none placeholder:text-(--text-subtle)"
             />
             {searchValue && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="ml-1 rounded p-0.5 text-[var(--text-subtle)] hover:text-[var(--text-primary)]"
+                className="ml-1 rounded p-0.5 text-(--text-subtle) hover:text-(--text-primary)"
                 aria-label="清空"
               >
                 <X className="h-3 w-3" />
@@ -81,11 +81,11 @@ export function FilterBar({
 
         {selects.map((sel) => (
           <label key={sel.id} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface px-2.5 text-xs">
-            <span className="text-[11px] font-medium text-[var(--text-subtle)]">{sel.label}</span>
+            <span className="text-[11px] font-medium text-(--text-subtle)">{sel.label}</span>
             <select
               value={sel.value}
               onChange={(e) => sel.onChange(e.target.value)}
-              className="bg-transparent font-medium text-[var(--text-primary)] outline-none"
+              className="bg-transparent font-medium text-(--text-primary) outline-none"
             >
               {sel.options.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -105,7 +105,7 @@ export function FilterBar({
               'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
               t.active
                 ? 'border-orbit-primary/40 bg-orbit-primary/10 text-orbit-primary'
-                : 'border-orbit-border bg-orbit-surface text-[var(--text-secondary)] hover:bg-orbit-surface2'
+                : 'border-orbit-border bg-orbit-surface text-(--text-secondary) hover:bg-orbit-surface2'
             )}
           >
             {t.label}
@@ -116,7 +116,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] hover:bg-orbit-surface2 hover:text-[var(--text-primary)]"
+            className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-(--text-muted) hover:bg-orbit-surface2 hover:text-(--text-primary)"
           >
             <span>重置</span>
             <X className="h-3.5 w-3.5" />

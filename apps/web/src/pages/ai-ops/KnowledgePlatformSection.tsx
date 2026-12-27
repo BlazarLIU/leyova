@@ -14,6 +14,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import { api } from '@/services/api'
+import { ProgressChart } from '@/components/charts'
 import { DocumentsWorkspace } from './knowledge/DocumentsWorkspace'
 import { BannedWordsWorkspace } from './knowledge/BannedWordsWorkspace'
 import { RetrieveAndJobsWorkspace } from './knowledge/RetrieveAndJobsWorkspace'
@@ -119,7 +120,7 @@ export function KnowledgePlatformSection() {
               ? 'border-orbit-danger/40 bg-orbit-danger/10 text-status-danger'
               : notice.type === 'success'
                 ? 'border-orbit-success/40 bg-orbit-success/10 text-status-success'
-                : 'border-orbit-border bg-orbit-surface2 text-[var(--text-secondary)]'
+                : 'border-orbit-border bg-orbit-surface2 text-(--text-secondary)'
           }`}
         >
           <span>{notice.text}</span>
@@ -158,14 +159,38 @@ export function KnowledgePlatformSection() {
                 ['自定义违禁词', stats.bannedWords],
               ].map(([label, value]) => (
                 <div key={String(label)} className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2">
-                  <p className="text-[11px] text-[var(--text-muted)]">{label}</p>
-                  <p className="text-lg font-semibold text-[var(--text-primary)]">{value as number}</p>
+                  <p className="text-[11px] text-(--text-muted)">{label}</p>
+                  <p className="text-lg font-semibold text-(--text-primary)">{value as number}</p>
                 </div>
               ))}
             </div>
           </CardBody>
         )}
       </Card>
+
+      {stats && (
+        <ProgressChart
+          title="知识库向量化与入库健康度"
+          subtitle="切片向量化完成度与失败任务占比"
+          items={[
+            {
+              label: '切片向量化完成度',
+              value: stats.embeddedChunks,
+              max: Math.max(stats.chunks, 1),
+              display: `${stats.embeddedChunks} / ${stats.chunks} 切片`,
+              tone: stats.embeddedChunks >= stats.chunks ? 'success' : 'warning',
+            },
+            {
+              label: '入库任务失败数',
+              value: stats.failedJobs,
+              max: Math.max(jobs.length, stats.failedJobs, 1),
+              display: `${stats.failedJobs} 个失败任务`,
+              tone: stats.failedJobs > 0 ? 'danger' : 'success',
+            },
+          ]}
+          caliber={[{ label: '口径', value: '来自 /kb/stats 实时统计' }]}
+        />
+      )}
 
       {/* 三大工作台分区 */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="space-y-4">
@@ -214,7 +239,7 @@ export function KnowledgePlatformSection() {
         </TabsContent>
       </Tabs>
 
-      <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+      <div className="flex items-center gap-2 text-[11px] text-(--text-muted)">
         <RefreshCw className="h-3 w-3" />
         <span>在「系统配置与 AI → AI 模型」变更向量模型后，可通过「查看/编辑 → 保存并重新向量化」刷新切片向量，避免跨模型向量混用。</span>
       </div>

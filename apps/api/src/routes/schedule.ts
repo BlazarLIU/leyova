@@ -27,7 +27,7 @@ export async function scheduleRoutes(app: FastifyInstance) {
         const roomCond = eff !== null ? 'AND platform_code = ANY($1::text[])' : ''
         const anchorCond = eff !== null ? 'AND platform_code = ANY($1::text[])' : ''
         const args = eff !== null ? [eff] : []
-        const roomsRes = await client.query(`SELECT id, name, platform, status FROM public.live_rooms WHERE status = 'active' ${roomCond} ORDER BY id ASC`, args)
+        const roomsRes = await client.query(`SELECT id, name, platform, platform_code, status FROM public.live_rooms WHERE status = 'active' ${roomCond} ORDER BY id ASC`, args)
         const anchorsRes = await client.query(`SELECT id, name, level, status FROM public.anchors WHERE status = 1 ${anchorCond} ORDER BY name ASC`, args)
         const operatorsRes = await client.query("SELECT id, real_name AS name, role FROM public.users WHERE role IN ('super_admin', 'ops_director', 'ops_staff', 'controller') ORDER BY real_name ASC")
         const controllersRes = await client.query("SELECT id, real_name AS name, role FROM public.users WHERE role IN ('controller', 'super_admin') ORDER BY real_name ASC")
@@ -73,7 +73,7 @@ export async function scheduleRoutes(app: FastifyInstance) {
 
     try {
       const data = await withRlsContext(request, async (client, scope) => {
-        const conds: string[] = ['s.date BETWEEN $1::date AND $2::date']
+        const conds: string[] = ["s.date BETWEEN $1::date AND $2::date", "s.status <> 'cancelled'"]
         const params: any[] = [from, to]
 
         if (q.roomId) {
@@ -83,7 +83,7 @@ export async function scheduleRoutes(app: FastifyInstance) {
         const eff = effectivePlatforms(q.platform, scope.allowedPlatforms)
         if (eff !== null) {
           params.push(eff)
-          conds.push(`r.platform_code = ANY($${params.length}::text[])`)
+          conds.push(`COALESCE(r.platform_code, s.platform_code) = ANY($${params.length}::text[])`)
         }
 
         const sessRes = await client.query(
@@ -97,10 +97,15 @@ export async function scheduleRoutes(app: FastifyInstance) {
                   COALESCE(s.gmv, 0)::numeric(14,2) AS gmv,
                   s.room_id,
                   r.name            AS room_name,
-                  r.platform_code,
-                  s.anchor_id
+                  COALESCE(r.platform_code, s.platform_code) AS platform_code,
+                  s.anchor_id,
+                  a.name            AS anchor_name,
+                  s.operator_id,
+                  op.name           AS operator_name
              FROM public.live_sessions s
              LEFT JOIN public.live_rooms r ON r.id = s.room_id
+             LEFT JOIN public.anchors a ON a.id = s.anchor_id
+             LEFT JOIN public.operators op ON op.id = s.operator_id
             WHERE ${conds.join(' AND ')}
             ORDER BY s.date ASC, s.start_time ASC NULLS LAST`,
           params,
@@ -132,20 +137,30 @@ export async function scheduleRoutes(app: FastifyInstance) {
           })
         }
 
-        const sessions = sessRes.rows.map((r: any) => ({
-          id: r.id,
-          date: typeof r.date === 'string' ? r.date : shanghaiDateOf(new Date(r.date)),
-          title: r.title,
-          startTime: r.start_time,
-          endTime: r.end_time,
-          status: r.status,
-          durationMin: r.duration_min,
-          gmv: Number(r.gmv),
-          roomId: r.room_id,
-          roomName: r.room_name,
-          platformCode: r.platform_code,
-          staff: staffBySession.get(r.id) || [],
-        }))
+        const sessions = sessRes.rows.map((r: any) => {
+          const assigned = staffBySession.get(r.id) || []
+          // 若 session_staff_assignments 尚未录入，回退展示场次主表已绑定的主播与运营
+          const staff = assigned.length > 0
+            ? assigned
+            : [
+                ...(r.anchor_name ? [{ roleCode: 'anchor', roleName: '主播', color: 'rose', name: r.anchor_name }] : []),
+                ...(r.operator_name ? [{ roleCode: 'operator', roleName: '运营', color: 'emerald', name: r.operator_name }] : []),
+              ]
+          return {
+            id: r.id,
+            date: typeof r.date === 'string' ? r.date : shanghaiDateOf(new Date(r.date)),
+            title: r.title,
+            startTime: r.start_time,
+            endTime: r.end_time,
+            status: r.status,
+            durationMin: r.duration_min,
+            gmv: Number(r.gmv),
+            roomId: r.room_id,
+            roomName: r.room_name,
+            platformCode: r.platform_code,
+            staff,
+          }
+        })
 
         // 按日期分组，便于前端直接渲染日历格
         const byDate: Record<string, any[]> = {}
@@ -155,7 +170,10 @@ export async function scheduleRoutes(app: FastifyInstance) {
         }
 
         // 岗位覆盖度：有多少场次配齐了核心岗位
-        const roleSet = new Set(staffRows.map((r: any) => r.role_code))
+        const roleSet = new Set<string>()
+        for (const s of sessions) {
+          for (const st of s.staff) roleSet.add(st.roleCode)
+        }
         const coreRoles = ['anchor', 'controller', 'operator']
         const fullyStaffed = sessions.filter(
           (s: any) => coreRoles.every((rc) => s.staff.some((x: any) => x.roleCode === rc)),

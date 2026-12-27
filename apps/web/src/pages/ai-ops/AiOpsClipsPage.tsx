@@ -241,17 +241,17 @@ export function AiOpsClipsPage() {
   const current = assets.find((item) => item.id === activeAsset) || null
 
   return (
-    <div className="flex-1 bg-orbit-bg text-[var(--text-primary)] min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
-      <motion.div {...fadeIn} className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+    <div className="flex-1 bg-orbit-bg text-(--text-primary) min-h-0 overflow-y-auto p-6 lg:p-8 space-y-6">
+      <motion.div {...fadeIn} className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-orbit-border">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orbit-success/20 text-status-ai border border-orbit-success/30">
               工作面 3 · 内容与切片
             </span>
-            <span className="text-xs text-[var(--text-muted)] font-mono">ASR → 高光 → 渲染</span>
+            <span className="text-xs text-(--text-muted) font-mono">ASR → 高光 → 渲染</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">切片队列</h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
+          <h1 className="text-2xl font-extrabold tracking-tight text-(--text-primary)">切片队列</h1>
+          <p className="text-sm text-(--text-muted) mt-0.5">
             上传直播回放，自动转写与高光评分，渲染竖屏切片并导出剪映草稿。
           </p>
         </div>
@@ -271,7 +271,7 @@ export function AiOpsClipsPage() {
 
       {tab === 'clips' ? (
         <>
-      {message && <p className="text-xs text-[var(--text-muted)]">{message}</p>}
+      {message && <p className="text-xs text-(--text-muted)">{message}</p>}
 
       {/* 上传 */}
       <Card>
@@ -282,19 +282,19 @@ export function AiOpsClipsPage() {
               ref={fileRef}
               type="file"
               accept="video/*,audio/*"
-              className="flex-1 min-w-[240px] rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-[var(--text-primary)]"
+              className="flex-1 min-w-60 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-xs text-(--text-primary)"
             />
             <input
               placeholder="标题（可选）"
               value={uploadTitle}
               onChange={(e) => setUploadTitle(e.target.value)}
-              className="min-w-[160px] rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="min-w-40 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
             />
             <input
               placeholder="业务键（如 SPU，可选）"
               value={uploadBusinessKey}
               onChange={(e) => setUploadBusinessKey(e.target.value)}
-              className="min-w-[160px] rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-[var(--text-primary)]"
+              className="min-w-40 rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 text-sm text-(--text-primary)"
             />
             <Button size="sm" variant="primary" disabled={uploading} onClick={handleUpload}>
               <Upload className="mr-1 h-3.5 w-3.5" />{uploading ? '上传中…' : '上传'}
@@ -308,7 +308,7 @@ export function AiOpsClipsPage() {
         <CardHeader title="素材" subtitle="点击选择素材后执行转写、分析与渲染。" actions={<Badge variant="info">{assets.length} 个</Badge>} />
         <CardBody className="space-y-1">
           {assets.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">暂无素材，先上传一个视频</p>
+            <p className="text-xs text-(--text-muted)">暂无素材，先上传一个视频</p>
           ) : (
             assets.map((asset) => (
               <button
@@ -321,18 +321,18 @@ export function AiOpsClipsPage() {
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <FileVideo className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                  <span className="text-sm text-[var(--text-primary)]">{asset.title}</span>
+                  <FileVideo className="h-3.5 w-3.5 text-(--text-muted)" />
+                  <span className="text-sm text-(--text-primary)">{asset.title}</span>
                   <Badge variant={asset.status === 'failed' ? 'danger' : asset.status === 'analysed' ? 'success' : 'info'}>
                     {STATUS_LABEL[asset.status] || asset.status}
                   </Badge>
-                  <span className="text-[var(--text-muted)]">
+                  <span className="text-(--text-muted)">
                     {formatDuration(asset.durationMs)} · {asset.width ?? '?'}x{asset.height ?? '?'} · {formatSize(asset.sizeBytes)}
                   </span>
                   {asset.transcriptProvider && <Badge variant="success">转写 {asset.segmentCount} 段</Badge>}
                   {asset.highlightCount > 0 && <Badge variant="info">高光 {asset.highlightCount}</Badge>}
                   {asset.clipCount > 0 && <Badge variant="success">切片 {asset.clipCount}</Badge>}
-                  <span className="ml-auto text-[var(--text-subtle)]">{String(asset.createdAt).slice(0, 19).replace('T', ' ')}</span>
+                  <span className="ml-auto text-(--text-subtle)">{String(asset.createdAt).slice(0, 19).replace('T', ' ')}</span>
                 </div>
               </button>
             ))
@@ -354,7 +354,7 @@ export function AiOpsClipsPage() {
                 placeholder={'1\n00:00:00,000 --> 00:00:08,000\n欢迎来到直播间…'}
                 value={transcriptText}
                 onChange={(e) => setTranscriptText(e.target.value)}
-                className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2 font-mono text-xs text-(--text-primary)"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="primary" disabled={transcribing} onClick={handleTranscribe}>
@@ -381,21 +381,21 @@ export function AiOpsClipsPage() {
             <CardHeader title="高光候选" subtitle="规则打分：关键词 / 语速密度 / 时长 / 位置；重叠窗口自动去重。" />
             <CardBody className="space-y-1">
               {highlights.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">暂无候选，先完成转写并执行高光分析</p>
+                <p className="text-xs text-(--text-muted)">暂无候选，先完成转写并执行高光分析</p>
               ) : (
                 highlights.map((item) => (
                   <div key={item.id} className="flex flex-wrap items-center gap-2 rounded border border-orbit-border px-3 py-2 text-[11px]">
                     <Badge variant={item.score >= 70 ? 'success' : item.score >= 40 ? 'warning' : 'info'}>
                       {item.score.toFixed(1)}
                     </Badge>
-                    <span className="text-sm text-[var(--text-primary)]">{item.title}</span>
-                    <span className="text-[var(--text-muted)]">
+                    <span className="text-sm text-(--text-primary)">{item.title}</span>
+                    <span className="text-(--text-muted)">
                       {formatDuration(item.startMs)}–{formatDuration(item.endMs)}（{formatDuration(item.durationMs)}）
                     </span>
                     <Badge variant={item.status === 'rendered' ? 'success' : item.status === 'failed' ? 'danger' : 'info'}>
                       {item.status}
                     </Badge>
-                    <span className="ml-auto max-w-[45%] truncate text-[var(--text-subtle)]">{item.reason}</span>
+                    <span className="ml-auto max-w-9/20 truncate text-(--text-subtle)">{item.reason}</span>
                   </div>
                 ))
               )}
@@ -407,7 +407,7 @@ export function AiOpsClipsPage() {
             <CardHeader title="切片产物" subtitle="竖屏 1080x1920，含烧录字幕与封面；下载需登录。" actions={<Badge variant="info">{clips.length} 条</Badge>} />
             <CardBody className="space-y-2">
               {clips.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">暂无切片，执行渲染后生成</p>
+                <p className="text-xs text-(--text-muted)">暂无切片，执行渲染后生成</p>
               ) : (
                 clips.map((clip) => (
                   <div key={clip.id} className="rounded-lg border border-orbit-border bg-orbit-surface2 px-3 py-2">
@@ -417,13 +417,13 @@ export function AiOpsClipsPage() {
                       ) : (
                         <XCircle className="h-3.5 w-3.5 text-status-danger" />
                       )}
-                      <span className="text-sm text-[var(--text-primary)]">{clip.title || '未命名切片'}</span>
+                      <span className="text-sm text-(--text-primary)">{clip.title || '未命名切片'}</span>
                       <Badge variant={clip.status === 'succeeded' ? 'success' : 'danger'}>{clip.status}</Badge>
-                      <span className="text-[var(--text-muted)]">
+                      <span className="text-(--text-muted)">
                         {formatDuration(clip.durationMs)} · {formatSize(clip.sizeBytes)}
                       </span>
                       {clip.score > 0 && <Badge variant="info">{clip.score.toFixed(1)} 分</Badge>}
-                      <span className="ml-auto text-[var(--text-subtle)]">{String(clip.createdAt).slice(0, 19).replace('T', ' ')}</span>
+                      <span className="ml-auto text-(--text-subtle)">{String(clip.createdAt).slice(0, 19).replace('T', ' ')}</span>
                     </div>
                     {clip.error && <p className="mt-1 text-[11px] text-status-danger">{clip.error}</p>}
                     {clip.status === 'succeeded' && (

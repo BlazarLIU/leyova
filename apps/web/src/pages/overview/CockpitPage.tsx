@@ -160,27 +160,27 @@ export function CockpitPage() {
   }, [selectedDate])
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1600px]">
+    <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-400">
       {/* Page header */}
       <motion.div {...fadeIn}>
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+              <h1 className="text-2xl font-bold text-(--text-primary)">
                 经营驾驶舱
               </h1>
             </div>
-            <p className="text-[var(--text-muted)] text-xs mt-1">
+            <p className="text-(--text-muted) text-xs mt-1">
               全平台全渠道店铺核心经营数据、真实净利与流量转化总览
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[var(--text-muted)]" />
+            <Calendar className="w-4 h-4 text-(--text-muted)" />
             <input
               type="date"
               value={selectedDate}
               onChange={e => setSelectedDate(e.target.value)}
-              className="bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] outline-none focus:border-orbit-primary/50 transition-colors"
+              className="bg-orbit-surface2 border border-orbit-border rounded-lg px-3 py-1.5 text-sm text-(--text-secondary) outline-none focus:border-orbit-primary/50 transition-colors"
             />
           </div>
         </div>
@@ -267,8 +267,8 @@ export function CockpitPage() {
           compact
           toolbarLeft={
             <div className="mr-2">
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">热销商品 Top10</h3>
-              <p className="text-[11px] text-[var(--text-muted)]">支持排序、检索与列显示控制</p>
+              <h3 className="text-sm font-bold text-(--text-primary)">热销商品 Top10</h3>
+              <p className="text-[11px] text-(--text-muted)">支持排序、检索与列显示控制</p>
             </div>
           }
           emptyTitle="暂无热销商品数据"
@@ -286,10 +286,10 @@ export function CockpitPage() {
                         i === 0
                           ? 'bg-orbit-warning/20 text-status-warning'
                           : i === 1
-                            ? 'bg-[var(--border2)] text-[var(--text-secondary)]'
+                            ? 'bg-orbit-border2 text-(--text-secondary)'
                             : i === 2
                               ? 'bg-orbit-warning/20 text-status-warning'
-                              : 'bg-orbit-surface3 text-[var(--text-muted)]'
+                              : 'bg-orbit-surface3 text-(--text-muted)'
                       }`}
                     >
                       {row.original.rank}
@@ -302,8 +302,8 @@ export function CockpitPage() {
                 header: '商品名称',
                 cell: ({ row }) => (
                   <div className="flex items-center gap-2">
-                    <Package className="h-4 w-4 text-[var(--text-muted)]" />
-                    <span className="font-medium text-[var(--text-primary)]">{row.original.name}</span>
+                    <Package className="h-4 w-4 text-(--text-muted)" />
+                    <span className="font-medium text-(--text-primary)">{row.original.name}</span>
                   </div>
                 ),
               },
@@ -359,7 +359,7 @@ export function CockpitPage() {
             <CardHeader
               title={
                 <div className="flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-orbit-primary-light" />
+                  <ClipboardList className="w-4 h-4 text-status-brand" />
                   <span>巡检摘要</span>
                 </div>
               }
@@ -367,11 +367,11 @@ export function CockpitPage() {
             />
             <CardBody>
               {patrolContent ? (
-                <pre className="text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap font-sans">
+                <pre className="text-sm text-(--text-secondary) leading-relaxed whitespace-pre-wrap font-sans">
                   {patrolContent}
                 </pre>
               ) : (
-                <div className="flex items-center justify-center py-12 text-[var(--text-muted)]">
+                <div className="flex items-center justify-center py-12 text-(--text-muted)">
                   <div className="text-center">
                     <ClipboardList className="w-8 h-8 mx-auto mb-2 opacity-40" />
                     <p className="text-sm">{selectedDate === shanghaiToday(0) ? '今日巡检摘要尚未生成（每小时自动巡检）' : '该日期暂无巡检摘要'}</p>
@@ -400,11 +400,11 @@ export function CockpitPage() {
             />
             <CardBody>
               {dailyReportContent ? (
-                <pre className="text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap font-sans">
+                <pre className="text-sm text-(--text-secondary) leading-relaxed whitespace-pre-wrap font-sans">
                   {dailyReportContent}
                 </pre>
               ) : (
-                <div className="flex items-center justify-center py-12 text-[var(--text-muted)]">
+                <div className="flex items-center justify-center py-12 text-(--text-muted)">
                   <div className="text-center">
                     <FileText className="w-8 h-8 mx-auto mb-2 opacity-40" />
                     <p className="text-sm">{selectedDate === shanghaiToday(0) ? '今日经营日报尚未生成（每日 01:15 自动生成）' : '该日期暂无经营日报'}</p>

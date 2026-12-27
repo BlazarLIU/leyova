@@ -77,6 +77,12 @@ export async function insightsWechatRoutes(app: FastifyInstance) {
             })),
             emptyText: '暂无视频号全域数据',
           }],
+          charts: [{
+            type: 'share',
+            title: '全域场景 GMV 结构',
+            data: Array.from(agg.entries()).map(([k, v]) => ({ name: k, value: v.gmv })),
+            unit: '元',
+          }],
           note: '视频号「微信小店带货者」可在视频号/公众号/社群/朋友圈全域带货；只统计直播占比会低估视频号的真实体量',
         }
       })
@@ -180,6 +186,22 @@ export async function insightsWechatRoutes(app: FastifyInstance) {
               emptyText: '暂无内容明细',
             },
           ],
+          charts: [{
+            type: 'bars',
+            title: '按阶段内容条目',
+            data: res.rows.map((r: any) => ({
+              name: r.stage || '—',
+              items: num(r.items),
+              published: num(r.published),
+              compliant: num(r.compliant),
+            })),
+            categoryKey: 'name',
+            series: [
+              { key: 'items', label: '条目' },
+              { key: 'published', label: '已发布' },
+              { key: 'compliant', label: '合规已检' },
+            ],
+          }],
           note: '视频号内容生态 = 短视频 + 公众号图文，两者都能为直播蓄水；合规已检率是红线指标',
         }
       })

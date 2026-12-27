@@ -20,7 +20,7 @@ export function ChartCard({ title, subtitle, actions, footer, className, bodyCla
     <Card className={cn('flex flex-col overflow-hidden', className)}>
       {(title || subtitle || actions) && <CardHeader title={title} subtitle={subtitle} actions={actions} />}
       <CardBody className={cn('flex-1', bodyClassName)}>{children}</CardBody>
-      {footer && <div className="border-t border-orbit-border px-5 py-3 text-[11.5px] text-[var(--text-muted)]">{footer}</div>}
+      {footer && <div className="border-t border-orbit-border px-5 py-3 text-[11.5px] text-(--text-muted)">{footer}</div>}
     </Card>
   )
 }
