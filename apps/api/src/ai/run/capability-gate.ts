@@ -8,7 +8,7 @@
  *   3. 运行时热路径默认只做轻量配置检查（零外网阻塞），运维接口可通过 probeExternal=true 做实测探测。
  */
 
-import type { DbExecutor } from '../../lib/db.js'
+import { getPool, withSystemRlsContext, type DbExecutor } from '../../lib/db.js'
 import { env } from '../../config/env.js'
 import { getKbConfig } from '../../lib/kb-client.js'
 import { inspectExternalAiServices } from '../../services/ai-services-manager.js'
@@ -246,16 +246,35 @@ export async function inspectCapabilitySnapshot(options: {
     }
   }
 
+  let mcpPluginsSummary: Record<string, unknown> | undefined
+  try {
+    mcpPluginsSummary = await withSystemRlsContext(options.tenantId, async (client) => {
+      const { rows } = await client.query<{ total: number; enabled: number; healthy: number }>(
+        `SELECT
+           count(*)::int AS total,
+           count(*) FILTER (WHERE enabled)::int AS enabled,
+           count(*) FILTER (WHERE enabled AND health_status = 'healthy')::int AS healthy
+         FROM public.mcp_plugins
+         WHERE tenant_id = $1`,
+        [options.tenantId],
+      )
+      return rows[0] || { total: 0, enabled: 0, healthy: 0 }
+    })
+  } catch {
+    mcpPluginsSummary = undefined
+  }
+
   const mcpEntry: CapabilityEntry = env.LEYOVA_MCP_TOKEN
     ? {
         key: 'mcp.server',
-        label: 'Streamable HTTP MCP 服务',
+        label: 'Streamable HTTP MCP 与插件网关',
         state: 'active',
         enforcement: 'telemetry',
+        ...(mcpPluginsSummary ? { details: mcpPluginsSummary } : {}),
       }
     : {
         key: 'mcp.server',
-        label: 'Streamable HTTP MCP 服务',
+        label: 'Streamable HTTP MCP 与插件网关',
         state: 'unavailable',
         enforcement: 'telemetry',
         reason: '未配置 LEYOVA_MCP_TOKEN，外部 MCP 客户端接入已禁用',

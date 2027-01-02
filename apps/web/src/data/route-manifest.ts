@@ -136,6 +136,7 @@ export const NAV_MANIFEST: NavManifestEntry[] = [
   { label: '平台与渠道管理', href: '/system/platforms', module: 'system_users', roles: ['super_admin'], group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/PlatformManagementPage'), 'PlatformManagementPage') },
   { label: '直播间管理', href: '/system/rooms', module: 'system_rooms', group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/RoomsPage'), 'RoomsPage') },
   { label: '系统配置', href: '/system/config', module: 'system_config', roles: ['super_admin'], group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/SystemConfigPage'), 'SystemConfigPage') },
+  { label: 'MCP 插件网关', href: '/system/mcp-plugins', module: 'system_config', roles: ['super_admin'], group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/McpPluginsPage'), 'McpPluginsPage') },
   { label: '模块热插拔', href: '/system/modules', module: 'system_config', roles: ['super_admin'], group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/ModuleManagementPage'), 'ModuleManagementPage') },
   { label: '操作审计日志', href: '/system/audit-logs', module: 'audit_logs', roles: ['super_admin'], group: 'system', parent: '系统运维', component: lazyPage(() => import('@/pages/system/AuditLogsPage'), 'AuditLogsPage') },
   { label: '合规风控雷达', href: '/compliance/rules', module: 'compliance', group: 'system', parent: '合规风控', component: lazyPage(() => import('@/pages/compliance/RuleRadarPage'), 'RuleRadarPage') },

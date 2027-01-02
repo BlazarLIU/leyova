@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import { registerTool } from './tool-registry.js'
+import { withSystemRlsContext } from '../lib/db.js'
+import { requireTenantId } from '../lib/tenant-context.js'
+import { invokeExternalMcpTool, type McpPluginRow } from '../services/mcp-plugin-manager.js'
 import {
   fetchComplianceRulesContext,
   fetchDecisionCasesContext,
@@ -273,4 +276,51 @@ registerTool({
       platformCode: params.platformCode,
       limit: params.limit,
     }),
+})
+
+registerTool({
+  name: 'external_mcp_call',
+  description: 'Invoke a read-only tool on an enabled & healthy external/builtin MCP plugin registered in mcp_plugins.',
+  inputSchema: z.object({
+    pluginId: z.number().int().positive(),
+    tool: z.string().min(1).max(120),
+    arguments: z.record(z.string(), z.unknown()).default({}),
+  }),
+  riskLevel: 'read_only',
+  execute: async (params, ctx) => {
+    const tenantId = requireTenantId(ctx.tenantId, 'ai.external_mcp_call')
+    return withSystemRlsContext(tenantId, async (client) => {
+      const { rows } = await client.query<Pick<McpPluginRow, 'tools_json'>>(
+        `SELECT tools_json FROM public.mcp_plugins WHERE tenant_id = $1 AND id = $2 LIMIT 1`,
+        [tenantId, params.pluginId],
+      )
+      const tools = Array.isArray(rows[0]?.tools_json) ? rows[0].tools_json : []
+      const meta = tools.find((t) => t?.name === params.tool)
+      if (!meta || meta.readOnlyHint !== true) {
+        return {
+          ok: false,
+          requiresApproval: true,
+          message: `工具 ${params.tool} 未声明只读标记（readOnlyHint=true），请改用受控写工具 external_mcp_write 提交人工审批`,
+        }
+      }
+      return invokeExternalMcpTool(client, tenantId, params.pluginId, params.tool, params.arguments || {})
+    })
+  },
+})
+
+registerTool({
+  name: 'external_mcp_write',
+  description: 'Invoke a write or state-mutating tool on an enabled & healthy MCP plugin (always guarded by HITL approval).',
+  inputSchema: z.object({
+    pluginId: z.number().int().positive(),
+    tool: z.string().min(1).max(120),
+    arguments: z.record(z.string(), z.unknown()).default({}),
+  }),
+  riskLevel: 'write_with_approval',
+  execute: async (params, ctx) => {
+    const tenantId = requireTenantId(ctx.tenantId, 'ai.external_mcp_write')
+    return withSystemRlsContext(tenantId, (client) =>
+      invokeExternalMcpTool(client, tenantId, params.pluginId, params.tool, params.arguments || {}),
+    )
+  },
 })

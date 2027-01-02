@@ -3,7 +3,7 @@
 --
 -- 生成方式：node database/generate-schema.js（pg_dump --schema-only --no-owner --no-privileges）
 -- 基    准：全部迁移应用后的数据库真实状态
--- 生成日期：2026-12-23
+-- 生成日期：2027-01-02
 -- 兼容版本：PostgreSQL 14+
 --
 -- 已移除：SET 配置指令、pg_dump 元数据注释、对象 OWNER / PRIVILEGE 声明
@@ -34,7 +34,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
 
 CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 
--- ===== sequence (181) =====
+-- ===== sequence (182) =====
 CREATE SEQUENCE public.ad_plan_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -957,6 +957,13 @@ CREATE SEQUENCE public.live_sessions_id_seq
     NO MAXVALUE
     CACHE 1;
 
+CREATE SEQUENCE public.mcp_plugins_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
 CREATE SEQUENCE public.metric_definition_id_seq
     AS integer
     START WITH 1
@@ -1367,7 +1374,7 @@ CREATE SEQUENCE public.video_metrics_id_seq
     NO MAXVALUE
     CACHE 1;
 
--- ===== table (318) =====
+-- ===== table (321) =====
 CREATE TABLE public.anchor_capabilities (
     id integer NOT NULL,
     anchor_id integer NOT NULL,
@@ -4668,6 +4675,31 @@ CREATE TABLE public.fact_trade_daily_y202703 (
     batch_version bigint DEFAULT 1
 );
 
+CREATE TABLE public.fact_trade_daily_y202704 (
+    id bigint DEFAULT nextval('public.fact_trade_daily_id_seq'::regclass) CONSTRAINT fact_trade_daily_id_not_null NOT NULL,
+    biz_date date CONSTRAINT fact_trade_daily_biz_date_not_null NOT NULL,
+    platform_code character varying(32) CONSTRAINT fact_trade_daily_platform_code_not_null NOT NULL,
+    shop_id bigint CONSTRAINT fact_trade_daily_shop_id_not_null NOT NULL,
+    channel_name character varying(100) DEFAULT '默认渠道'::character varying,
+    gmv numeric(14,2) DEFAULT 0 CONSTRAINT fact_trade_daily_gmv_not_null NOT NULL,
+    pay_amount numeric(14,2) DEFAULT 0 CONSTRAINT fact_trade_daily_pay_amount_not_null NOT NULL,
+    paid_order_count integer DEFAULT 0 CONSTRAINT fact_trade_daily_paid_order_count_not_null NOT NULL,
+    paid_buyer_count integer DEFAULT 0 CONSTRAINT fact_trade_daily_paid_buyer_count_not_null NOT NULL,
+    refund_amount numeric(14,2) DEFAULT 0 CONSTRAINT fact_trade_daily_refund_amount_not_null NOT NULL,
+    refund_count integer DEFAULT 0 CONSTRAINT fact_trade_daily_refund_count_not_null NOT NULL,
+    source character varying(20) DEFAULT 'demo'::character varying CONSTRAINT fact_trade_daily_source_not_null NOT NULL,
+    upload_id integer,
+    extra jsonb DEFAULT '{}'::jsonb,
+    created_at timestamp with time zone DEFAULT now(),
+    amount_type character varying(40) DEFAULT 'gross_paid'::character varying CONSTRAINT fact_trade_daily_amount_type_not_null NOT NULL,
+    attribution_window_hours integer,
+    source_code character varying(50),
+    content_id character varying(100),
+    is_demo boolean DEFAULT false CONSTRAINT fact_trade_daily_is_demo_not_null NOT NULL,
+    updated_at timestamp with time zone DEFAULT now(),
+    batch_version bigint DEFAULT 1
+);
+
 CREATE TABLE public.fact_trade_daily_y2027m01 (
     id bigint DEFAULT nextval('public.fact_trade_daily_id_seq'::regclass) CONSTRAINT fact_trade_daily_id_not_null NOT NULL,
     biz_date date CONSTRAINT fact_trade_daily_biz_date_not_null NOT NULL,
@@ -4857,6 +4889,24 @@ CREATE TABLE public.fact_traffic_daily_y202702 (
 );
 
 CREATE TABLE public.fact_traffic_daily_y202703 (
+    id bigint DEFAULT nextval('public.fact_traffic_daily_id_seq'::regclass) CONSTRAINT fact_traffic_daily_id_not_null NOT NULL,
+    biz_date date CONSTRAINT fact_traffic_daily_biz_date_not_null NOT NULL,
+    platform_code character varying(32) CONSTRAINT fact_traffic_daily_platform_code_not_null NOT NULL,
+    shop_id bigint CONSTRAINT fact_traffic_daily_shop_id_not_null NOT NULL,
+    channel_name character varying(100) DEFAULT '默认渠道'::character varying,
+    impressions bigint DEFAULT 0 CONSTRAINT fact_traffic_daily_impressions_not_null NOT NULL,
+    clicks bigint DEFAULT 0 CONSTRAINT fact_traffic_daily_clicks_not_null NOT NULL,
+    visitors bigint DEFAULT 0 CONSTRAINT fact_traffic_daily_visitors_not_null NOT NULL,
+    avg_stay_seconds integer DEFAULT 0 CONSTRAINT fact_traffic_daily_avg_stay_seconds_not_null NOT NULL,
+    source character varying(20) DEFAULT 'api'::character varying CONSTRAINT fact_traffic_daily_source_not_null NOT NULL,
+    upload_id integer,
+    extra jsonb DEFAULT '{}'::jsonb,
+    created_at timestamp with time zone DEFAULT now(),
+    source_code character varying(50),
+    is_demo boolean DEFAULT false CONSTRAINT fact_traffic_daily_is_demo_not_null NOT NULL
+);
+
+CREATE TABLE public.fact_traffic_daily_y202704 (
     id bigint DEFAULT nextval('public.fact_traffic_daily_id_seq'::regclass) CONSTRAINT fact_traffic_daily_id_not_null NOT NULL,
     biz_date date CONSTRAINT fact_traffic_daily_biz_date_not_null NOT NULL,
     platform_code character varying(32) CONSTRAINT fact_traffic_daily_platform_code_not_null NOT NULL,
@@ -5364,6 +5414,31 @@ CREATE TABLE public.llm_provider_config (
     updated_by bigint,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT llm_provider_config_id_check CHECK ((id = 1))
+);
+
+CREATE TABLE public.mcp_plugins (
+    id bigint NOT NULL,
+    tenant_id bigint NOT NULL,
+    slug character varying(80) NOT NULL,
+    name character varying(120) NOT NULL,
+    description text DEFAULT ''::text,
+    transport character varying(16) DEFAULT 'http'::character varying NOT NULL,
+    endpoint_url text NOT NULL,
+    auth_type character varying(24) DEFAULT 'none'::character varying NOT NULL,
+    auth_config_encrypted text,
+    headers_encrypted text,
+    is_builtin boolean DEFAULT false NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    health_status character varying(16) DEFAULT 'unknown'::character varying NOT NULL,
+    last_health_at timestamp with time zone,
+    last_error text,
+    tools_json jsonb DEFAULT '[]'::jsonb NOT NULL,
+    created_by bigint,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT mcp_plugins_auth_type_chk CHECK (((auth_type)::text = ANY (ARRAY[('none'::character varying)::text, ('bearer'::character varying)::text, ('header'::character varying)::text, ('builtin_env'::character varying)::text]))),
+    CONSTRAINT mcp_plugins_health_chk CHECK (((health_status)::text = ANY (ARRAY[('unknown'::character varying)::text, ('healthy'::character varying)::text, ('error'::character varying)::text]))),
+    CONSTRAINT mcp_plugins_transport_chk CHECK (((transport)::text = ANY (ARRAY[('http'::character varying)::text, ('sse'::character varying)::text])))
 );
 
 CREATE TABLE public.media_assets (
@@ -6809,7 +6884,7 @@ CREATE TABLE public.workbench_widgets (
     CONSTRAINT workbench_widgets_widget_type_check CHECK ((widget_type = ANY (ARRAY['link'::text, 'metric'::text, 'action'::text, 'list'::text, 'ai'::text])))
 );
 
--- ===== addconstraint (878) =====
+-- ===== addconstraint (884) =====
 ALTER TABLE ONLY public.ad_plan
     ADD CONSTRAINT ad_plan_pkey PRIMARY KEY (id);
 
@@ -7641,6 +7716,12 @@ ALTER TABLE ONLY public.fact_trade_daily_y202703
 ALTER TABLE ONLY public.fact_trade_daily_y202703
     ADD CONSTRAINT fact_trade_daily_y202703_pkey PRIMARY KEY (biz_date, id);
 
+ALTER TABLE ONLY public.fact_trade_daily_y202704
+    ADD CONSTRAINT fact_trade_daily_y202704_biz_date_platform_code_shop_id_cha_key UNIQUE (biz_date, platform_code, shop_id, channel_name, amount_type);
+
+ALTER TABLE ONLY public.fact_trade_daily_y202704
+    ADD CONSTRAINT fact_trade_daily_y202704_pkey PRIMARY KEY (biz_date, id);
+
 ALTER TABLE ONLY public.fact_trade_daily_y2027m01
     ADD CONSTRAINT fact_trade_daily_y2027m01_biz_date_platform_code_shop_id_ch_key UNIQUE (biz_date, platform_code, shop_id, channel_name, amount_type);
 
@@ -7706,6 +7787,12 @@ ALTER TABLE ONLY public.fact_traffic_daily_y202703
 
 ALTER TABLE ONLY public.fact_traffic_daily_y202703
     ADD CONSTRAINT fact_traffic_daily_y202703_pkey PRIMARY KEY (biz_date, id);
+
+ALTER TABLE ONLY public.fact_traffic_daily_y202704
+    ADD CONSTRAINT fact_traffic_daily_y202704_biz_date_platform_code_shop_id_c_key UNIQUE (biz_date, platform_code, shop_id, channel_name);
+
+ALTER TABLE ONLY public.fact_traffic_daily_y202704
+    ADD CONSTRAINT fact_traffic_daily_y202704_pkey PRIMARY KEY (biz_date, id);
 
 ALTER TABLE ONLY public.field_mapping_rules
     ADD CONSTRAINT field_mapping_rules_pkey PRIMARY KEY (id);
@@ -7814,6 +7901,12 @@ ALTER TABLE ONLY public.live_sessions
 
 ALTER TABLE ONLY public.llm_provider_config
     ADD CONSTRAINT llm_provider_config_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.mcp_plugins
+    ADD CONSTRAINT mcp_plugins_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.mcp_plugins
+    ADD CONSTRAINT mcp_plugins_tenant_slug_uq UNIQUE (tenant_id, slug);
 
 ALTER TABLE ONLY public.media_assets
     ADD CONSTRAINT media_assets_pkey PRIMARY KEY (id);
@@ -9992,7 +10085,7 @@ CREATE VIEW public.v_staff_attendance WITH (security_invoker='true') AS
      LEFT JOIN actual ac ON ((((ac.staff_name)::text = (de.staff_name)::text) AND (ac.biz_date = de.biz_date) AND (ac.room_id = de.room_id))))
      LEFT JOIN day_status ds ON ((((ds.staff_name)::text = (de.staff_name)::text) AND (ds.biz_date = de.biz_date))));
 
--- ===== index (363) =====
+-- ===== index (368) =====
 CREATE INDEX idx_canonical_order_items_store_date ON ONLY public.canonical_order_items USING btree (store_id, biz_date, internal_sku_id);
 
 CREATE INDEX canonical_order_items_default_store_id_biz_date_internal_sk_idx ON public.canonical_order_items_default USING btree (store_id, biz_date, internal_sku_id);
@@ -10073,6 +10166,12 @@ CREATE INDEX fact_trade_daily_y202703_platform_code_amount_type_biz_date_idx ON 
 
 CREATE INDEX fact_trade_daily_y202703_source_code_biz_date_idx ON public.fact_trade_daily_y202703 USING btree (source_code, biz_date);
 
+CREATE INDEX fact_trade_daily_y202704_biz_date_platform_code_shop_id_idx ON public.fact_trade_daily_y202704 USING btree (biz_date, platform_code, shop_id);
+
+CREATE INDEX fact_trade_daily_y202704_platform_code_amount_type_biz_date_idx ON public.fact_trade_daily_y202704 USING btree (platform_code, amount_type, biz_date);
+
+CREATE INDEX fact_trade_daily_y202704_source_code_biz_date_idx ON public.fact_trade_daily_y202704 USING btree (source_code, biz_date);
+
 CREATE INDEX fact_trade_daily_y2027m01_biz_date_platform_code_shop_id_idx ON public.fact_trade_daily_y2027m01 USING btree (biz_date, platform_code, shop_id);
 
 CREATE INDEX fact_trade_daily_y2027m01_platform_code_amount_type_biz_dat_idx ON public.fact_trade_daily_y2027m01 USING btree (platform_code, amount_type, biz_date);
@@ -10098,6 +10197,8 @@ CREATE INDEX fact_traffic_daily_y202701_biz_date_platform_code_shop_id_idx ON pu
 CREATE INDEX fact_traffic_daily_y202702_biz_date_platform_code_shop_id_idx ON public.fact_traffic_daily_y202702 USING btree (biz_date, platform_code, shop_id);
 
 CREATE INDEX fact_traffic_daily_y202703_biz_date_platform_code_shop_id_idx ON public.fact_traffic_daily_y202703 USING btree (biz_date, platform_code, shop_id);
+
+CREATE INDEX fact_traffic_daily_y202704_biz_date_platform_code_shop_id_idx ON public.fact_traffic_daily_y202704 USING btree (biz_date, platform_code, shop_id);
 
 CREATE INDEX idx_activity_reminder_status ON public.compliance_activity_reminder USING btree (signup_deadline) WHERE ((status)::text <> 'done'::text);
 
@@ -10475,6 +10576,8 @@ CREATE INDEX idx_live_sessions_room ON public.live_sessions USING btree (room_id
 
 CREATE INDEX idx_live_sessions_status ON public.live_sessions USING btree (status);
 
+CREATE INDEX idx_mcp_plugins_tenant_enabled ON public.mcp_plugins USING btree (tenant_id, enabled);
+
 CREATE INDEX idx_media_assets_tenant ON public.media_assets USING btree (tenant_id, status, created_at DESC);
 
 CREATE INDEX idx_media_draft_exports_tenant ON public.media_draft_exports USING btree (tenant_id, created_at DESC);
@@ -10719,7 +10822,7 @@ CREATE UNIQUE INDEX uq_permission_requests_pending ON public.permission_requests
 
 CREATE UNIQUE INDEX uq_rule_snapshot_tenant ON public.compliance_rule_snapshot USING btree (tenant_id, platform_code, external_id, content_hash);
 
--- ===== tableattach (78) =====
+-- ===== tableattach (80) =====
 ALTER TABLE ONLY public.canonical_order_items ATTACH PARTITION public.canonical_order_items_default DEFAULT;
 
 ALTER TABLE ONLY public.canonical_order_items ATTACH PARTITION public.canonical_order_items_y202608 FOR VALUES FROM ('2026-08-01') TO ('2026-09-01');
@@ -10832,6 +10935,8 @@ ALTER TABLE ONLY public.fact_trade_daily ATTACH PARTITION public.fact_trade_dail
 
 ALTER TABLE ONLY public.fact_trade_daily ATTACH PARTITION public.fact_trade_daily_y202703 FOR VALUES FROM ('2027-03-01') TO ('2027-04-01');
 
+ALTER TABLE ONLY public.fact_trade_daily ATTACH PARTITION public.fact_trade_daily_y202704 FOR VALUES FROM ('2027-04-01') TO ('2027-05-01');
+
 ALTER TABLE ONLY public.fact_trade_daily ATTACH PARTITION public.fact_trade_daily_y2027m01 FOR VALUES FROM ('2027-01-01') TO ('2027-02-01');
 
 ALTER TABLE ONLY public.fact_traffic_daily ATTACH PARTITION public.fact_traffic_daily_default DEFAULT;
@@ -10851,6 +10956,8 @@ ALTER TABLE ONLY public.fact_traffic_daily ATTACH PARTITION public.fact_traffic_
 ALTER TABLE ONLY public.fact_traffic_daily ATTACH PARTITION public.fact_traffic_daily_y202702 FOR VALUES FROM ('2027-02-01') TO ('2027-03-01');
 
 ALTER TABLE ONLY public.fact_traffic_daily ATTACH PARTITION public.fact_traffic_daily_y202703 FOR VALUES FROM ('2027-03-01') TO ('2027-04-01');
+
+ALTER TABLE ONLY public.fact_traffic_daily ATTACH PARTITION public.fact_traffic_daily_y202704 FOR VALUES FROM ('2027-04-01') TO ('2027-05-01');
 
 ALTER TABLE ONLY public.raw_records ATTACH PARTITION public.raw_records_default DEFAULT;
 
@@ -10876,7 +10983,7 @@ ALTER TABLE ONLY public.raw_records ATTACH PARTITION public.raw_records_y202705 
 
 ALTER TABLE ONLY public.raw_records ATTACH PARTITION public.raw_records_y202706 FOR VALUES FROM ('2027-06-01') TO ('2027-07-01');
 
--- ===== attach (204) =====
+-- ===== attach (212) =====
 ALTER INDEX public.uk_canonical_item_bizkey ATTACH PARTITION public.canonical_order_items_default_biz_date_source_platform_stor_key;
 
 ALTER INDEX public.canonical_order_items_pkey ATTACH PARTITION public.canonical_order_items_default_pkey;
@@ -11173,6 +11280,16 @@ ALTER INDEX public.idx_trade_daily_amount_type ATTACH PARTITION public.fact_trad
 
 ALTER INDEX public.idx_trade_daily_source ATTACH PARTITION public.fact_trade_daily_y202703_source_code_biz_date_idx;
 
+ALTER INDEX public.uq_trade_daily_caliber_key ATTACH PARTITION public.fact_trade_daily_y202704_biz_date_platform_code_shop_id_cha_key;
+
+ALTER INDEX public.idx_trade_daily_ps ATTACH PARTITION public.fact_trade_daily_y202704_biz_date_platform_code_shop_id_idx;
+
+ALTER INDEX public.fact_trade_daily_pkey ATTACH PARTITION public.fact_trade_daily_y202704_pkey;
+
+ALTER INDEX public.idx_trade_daily_amount_type ATTACH PARTITION public.fact_trade_daily_y202704_platform_code_amount_type_biz_date_idx;
+
+ALTER INDEX public.idx_trade_daily_source ATTACH PARTITION public.fact_trade_daily_y202704_source_code_biz_date_idx;
+
 ALTER INDEX public.uq_trade_daily_caliber_key ATTACH PARTITION public.fact_trade_daily_y2027m01_biz_date_platform_code_shop_id_ch_key;
 
 ALTER INDEX public.idx_trade_daily_ps ATTACH PARTITION public.fact_trade_daily_y2027m01_biz_date_platform_code_shop_id_idx;
@@ -11236,6 +11353,12 @@ ALTER INDEX public.uq_traffic_daily_caliber_key ATTACH PARTITION public.fact_tra
 ALTER INDEX public.idx_traffic_daily_ps ATTACH PARTITION public.fact_traffic_daily_y202703_biz_date_platform_code_shop_id_idx;
 
 ALTER INDEX public.fact_traffic_daily_pkey ATTACH PARTITION public.fact_traffic_daily_y202703_pkey;
+
+ALTER INDEX public.uq_traffic_daily_caliber_key ATTACH PARTITION public.fact_traffic_daily_y202704_biz_date_platform_code_shop_id_c_key;
+
+ALTER INDEX public.idx_traffic_daily_ps ATTACH PARTITION public.fact_traffic_daily_y202704_biz_date_platform_code_shop_id_idx;
+
+ALTER INDEX public.fact_traffic_daily_pkey ATTACH PARTITION public.fact_traffic_daily_y202704_pkey;
 
 ALTER INDEX public.uk_raw_batch_row ATTACH PARTITION public.raw_records_default_biz_date_batch_id_sheet_name_row_no_key;
 
@@ -11754,7 +11877,7 @@ CREATE TRIGGER trg_sync_roles_to_sys_role AFTER INSERT OR DELETE OR UPDATE ON pu
 
 CREATE TRIGGER trg_sync_user_to_sys_user_role AFTER INSERT OR DELETE OR UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION public.sync_user_to_sys_user_role();
 
--- ===== alter (772) =====
+-- ===== alter (775) =====
 ALTER TABLE ONLY public._deprecated_fact_jd_settlement_fees FORCE ROW LEVEL SECURITY;
 
 ALTER TABLE ONLY public.ad_plan FORCE ROW LEVEL SECURITY;
@@ -12161,6 +12284,8 @@ ALTER SEQUENCE public.live_rooms_id_seq OWNED BY public.live_rooms.id;
 
 ALTER SEQUENCE public.live_sessions_id_seq OWNED BY public.live_sessions.id;
 
+ALTER SEQUENCE public.mcp_plugins_id_seq OWNED BY public.mcp_plugins.id;
+
 ALTER SEQUENCE public.metric_definition_id_seq OWNED BY public.metric_definition.id;
 
 ALTER SEQUENCE public.multi_room_status_id_seq OWNED BY public.multi_room_status.id;
@@ -12548,6 +12673,8 @@ ALTER TABLE ONLY public.live_registrations ALTER COLUMN id SET DEFAULT nextval('
 ALTER TABLE ONLY public.live_rooms ALTER COLUMN id SET DEFAULT nextval('public.live_rooms_id_seq'::regclass);
 
 ALTER TABLE ONLY public.live_sessions ALTER COLUMN id SET DEFAULT nextval('public.live_sessions_id_seq'::regclass);
+
+ALTER TABLE ONLY public.mcp_plugins ALTER COLUMN id SET DEFAULT nextval('public.mcp_plugins_id_seq'::regclass);
 
 ALTER TABLE ONLY public.metric_definition ALTER COLUMN id SET DEFAULT nextval('public.metric_definition_id_seq'::regclass);
 
@@ -13119,6 +13246,8 @@ ALTER TABLE public.live_sessions ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.llm_provider_config ENABLE ROW LEVEL SECURITY;
 
+ALTER TABLE public.mcp_plugins ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE public.media_assets ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.media_draft_exports ENABLE ROW LEVEL SECURITY;
@@ -13311,7 +13440,7 @@ ALTER TABLE public.voice_profiles ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.workbench_widgets ENABLE ROW LEVEL SECURITY;
 
--- ===== policy (545) =====
+-- ===== policy (546) =====
 CREATE POLICY anchor_competency_profiles_tenant_isolation ON public.anchor_competency_profiles USING ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)) WITH CHECK ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer));
 
 CREATE POLICY compliance_learning_tasks_tenant_isolation ON public.compliance_learning_tasks USING ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)) WITH CHECK ((tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer));
@@ -14089,6 +14218,8 @@ CREATE POLICY p_live_sessions_write ON public.live_sessions USING ((public.rls_i
 CREATE POLICY p_llm_provider_config_select ON public.llm_provider_config FOR SELECT USING (public.rls_is_super_admin());
 
 CREATE POLICY p_llm_provider_config_write ON public.llm_provider_config USING (public.rls_is_super_admin()) WITH CHECK (public.rls_is_super_admin());
+
+CREATE POLICY p_mcp_plugins_tenant ON public.mcp_plugins USING (((tenant_id = public.rls_tenant_id()) OR public.rls_is_super_admin())) WITH CHECK (((tenant_id = public.rls_tenant_id()) OR public.rls_is_super_admin()));
 
 CREATE POLICY p_media_assets_tenant ON public.media_assets USING (((tenant_id = public.rls_tenant_id()) OR (public.rls_role() = 'super_admin'::text))) WITH CHECK (((tenant_id = public.rls_tenant_id()) OR (public.rls_role() = 'super_admin'::text)));
 

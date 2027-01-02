@@ -28,6 +28,7 @@ import { handsRoutes } from './routes/hands.js'
 import { complianceIngestRoutes } from './routes/compliance-ingest.js'
 import { integrationRoutes } from './routes/integrations.js'
 import { aiServicesRoutes } from './routes/ai-services.js'
+import { mcpPluginRoutes } from './routes/mcp-plugins.js'
 import { knowledgePlatformRoutes } from './routes/knowledge-platform.js'
 import { generationRoutes } from './routes/generation.js'
 import { mediaRoutes } from './routes/media.js'
@@ -203,6 +204,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
   await app.register(ingestManualUploadRoutes) // ingest 拆分(P2-1): 手动上传正式导入
   await app.register(omnichannelRoutes) // omnichannel: cross-platform dashboard & shelf shop analytics
   await app.register(aiServicesRoutes) // ai-services: OpenViking & WeKnora non-Docker status & optional deploy
+  await app.register(mcpPluginRoutes) // mcp-plugins: 内置与第三方 HTTP/SSE MCP 插件注册、探活与启停
   await app.register(knowledgeBaseRoutes) // kb: external WeKnora / RAGFlow / MaxKB client config & search
   await app.register(knowledgePlatformRoutes) // W9: 本地知识平台（pgvector / 入库 / 违禁词 / 引用回溯）
   await app.register(generationRoutes) // W10: PromptOps + 脚本/文案生成与审核

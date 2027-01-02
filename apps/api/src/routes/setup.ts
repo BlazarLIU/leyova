@@ -30,10 +30,17 @@ import {
   verifyInstallToken,
 } from '../services/setup.js'
 import {
+  autoWireExternalAiServices,
+  DEPLOY_TARGETS,
   inspectExternalAiServices,
   startAiServiceDeploy,
   type DeployTarget,
 } from '../services/ai-services-manager.js'
+import {
+  inspectDeploymentReadiness,
+  runBootstrapSetup,
+  type BootstrapTarget,
+} from '../services/deployment-readiness.js'
 
 const CONFIG_WHITELIST = new Set([
   'site_name',
@@ -647,7 +654,7 @@ export async function setupRoutes(app: FastifyInstance) {
     return sendOk(reply, { score, checks, metrics, status: state.status })
   })
 
-  // ── 安装向导：可选外部 AI 服务（OpenViking 记忆 / WeKnora 知识库，纯非 Docker）检测与一键部署 ──
+  // ── 安装向导：外部 AI 服务（OpenViking 记忆 / WeKnora 知识库）检测、一键部署与自动接线 ──
   app.get('/api/v1/setup/ai-services/status', async (request, reply) => {
     if (!(await requireToken(request, reply))) return
     try {
@@ -661,13 +668,47 @@ export async function setupRoutes(app: FastifyInstance) {
   app.post('/api/v1/setup/ai-services/deploy', async (request, reply) => {
     if (!(await requireToken(request, reply))) return
     const body = (request.body || {}) as { target?: string }
-    const validTargets: DeployTarget[] = ['openviking', 'weknora-lite', 'weknora-standard']
     const target = body.target as DeployTarget | undefined
-    if (!target || !validTargets.includes(target)) {
-      return sendError(reply, 400, '部署目标仅支持 openviking / weknora-lite / weknora-standard')
+    if (!target || !DEPLOY_TARGETS.includes(target)) {
+      return sendError(reply, 400, `部署目标仅支持 ${DEPLOY_TARGETS.join(' / ')}`)
     }
     const res = startAiServiceDeploy(target)
-    if (!res.accepted) return sendError(reply, 409, res.message)
+    if (!res.accepted) {
+      const code = res.message.includes('正在运行') ? 409 : 400
+      return sendError(reply, code, res.message)
+    }
     return sendOk(reply, res)
+  })
+
+  app.post('/api/v1/setup/ai-services/auto-wire', async (request, reply) => {
+    if (!(await requireToken(request, reply))) return
+    try {
+      const wired = await autoWireExternalAiServices()
+      return sendOk(reply, wired)
+    } catch (err) {
+      return sendError(reply, 500, (err as Error)?.message || '自动接入外部 AI 服务失败')
+    }
+  })
+
+  // ── 安装向导：全栈就绪清单与一键收口（内置 MCP + 平台人工兜底 + 外部 AI 增强） ──
+  app.get('/api/v1/setup/bootstrap/status', async (request, reply) => {
+    if (!(await requireToken(request, reply))) return
+    try {
+      const report = await inspectDeploymentReadiness(1)
+      return sendOk(reply, report)
+    } catch (err) {
+      return sendError(reply, 500, (err as Error)?.message || '获取初始化就绪清单失败')
+    }
+  })
+
+  app.post('/api/v1/setup/bootstrap/deploy', async (request, reply) => {
+    if (!(await requireToken(request, reply))) return
+    try {
+      const body = (request.body || {}) as { targets?: BootstrapTarget[] }
+      const res = await runBootstrapSetup({ targets: body.targets, tenantId: 1 })
+      return sendOk(reply, res)
+    } catch (err) {
+      return sendError(reply, 500, (err as Error)?.message || '执行一键初始化失败')
+    }
   })
 }

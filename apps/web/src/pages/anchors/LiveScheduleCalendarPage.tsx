@@ -395,14 +395,14 @@ export function LiveScheduleCalendarPage() {
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={goToday}>今天</Button>
           <div className="flex items-center rounded-lg border border-orbit-border overflow-hidden">
-            <button onClick={goPrev} className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronLeft className="w-4 h-4" /></button>
+            <button type="button" onClick={goPrev} aria-label="上个月" title="上个月" className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronLeft className="w-4 h-4" /></button>
             <span className="px-3 py-1.5 text-xs text-(--text-secondary) font-medium tabular-nums">{year} 年 {month + 1} 月</span>
-            <button onClick={goNext} className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronRight className="w-4 h-4" /></button>
+            <button type="button" onClick={goNext} aria-label="下个月" title="下个月" className="px-2 py-1.5 hover:bg-(--hover-bg) text-(--text-secondary)"><ChevronRight className="w-4 h-4" /></button>
           </div>
           <Button variant="secondary" onClick={() => { setRestDate(selectedDate || todayStr); setModalErr(''); setRestOpen(true) }}>
             <Coffee className="w-4 h-4" /> 排休
           </Button>
-          <Button variant="secondary" onClick={load} disabled={loading}><RefreshCw className="w-4 h-4" /></Button>
+          <Button variant="secondary" onClick={load} disabled={loading} aria-label="刷新排班" title="刷新排班"><RefreshCw className="w-4 h-4" /></Button>
         </div>
       </motion.div>
 

@@ -69,7 +69,7 @@ function systemSection(nav: ReturnType<typeof buildAiOpsNavigation>) {
 }
 
 describe('WP-C 管理区可见性', () => {
-  test('超管可见完整「系统与运维」六个管理入口', () => {
+  test('超管可见完整「系统与运维」七个管理入口', () => {
     const nav = buildAiOpsNavigation({
       isFinanceUser: false,
       isHrbpUser: false,
@@ -82,6 +82,7 @@ describe('WP-C 管理区可见性', () => {
     assert.deepEqual(hrefs, [
       '/system/audit-logs',
       '/system/config',
+      '/system/mcp-plugins',
       '/system/platforms',
       '/system/roles',
       '/system/rooms',

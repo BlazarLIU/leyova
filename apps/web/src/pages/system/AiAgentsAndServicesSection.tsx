@@ -124,6 +124,9 @@ interface HandRunItem {
 
 interface ExternalServicesStatus {
   checkedAt: string
+  runtimeMode?: 'docker' | 'host'
+  deploySupported?: boolean
+  deployUnsupportedReason?: string
   hostCapabilities: {
     hasUv: boolean
     hasGo: boolean
@@ -1457,22 +1460,44 @@ function ExternalAiServicesPanel() {
     return () => window.clearInterval(timer)
   }, [svc?.deployJob.status, refreshStatus])
 
-  const triggerDeploy = async (target: 'openviking' | 'weknora-lite' | 'weknora-standard') => {
+  const [autoWiring, setAutoWiring] = useState(false)
+
+  const triggerDeploy = async (
+    target: 'all' | 'openviking' | 'weknora-auto' | 'weknora-lite' | 'weknora-standard',
+  ) => {
     setDeployingTarget(target)
     setErr('')
     setMsg('')
     try {
       await api.post('/system/ai-services/deploy', {
         target,
-        bindWeKnora: target !== 'openviking',
+        bindWeKnora: target === 'all' || target.startsWith('weknora'),
         baseUrl: kb.baseUrl || 'http://127.0.0.1:18080',
       })
-      setMsg(`已启动纯非 Docker 部署任务（${target}），下方可实时查看日志`)
+      setMsg(`已启动一键部署与自动接入任务（${target}），下方可实时查看日志`)
       await refreshStatus()
     } catch (e: any) {
       setErr(e?.message || '启动部署任务失败')
     } finally {
       setDeployingTarget(null)
+    }
+  }
+
+  const triggerAutoWire = async () => {
+    setAutoWiring(true)
+    setErr('')
+    setMsg('')
+    try {
+      const res = await api.post<{
+        openviking: { wired: boolean; reason: string }
+        weknora: { wired: boolean; reason: string }
+      }>('/system/ai-services/auto-wire', {})
+      setMsg(`自动接线完成 — OpenViking：${res.openviking.reason}；WeKnora：${res.weknora.reason}`)
+      await loadInitial()
+    } catch (e: any) {
+      setErr(e?.message || '自动探测接入失败')
+    } finally {
+      setAutoWiring(false)
     }
   }
 
@@ -1592,16 +1617,38 @@ function ExternalAiServicesPanel() {
 
       <Card>
         <CardHeader
-          title="外部 AI 引擎状态（纯非 Docker 原生进程）"
-          subtitle="实时检测宿主机能力、OpenViking 语义记忆与 Tencent WeKnora 企业知识库运行状态"
+          title="外部 AI 引擎状态（OpenViking 记忆 / WeKnora 知识库）"
+          subtitle="实时检测宿主机或容器环境能力；支持宿主机一键全套部署并自动写入密钥，或自动接入已启动的容器服务"
           actions={
-            <Button size="sm" variant="ghost" onClick={() => void refreshStatus()} disabled={loading}>
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              重新检测
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {svc?.deploySupported !== false && (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running'}
+                  onClick={() => void triggerDeploy('all')}
+                >
+                  {deployingTarget === 'all' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  一键部署并接入全套
+                </Button>
+              )}
+              <Button size="sm" variant="outline" onClick={() => void triggerAutoWire()} disabled={autoWiring}>
+                {autoWiring && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                自动探测并接入
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => void refreshStatus()} disabled={loading}>
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                重新检测
+              </Button>
+            </div>
           }
         />
         <CardBody className="space-y-4">
+          {svc?.runtimeMode === 'docker' && (
+            <div className="rounded-xl border border-orbit-border bg-orbit-surface2 p-3 text-xs text-(--text-muted)">
+              当前 API 运行在 Docker 容器中（只读文件系统）：请通过 <code className="font-mono text-(--text-primary)">docker compose --profile ai up -d</code> 启动 OpenViking 与 WeKnora 容器，然后点击右上角「自动探测并接入」即可自动完成连接与密钥签发。
+            </div>
+          )}
           {caps && (
             <div className="flex flex-wrap gap-2">
               {[
@@ -1674,7 +1721,7 @@ function ExternalAiServicesPanel() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running'}
+                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running' || svc?.deploySupported === false}
                   onClick={() => void triggerDeploy('openviking')}
                 >
                   {deployingTarget === 'openviking' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -1715,7 +1762,7 @@ function ExternalAiServicesPanel() {
                 <Button
                   size="sm"
                   variant="primary"
-                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running'}
+                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running' || svc?.deploySupported === false}
                   onClick={() => void triggerDeploy('weknora-standard')}
                 >
                   部署标准版（支持多成员协作）
@@ -1723,7 +1770,7 @@ function ExternalAiServicesPanel() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running'}
+                  disabled={deployingTarget !== null || svc?.deployJob.status === 'running' || svc?.deploySupported === false}
                   onClick={() => void triggerDeploy('weknora-lite')}
                 >
                   部署 Lite 版（单机免库）

@@ -81,6 +81,7 @@ export function PlatformManagementPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)
   const [syncingShopId, setSyncingShopId] = useState<number | null>(null)
+  const [applyingFallback, setApplyingFallback] = useState(false)
   const [automationHealth, setAutomationHealth] = useState<AutomationHealth | null>(null)
   const [runningCatchup, setRunningCatchup] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
@@ -254,6 +255,23 @@ export function PlatformManagementPage() {
     }
   }
 
+  const handleManualFallback = async () => {
+    setApplyingFallback(true)
+    try {
+      const res = await api.post<{ updatedCount: number }>('/platforms/shops/manual-fallback', {})
+      setMsg(
+        res.updatedCount > 0
+          ? `已将 ${res.updatedCount} 家未配置凭证的店铺设为人工上传模式（无需外部凭证即可上传 CSV/Excel）`
+          : '当前所有缺凭证店铺均已处于人工上传模式',
+      )
+      await load()
+    } catch (e: any) {
+      setMsg(e?.message || '批量设置人工上传模式失败')
+    } finally {
+      setApplyingFallback(false)
+    }
+  }
+
   return (
     <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6 max-w-400 w-full">
       <motion.div {...fadeIn}>
@@ -274,6 +292,31 @@ export function PlatformManagementPage() {
         <div className="py-20 text-center text-sm text-(--text-muted)">加载中…</div>
       ) : (
         <>
+          {(() => {
+            const allShops = platforms.flatMap((p) => p.shops || [])
+            const authorizedCnt = allShops.filter((s) => s.authStatus === 'authorized' && s.hasCredentials).length
+            const manualCnt = allShops.filter((s) => s.authStatus === 'manual_only').length
+            const unconfiguredCnt = allShops.filter((s) => !s.hasCredentials && s.authStatus !== 'manual_only').length
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orbit-border bg-orbit-surface2 px-4 py-3 text-xs">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-(--text-primary)">
+                    店铺接入与数据上传兜底：已授权 API {authorizedCnt} 家 · 人工上传模式 {manualCnt} 家 · 待兜底 {unconfiguredCnt} 家
+                  </div>
+                  <div className="text-(--text-muted)">
+                    未授权店铺可设为人工上传模式运行，无需外部连接器凭证即可直接上传 CSV / Excel 数据使用
+                  </div>
+                </div>
+                <button
+                  onClick={handleManualFallback}
+                  disabled={applyingFallback}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-orbit-border bg-orbit-surface px-3 py-1.5 text-xs font-medium text-(--text-primary) hover:bg-(--hover-bg) disabled:opacity-50"
+                >
+                  {applyingFallback ? '处理中…' : '将所有未配置凭证的店铺设为人工上传模式'}
+                </button>
+              </div>
+            )
+          })()}
           {platforms.length > 0 && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <ShareChart

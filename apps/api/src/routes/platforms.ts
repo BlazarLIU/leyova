@@ -520,5 +520,44 @@ export async function platformRoutes(app: FastifyInstance) {
       return sendError(reply, 500, '更新店铺凭证失败')
     }
   })
+
+  // ── POST /api/v1/platforms/shops/manual-fallback ── 将所有缺凭证未授权店铺统一设为人工上传模式
+  app.post(
+    '/api/v1/platforms/shops/manual-fallback',
+    { preHandler: [requireRole(['super_admin'])] },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        const result = await withRlsContext(request, async (client) => {
+          const updated = await client.query<{ id: number; platform_code: string; shop_name: string }>(
+            `UPDATE public.dim_shop
+                SET auth_status = 'manual_only',
+                    updated_at = now()
+              WHERE status = 'active'
+                AND (auth_status IS NULL OR auth_status = '' OR auth_status = 'unauthorized')
+                AND COALESCE(auth_token_info->>'accessToken', '') = ''
+            RETURNING id, platform_code, shop_name`,
+          )
+          if (updated.rows.length > 0) {
+            await writeAuditLog(client, {
+              request,
+              action: 'platform.shops.manual_fallback',
+              resourceType: 'dim_shop',
+              resourceId: updated.rows.map((r) => r.id).join(','),
+              afterData: { count: updated.rows.length },
+            })
+          }
+          return updated.rows
+        })
+
+        return sendOk(reply, {
+          updatedCount: result.length,
+          shops: result,
+        })
+      } catch (err) {
+        request.log.error({ err }, 'Failed to apply manual-only shop fallback')
+        return sendError(reply, 500, '批量设置人工上传兜底失败')
+      }
+    },
+  )
 }
 

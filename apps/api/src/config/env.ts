@@ -122,3 +122,23 @@ if (parsed.NODE_ENV === 'production') {
 }
 
 export const env = parsed
+
+/** 部署或接入 OpenViking 后同步更新运行时内存与 process.env，避免重启进程才生效 */
+export function applyRuntimeOpenVikingConfig(opts: {
+  apiBase?: string
+  apiKey?: string
+  memoryEnabled?: boolean
+}): void {
+  if (opts.apiBase) {
+    parsed.OPENVIKING_API_BASE = opts.apiBase
+    process.env.OPENVIKING_API_BASE = opts.apiBase
+  }
+  if (opts.apiKey !== undefined) {
+    parsed.OPENVIKING_API_KEY = opts.apiKey
+    process.env.OPENVIKING_API_KEY = opts.apiKey
+  }
+  if (opts.memoryEnabled !== undefined) {
+    parsed.OPENVIKING_MEMORY_ENABLED = opts.memoryEnabled
+    process.env.OPENVIKING_MEMORY_ENABLED = opts.memoryEnabled ? 'true' : 'false'
+  }
+}

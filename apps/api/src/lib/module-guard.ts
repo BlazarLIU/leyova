@@ -115,6 +115,7 @@ const MODULE_MAP: Array<{ prefix: string; module: string | string[] }> = [
   // 集成中心（W8）/ 本地知识平台：超管配置域
   { prefix: '/api/v1/integrations',      module: 'system_ai' },
   { prefix: '/api/v1/kb',                module: 'system_ai' },
+  { prefix: '/api/v1/mcp-plugins',       module: 'system_config' },
   // ── 内容智能闭环（W9–W13）──
   // 媒体流水线 / 脚本生成 / PromptOps 属内容生产
   { prefix: '/api/v1/media',             module: 'ai_content' },

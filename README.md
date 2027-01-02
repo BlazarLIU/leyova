@@ -81,19 +81,37 @@ Web 控制台 (React 19 + Vite 6 + Recharts 3) ─┐
 
 ## 快速开始
 
-### 方式一：Docker Compose 部署
+### 推荐：统一一键部署脚本（Docker / 宿主机自动识别）
+
+新环境无需预先准备外部记忆库、第三方插件或平台 OAuth 凭证，可直接通过根目录 `scripts/bootstrap.sh` 一键初始化环境与强随机密钥：
+
+```bash
+# 自动选择 Docker 或宿主机模式，并尝试拉起/接入 OpenViking + WeKnora（失败自动降级内置 PG 能力）
+./scripts/bootstrap.sh
+
+# 轻量模式：仅启动核心服务 + 内置知识库/记忆 + 内置 MCP 网关
+./scripts/bootstrap.sh --no-ai
+
+# 指定运行模式（docker / host）
+./scripts/bootstrap.sh --mode docker
+./scripts/bootstrap.sh --mode host
+```
+
+脚本幂等可执行，会自动补齐 `.env` 强随机密钥、确保内置 MCP 数据网关登记、并将未配置凭证的店铺自动置为人工上传模式；完成后访问 `http://localhost:5513/setup` 即可创建首位管理员。
+
+### 方式一：手动 Docker Compose 部署
 
 前置依赖：Docker & Docker Compose。
 
 ```bash
 cp .env.example .env
 # 请替换 .env 中的 DB_PASSWORD / SESSION_SECRET / API_ENCRYPTION_KEY /
-# LEYOVA_MCP_TOKEN / LEYOVA_MCP_SIGNING_SECRET 为强随机值（例如 openssl rand -hex 32）
+# LEYOVA_MCP_TOKEN / LEYOVA_MCP_SIGNING_SECRET 为强随机值（或直接运行 ./scripts/bootstrap.sh --mode docker 自动生成）
 
 docker compose up -d
 
-# 如需同时启用 OpenViking 语义记忆容器：
-# docker compose --profile openviking up -d
+# 如需同时一键拉起 OpenViking 记忆与 WeKnora（+ Qdrant + DocReader）知识库容器：
+# docker compose --profile ai up -d
 ```
 
 - **首次初始化**：新库初始化后无预设管理员密码，访问前端 `http://localhost:5513` 会自动跳转至 `/setup`，使用服务端启动日志输出的一次性安装 Token（或提前在 `.env` 中配置 `LEYOVA_SETUP_TOKEN`）创建首位 `super_admin`。
@@ -133,19 +151,25 @@ pnpm build
 | :--- | :--- | :--- | :--- |
 | **本地知识平台（`kb_collections`）** | **原生内置（默认开启）** | 文档清洗分块、向量/关键词混合检索、违禁词库与引用回溯 | 随 PostgreSQL（`vector` + `pg_trgm`）开箱即用 |
 | **本地分级记忆（`assistant_memory_items`）** | **原生内置（默认开启）** | 会话/个人/角色/组织四域记忆、ACL 隔离、冲突待审与衰减排序 | 随主库开箱即用；不依赖外部服务 |
-| **WeKnora + Qdrant（+ DocReader）** | 可选外部增强 | 复杂多格式文档解析与外部 RAG 检索 | 在「系统配置与 AI」填写对接端点与 `X-API-Key`（或配置 `KNOWLEDGE_BASE_API_BASE` / `KNOWLEDGE_BASE_API_KEY`）；支持接入 WeKnora / RAGFlow / MaxKB |
-| **OpenViking** | 可选外部增强 | 跨会话语义记忆引擎增强 | 容器模式执行 `docker compose --profile openviking up -d` 并开启 `OPENVIKING_MEMORY_ENABLED=true`；或配置 `OPENVIKING_API_BASE` / `OPENVIKING_API_KEY` |
+| 平台与连接器兜底 | **原生内置人工上传模式** | 无官方 OAuth 凭证时自动设为 `manual_only`，直接支持 CSV / Excel 上传；后续可在「平台与渠道管理」绑定 API 凭证 |
+| 内置与第三方 MCP 插件 | **内置网关默认开启 + HTTP/SSE 插件** | 内置 `leyova-data-gateway`（`/mcp`）开箱可用；第三方远程 HTTP/SSE 插件可在「系统运维 → MCP 插件网关」一键接入、加密存储凭证与发现工具 |
+| **WeKnora + Qdrant（+ DocReader）** | 可选外部增强 | 复杂多格式文档解析与外部 RAG 检索 | 容器模式使用 `--profile ai` 或 `--profile weknora`；宿主机一键部署后自动创建服务账号、签发 `X-API-Key` 并写入配置（也可在「系统配置与 AI」手动填入） |
+| **OpenViking** | 可选外部增强 | 跨会话语义记忆引擎增强 | 容器模式使用 `--profile ai` 或 `--profile openviking`；宿主机一键部署后自动将密钥与 `OPENVIKING_MEMORY_ENABLED=true` 写入配置并热生效 |
 
-如需在非 Docker 环境下快速部署或排查这两个可选外部增强服务，可使用脚本或后台「系统配置与 AI」页触发（未部署时主链路自动使用内置知识库与记忆）：
+可在 `/setup` 首次初始化向导、后台「系统配置与 AI」页面或终端一键部署并自动完成接线（未部署时主链路自动使用内置知识库与记忆）：
 
 ```bash
 # 查看外部 AI 依赖与服务状态
 ./scripts/ai-services.sh status
 
-# 按需部署 OpenViking 长期记忆或 WeKnora 知识库
+# 宿主机一键部署并接线全套外部 AI 引擎（OpenViking + WeKnora，自动探测标准版或 Lite 版）
+./scripts/ai-services.sh deploy-all
+
+# 或按需单独部署某一项
 ./scripts/ai-services.sh deploy-openviking
+./scripts/ai-services.sh deploy-weknora-auto
 ./scripts/ai-services.sh deploy-weknora-lite      # 单机免库 Lite 版
-./scripts/ai-services.sh deploy-weknora-standard  # 标准版（含 Qdrant）
+./scripts/ai-services.sh deploy-weknora-standard  # 标准版（PostgreSQL + Qdrant + Redis）
 ```
 
 ## 目录结构
@@ -159,8 +183,8 @@ leyova/
 ├── database/
 │   ├── 01_schema.sql     # 全量基线 Schema
 │   ├── 02_seed.sql       # 默认角色、模块目录、系统配置、告警与目标模板
-│   └── migrations/       # 增量 SQL 迁移链（100~252，共 148 个 SQL 文件）
-├── scripts/              # 架构守卫、健康探测、就绪度巡检、备份还原与外部 AI 服务脚本
+│   └── migrations/       # 增量 SQL 迁移链（100~253，共 149 个 SQL 文件）
+├── scripts/              # 一键部署 (bootstrap.sh)、架构守卫、健康探测、就绪度巡检与外部 AI 服务脚本
 ├── docker-compose.yml    # 全栈与可选 OpenViking 容器编排
 └── ecosystem.config.cjs  # PM2 进程部署模板
 ```

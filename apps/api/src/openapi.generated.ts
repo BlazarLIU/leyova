@@ -12291,6 +12291,209 @@ export const openapiSpec = {
         }
       }
     },
+    "/api/v1/mcp-plugins": {
+      "get": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "GET /api/v1/mcp-plugins",
+        "description": "GET /api/v1/mcp-plugins",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/mcp-plugins",
+        "description": "POST /api/v1/mcp-plugins",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp-plugins/{id}": {
+      "delete": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "DELETE /api/v1/mcp-plugins/{id}",
+        "description": "DELETE /api/v1/mcp-plugins/{id}",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp-plugins/{id}/test": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/mcp-plugins/{id}/test",
+        "description": "POST /api/v1/mcp-plugins/{id}/test",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp-plugins/{id}/toggle": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/mcp-plugins/{id}/toggle",
+        "description": "POST /api/v1/mcp-plugins/{id}/toggle",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
     "/api/v1/members/overview": {
       "get": {
         "tags": [
@@ -15289,6 +15492,47 @@ export const openapiSpec = {
         }
       }
     },
+    "/api/v1/platforms/shops/manual-fallback": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/platforms/shops/manual-fallback",
+        "description": "POST /api/v1/platforms/shops/manual-fallback",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
     "/api/v1/promotions/rules": {
       "get": {
         "tags": [
@@ -17198,6 +17442,47 @@ export const openapiSpec = {
         }
       }
     },
+    "/api/v1/setup/ai-services/auto-wire": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/setup/ai-services/auto-wire",
+        "description": "POST /api/v1/setup/ai-services/auto-wire",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
     "/api/v1/setup/ai-services/deploy": {
       "post": {
         "tags": [
@@ -17526,6 +17811,88 @@ export const openapiSpec = {
         }
       }
     },
+    "/api/v1/setup/bootstrap/deploy": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/setup/bootstrap/deploy",
+        "description": "POST /api/v1/setup/bootstrap/deploy",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/setup/bootstrap/status": {
+      "get": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "GET /api/v1/setup/bootstrap/status",
+        "description": "GET /api/v1/setup/bootstrap/status",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
     "/api/v1/setup/health": {
       "get": {
         "tags": [
@@ -17738,6 +18105,47 @@ export const openapiSpec = {
         ],
         "summary": "POST /api/v1/setup/tenant",
         "description": "POST /api/v1/setup/tenant",
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或会话过期"
+          },
+          "403": {
+            "description": "无权访问该资源"
+          },
+          "404": {
+            "description": "资源不存在"
+          },
+          "500": {
+            "description": "服务内部错误"
+          }
+        }
+      }
+    },
+    "/api/v1/system/ai-services/auto-wire": {
+      "post": {
+        "tags": [
+          "V1"
+        ],
+        "summary": "POST /api/v1/system/ai-services/auto-wire",
+        "description": "POST /api/v1/system/ai-services/auto-wire",
         "responses": {
           "200": {
             "description": "请求成功",

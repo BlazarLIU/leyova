@@ -79,13 +79,41 @@ export function SetupPage() {
   const [modelApiKey, setModelApiKey] = useState('')
   const [modelTest, setModelTest] = useState('')
   const [aiSvcStatus, setAiSvcStatus] = useState<{
+    runtimeMode?: 'docker' | 'host'
+    deploySupported?: boolean
+    deployUnsupportedReason?: string
     hostCapabilities?: { hasPgSearch?: boolean; hasUv?: boolean; hasGo?: boolean }
-    openviking?: { healthy?: boolean; reachable?: boolean; baseUrl?: string; error?: string }
-    weknora?: { healthy?: boolean; reachable?: boolean; baseUrl?: string; error?: string }
-    deployJob?: { status?: string; target?: string | null; logs?: string[] }
+    openviking?: { healthy?: boolean; reachable?: boolean; memoryEnabled?: boolean; apiKeyConfigured?: boolean; baseUrl?: string; error?: string }
+    weknora?: { healthy?: boolean; reachable?: boolean; providerActive?: boolean; apiKeyConfigured?: boolean; baseUrl?: string; error?: string }
+    deployJob?: { status?: string; target?: string | null; exitCode?: number | null; logs?: string[] }
   } | null>(null)
   const [aiSvcMsg, setAiSvcMsg] = useState('')
   const [aiSvcLoading, setAiSvcLoading] = useState(false)
+  const [bootstrapStatus, setBootstrapStatus] = useState<{
+    core?: { api?: string; web?: string; db?: string; standaloneMcp?: string }
+    internalCapabilities?: { localKb?: boolean; localMemory?: boolean }
+    externalAi?: {
+      runtimeMode?: 'docker' | 'host'
+      deploySupported?: boolean
+      deployJobStatus?: string
+      openviking?: { installed?: boolean; reachable?: boolean; wired?: boolean; reason?: string }
+      weknora?: { installed?: boolean; reachable?: boolean; wired?: boolean; reason?: string }
+      fallbackActive?: boolean
+    }
+    mcp?: { builtinRegistered?: boolean; builtinHealthy?: boolean; endpoint?: string }
+    plugins?: { total?: number; enabled?: number; healthy?: number }
+    platforms?: {
+      enabledPlatforms?: number
+      shops?: number
+      manualOnlyShops?: number
+      unconfiguredShops?: number
+    }
+    ready?: boolean
+    nextActions?: string[]
+  } | null>(null)
+  const [bootstrapBusy, setBootstrapBusy] = useState(false)
+  const [bootstrapHint, setBootstrapHint] = useState('')
+  const [dockerCommand, setDockerCommand] = useState('')
 
   useEffect(() => {
     api
@@ -244,10 +272,13 @@ export function SetupPage() {
 
   const checkAiServices = async () => {
     setAiSvcLoading(true)
-    setAiSvcMsg('')
     try {
-      const res = await setupFetch<NonNullable<typeof aiSvcStatus>>('/api/v1/setup/ai-services/status', token)
+      const [res, bs] = await Promise.all([
+        setupFetch<NonNullable<typeof aiSvcStatus>>('/api/v1/setup/ai-services/status', token),
+        setupFetch<NonNullable<typeof bootstrapStatus>>('/api/v1/setup/bootstrap/status', token).catch(() => null),
+      ])
       setAiSvcStatus(res)
+      if (bs) setBootstrapStatus(bs)
     } catch (err: any) {
       setAiSvcMsg(`检测失败：${err.message}`)
     } finally {
@@ -255,15 +286,68 @@ export function SetupPage() {
     }
   }
 
-  const deployAiService = async (target: 'openviking' | 'weknora-lite' | 'weknora-standard') => {
+  const runBootstrapDeploy = async () => {
+    setBootstrapBusy(true)
+    setBootstrapHint('')
+    setDockerCommand('')
+    try {
+      const res = await setupFetch<{
+        mode: 'docker' | 'host'
+        accepted: boolean
+        command?: string
+        hint?: string
+        mcpRegistered: boolean
+        manualFallbackUpdated: number
+      }>('/api/v1/setup/bootstrap/deploy', token, {})
+      if (res.command) setDockerCommand(res.command)
+      setBootstrapHint(
+        res.hint ||
+          `已完成内置 MCP 注册与店铺人工上传兜底（更新 ${res.manualFallbackUpdated} 家缺凭证店铺）`,
+      )
+      await checkAiServices()
+    } catch (err: any) {
+      setBootstrapHint(`初始化执行失败：${err.message}`)
+    } finally {
+      setBootstrapBusy(false)
+    }
+  }
+
+  useEffect(() => {
+    if (aiSvcStatus?.deployJob?.status !== 'running' || token.trim().length < 8) return
+    const timer = window.setInterval(() => {
+      void setupFetch<NonNullable<typeof aiSvcStatus>>('/api/v1/setup/ai-services/status', token)
+        .then((res) => setAiSvcStatus(res))
+        .catch(() => undefined)
+    }, 2500)
+    return () => window.clearInterval(timer)
+  }, [aiSvcStatus?.deployJob?.status, token])
+
+  const deployAiService = async (target: 'all' | 'openviking' | 'weknora-auto' | 'weknora-lite' | 'weknora-standard') => {
     setAiSvcLoading(true)
     setAiSvcMsg('')
     try {
       await setupFetch('/api/v1/setup/ai-services/deploy', token, { target })
-      setAiSvcMsg(`已触发非 Docker 部署（${target}），稍后点击「重新检测」查看进度`)
+      setAiSvcMsg(`已启动部署与自动接入任务（${target}），下方可实时查看执行进度`)
       await checkAiServices()
     } catch (err: any) {
       setAiSvcMsg(`启动部署失败：${err.message}`)
+    } finally {
+      setAiSvcLoading(false)
+    }
+  }
+
+  const autoWireAiServices = async () => {
+    setAiSvcLoading(true)
+    setAiSvcMsg('')
+    try {
+      const res = await setupFetch<{
+        openviking: { wired: boolean; reason: string }
+        weknora: { wired: boolean; reason: string }
+      }>('/api/v1/setup/ai-services/auto-wire', token, {})
+      setAiSvcMsg(`OpenViking：${res.openviking.reason}；WeKnora：${res.weknora.reason}`)
+      await checkAiServices()
+    } catch (err: any) {
+      setAiSvcMsg(`自动接入失败：${err.message}`)
     } finally {
       setAiSvcLoading(false)
     }
@@ -649,6 +733,88 @@ export function SetupPage() {
               </div>
             </div>
 
+            <div className="rounded-lg border border-orbit-border bg-orbit-surface2 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-sm font-semibold text-(--text-primary)">
+                    运行环境一键初始化与就绪清单
+                  </div>
+                  <div className="text-xs text-(--text-muted)">
+                    未部署外部记忆/插件时，主链路自动使用内置 PG 知识库、分级记忆与内置 MCP 数据网关，无凭证店铺自动转为人工上传模式
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={aiSvcLoading || token.trim().length < 8}
+                    onClick={checkAiServices}
+                  >
+                    {aiSvcLoading ? '检测中…' : '检测全栈状态'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={bootstrapBusy || token.trim().length < 8}
+                    onClick={runBootstrapDeploy}
+                  >
+                    {bootstrapBusy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                    {aiSvcStatus?.deploySupported === false ? '执行内置兜底并生成命令' : '一键部署缺失组件并完成接线'}
+                  </Button>
+                </div>
+              </div>
+
+              {bootstrapHint && (
+                <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2 text-xs text-(--text-primary) space-y-1.5">
+                  <div>{bootstrapHint}</div>
+                  {dockerCommand && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <code className="rounded bg-orbit-surface2 px-2 py-1 font-mono text-[11px]">{dockerCommand}</code>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(dockerCommand)
+                          setBootstrapHint('已复制 Docker 一键命令，请在宿主机执行后点击「检测全栈状态」')
+                        }}
+                      >
+                        复制宿主机一键命令
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {bootstrapStatus && (
+                <div className="grid gap-2 text-xs sm:grid-cols-2">
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">核心服务：</span>
+                    DB {bootstrapStatus.core?.db === 'ok' ? '正常' : '异常'} · API 正常 · 独立 MCP {bootstrapStatus.core?.standaloneMcp === 'ok' ? '在线' : '按需'}
+                  </div>
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">内置知识与记忆：</span>
+                    {bootstrapStatus.internalCapabilities?.localKb ? 'PG pgvector + 记忆已就绪' : 'PG 记忆已就绪'}
+                  </div>
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">内置与第三方 MCP：</span>
+                    {bootstrapStatus.mcp?.builtinRegistered ? '内置已登记' : '待登记'} · 第三方 {bootstrapStatus.plugins?.enabled ?? 0} 启用（{bootstrapStatus.plugins?.healthy ?? 0} 健康）
+                  </div>
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">平台与店铺兜底：</span>
+                    启用 {bootstrapStatus.platforms?.enabledPlatforms ?? 0} 平台 · 人工模式 {bootstrapStatus.platforms?.manualOnlyShops ?? 0} 家 · 待兜底 {bootstrapStatus.platforms?.unconfiguredShops ?? 0} 家
+                  </div>
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">OpenViking 记忆：</span>
+                    {bootstrapStatus.externalAi?.openviking?.wired ? '已部署已接入' : '已自动降级内置记忆'}
+                  </div>
+                  <div className="rounded border border-orbit-border bg-orbit-surface px-3 py-2">
+                    <span className="font-medium text-(--text-primary)">WeKnora 知识库：</span>
+                    {bootstrapStatus.externalAi?.weknora?.wired ? '已部署已接入' : '已自动降级内置知识库'}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <details className="rounded-lg border border-orbit-border p-3">
               <summary
                 className="cursor-pointer text-sm font-medium text-(--text-primary)"
@@ -656,33 +822,53 @@ export function SetupPage() {
                   if (!aiSvcStatus && token.trim().length >= 8) void checkAiServices()
                 }}
               >
-                检测与可选非 Docker 部署外部 AI 引擎（OpenViking 记忆 / WeKnora 知识库）
+                高级选项：外部 AI 引擎单组件检测与部署（OpenViking / WeKnora）
               </summary>
               <div className="mt-3 space-y-3 text-xs text-(--text-secondary)">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" size="sm" disabled={aiSvcLoading} onClick={checkAiServices}>
-                    {aiSvcLoading ? '检测中…' : '重新检测外部 AI 引擎'}
+                    {aiSvcLoading ? '检测中…' : '重新检测'}
                   </Button>
-                  {aiSvcMsg && <span>{aiSvcMsg}</span>}
+                  {aiSvcStatus?.deploySupported !== false ? (
+                    <Button
+                      size="sm"
+                      disabled={aiSvcLoading || aiSvcStatus?.deployJob?.status === 'running'}
+                      onClick={() => deployAiService('all')}
+                    >
+                      一键部署并接入全套 AI 引擎
+                    </Button>
+                  ) : null}
+                  <Button variant="outline" size="sm" disabled={aiSvcLoading} onClick={autoWireAiServices}>
+                    自动探测并接入已有服务
+                  </Button>
+                  {aiSvcMsg && <span className="text-(--text-primary)">{aiSvcMsg}</span>}
                 </div>
+
+                {aiSvcStatus?.runtimeMode === 'docker' && (
+                  <div className="rounded border border-orbit-border bg-orbit-surface2 p-2.5 text-[11.5px] text-(--text-muted)">
+                    检测到当前运行在 Docker 容器中：请使用 <code className="font-mono text-(--text-primary)">docker compose --profile ai up -d</code> 拉起 OpenViking 与 WeKnora 容器，再点击上方「自动探测并接入已有服务」即可自动完成密钥与知识库绑定。
+                  </div>
+                )}
+
                 {aiSvcStatus && (
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="rounded border border-orbit-border bg-orbit-surface p-3 space-y-2">
                       <div className="font-medium text-(--text-primary)">
                         OpenViking 语义记忆：{aiSvcStatus.openviking?.healthy ? '已就绪' : '未就绪'}
                       </div>
-                      <div className="text-(--text-tertiary)">
-                        {aiSvcStatus.openviking?.baseUrl || 'http://127.0.0.1:1933'}
+                      <div className="text-(--text-muted)">
+                        {aiSvcStatus.openviking?.baseUrl || 'http://127.0.0.1:1933'} · 开关：
+                        {aiSvcStatus.openviking?.memoryEnabled ? '已开启' : '未开启'}
                         {aiSvcStatus.openviking?.error ? `（${aiSvcStatus.openviking.error}）` : ''}
                       </div>
-                      {!aiSvcStatus.openviking?.healthy && (
+                      {!aiSvcStatus.openviking?.healthy && aiSvcStatus.deploySupported !== false && (
                         <Button
                           variant="outline"
                           size="sm"
-                          disabled={aiSvcLoading}
+                          disabled={aiSvcLoading || aiSvcStatus.deployJob?.status === 'running'}
                           onClick={() => deployAiService('openviking')}
                         >
-                          一键非 Docker 部署 OpenViking
+                          单独部署 OpenViking
                         </Button>
                       )}
                     </div>
@@ -690,30 +876,42 @@ export function SetupPage() {
                       <div className="font-medium text-(--text-primary)">
                         Tencent WeKnora 知识库：{aiSvcStatus.weknora?.healthy ? '在线' : '未部署'}
                       </div>
-                      <div className="text-(--text-tertiary)">
-                        {aiSvcStatus.weknora?.baseUrl || 'http://127.0.0.1:18080'}
+                      <div className="text-(--text-muted)">
+                        {aiSvcStatus.weknora?.baseUrl || 'http://127.0.0.1:18080'} · 接入：
+                        {aiSvcStatus.weknora?.providerActive && aiSvcStatus.weknora?.apiKeyConfigured ? '已绑定' : '未绑定'}
                       </div>
-                      {!aiSvcStatus.weknora?.healthy && (
+                      {!aiSvcStatus.weknora?.healthy && aiSvcStatus.deploySupported !== false && (
                         <div className="flex flex-wrap gap-2">
                           <Button
                             variant="outline"
                             size="sm"
-                            disabled={aiSvcLoading}
+                            disabled={aiSvcLoading || aiSvcStatus.deployJob?.status === 'running'}
                             onClick={() => deployAiService('weknora-standard')}
                           >
-                            部署标准版（多成员工作空间）
+                            部署标准版
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
-                            disabled={aiSvcLoading}
+                            disabled={aiSvcLoading || aiSvcStatus.deployJob?.status === 'running'}
                             onClick={() => deployAiService('weknora-lite')}
                           >
-                            部署 Lite 版（单机）
+                            部署 Lite 版
                           </Button>
                         </div>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {aiSvcStatus?.deployJob && aiSvcStatus.deployJob.status && aiSvcStatus.deployJob.status !== 'idle' && (
+                  <div className="rounded border border-orbit-border bg-orbit-surface2 p-2.5 space-y-1">
+                    <div className="font-medium text-(--text-primary)">
+                      部署任务：{aiSvcStatus.deployJob.target}（{aiSvcStatus.deployJob.status}）
+                    </div>
+                    <pre className="max-h-36 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-(--text-muted)">
+                      {(aiSvcStatus.deployJob.logs || []).join('\n') || '等待输出…'}
+                    </pre>
                   </div>
                 )}
               </div>
